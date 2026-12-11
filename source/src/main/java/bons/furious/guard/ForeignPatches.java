@@ -176,7 +176,7 @@ final class ForeignPatches {
      */
     static synchronized boolean belowFloor(Yield y) {
         if (y == null || y.since() == null) return false;
-        String version = modVersion(y.mod());
+        String version = Guards.floorVersion(modVersion(y.mod()));   // bug sweep 6: null for FML's "0.0NONE" and other unknown forms
         return version != null && Guards.compareVersions(version, y.since()) < 0;
     }
 

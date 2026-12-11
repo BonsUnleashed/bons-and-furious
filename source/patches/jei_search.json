@@ -48,6 +48,13 @@
         }
       ],
       "cancel": [],
+      "redundant_since": [
+        {
+          "mod": "jei",
+          "version": "19.76.1.484",
+          "note": "JEI no longer ships the bakedsubstring search index this switch prepares (its search uses a shaded Lucene index)"
+        }
+      ],
       "conversion": "injectors (MixinExtras @WrapMethod on BakedSubstringIndex$Builder.put and build; @WrapOperation in build() on the addGrams call, the repeated-value Set.add and the NEW of BakedSubstringIndex; @Shadow of the builder's two final lists; read-only @Accessors of BakedSubstringIndex's fields for the shadow comparison)",
       "license": "MIT (JEI, incl. its shaded net.mezzdev.bakedsubstring); no JEI code is carried: the postings are computed by our own code (helper bons.furious.patch.jei_search.BackgroundGrams) from the documented behaviour of build()"
     },

@@ -19,6 +19,13 @@
         }
       ],
       "cancel": [],
+      "redundant_since": [
+        {
+          "mod": "caster_curios_bonus",
+          "version": "1.21.1-1.1.5",
+          "note": "Caster Curios Bonus 1.21.1-1.1.5 ticks Mind to Matter for ServerPlayer wearers only"
+        }
+      ],
       "conversion": "MixinExtras @WrapOperation on the SlotContext.entity() read in MindToMatter.curioTick: on a client level it answers null, so the necklace's instanceof Player test ends the tick (no counter, no client-side modifier); on a server level the wearer as shipped. Runtime flag casterCuriosBonusManaToHealthServerOnly. Helper bons.furious.patch.castercuriosbonus_coo49.CcbRefresh.",
       "license": "Caster Curios Bonus (GPLv3): no code carried; the wrapper decides on which side the mod's own tick goes on"
     },
@@ -48,6 +55,13 @@
         }
       ],
       "cancel": [],
+      "redundant_since": [
+        {
+          "mod": "caster_curios_bonus",
+          "version": "1.21.1-1.1.5",
+          "note": "Eureka and Mind to Matter refresh on the wearer's own tickCount; the shared item counters are gone"
+        }
+      ],
       "conversion": "MixinExtras @WrapOperation on both tickCounter / tickCounterHTM writes (left out while on) and on the read of the counter test in Eureka.curioTick and MindToMatter.curioTick (answers due when floorMod(wearer.tickCount + wearer.getId(), 20 / 10) == 0): each wearer is refreshed on its own schedule, the refresh body as shipped. Runtime flag casterCuriosBonusPerWearerRefresh. Helper bons.furious.patch.castercuriosbonus_coo49.CcbRefresh.",
       "license": "Caster Curios Bonus (GPLv3): no code carried; the wrappers decide when the mod's own refresh runs"
     }

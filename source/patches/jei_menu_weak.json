@@ -33,6 +33,13 @@
         }
       ],
       "cancel": [],
+      "redundant_since": [
+        {
+          "mod": "jei",
+          "version": "19.76.1.484",
+          "note": "JEI keeps no unsupportedContainers set: RecipeTransferManager.getMenuType only asks the menu type"
+        }
+      ],
       "conversion": "Fix: MixinExtras @WrapOperation on the Set.contains and Set.add calls in RecipeTransferManager.getMenuType; a per-manager helper set (WeakHashMap for menus with Object's equals/hashCode, strong HashSet otherwise) answers them; JEI's HashSet stays in place (consulted by contains, empty while the switch is on); helper bons.furious.patch.jei_menu_weak.WeakMenuSet",
       "license": "MIT (JEI): no JEI code is carried; the wrappers only route the set's two calls to our set"
     }

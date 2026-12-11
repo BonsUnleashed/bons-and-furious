@@ -1,0 +1,104 @@
+{
+  "group": "distanthorizons_texture_reads",
+  "keys": {
+    "distanthorizons_texture_registry_reads": {
+      "mod": "distanthorizons",
+      "scripts": [],
+      "since": "1.1.1",
+      "mixins": [
+        "bons.furious.mixin.distanthorizons_texture_reads.TextureRegistryPublishMixin",
+        "bons.furious.mixin.distanthorizons_texture_reads.FaceTileIdsReadMixin",
+        "bons.furious.mixin.distanthorizons_texture_reads.TileCountReadMixin"
+      ],
+      "guard": [
+        {
+          "class": "com/seibel/distanthorizons/core/dataObjects/render/textures/BlockTextureRegistry",
+          "method": "<init>",
+          "desc": "()V",
+          "note": "tilePixelsById.add(the flat tile); faceTileIdsBySetId.add(new short[6])",
+          "sha256": "06da24360ad4557219fa80b356ec76a3cb161c156976b65f60142327cec6c110"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/dataObjects/render/textures/BlockTextureRegistry",
+          "method": "getOrRegisterBlockStateSetId",
+          "desc": "(Lcom/seibel/distanthorizons/core/wrapperInterfaces/block/IBlockStateWrapper;)S",
+          "note": "setIdByBlockStateWrapper.get; a miss: registerBlockState",
+          "sha256": "4d5e43f223b63605c48ca9b3bb0ae3691a7808c59776a741b5a1d265a19ec35a"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/dataObjects/render/textures/BlockTextureRegistry",
+          "method": "getFaceTileIds",
+          "desc": "(I)[S",
+          "note": "synchronized: setId > 0 && setId < faceTileIdsBySetId.size() ? faceTileIdsBySetId.get(setId) : null",
+          "sha256": "9cacab76779a647ad2825f6750fc27ad525a315e0206ab21bc380f058a4c0af4"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/dataObjects/render/textures/BlockTextureRegistry",
+          "method": "registerBlockState",
+          "desc": "(Lcom/seibel/distanthorizons/core/wrapperInterfaces/block/IBlockStateWrapper;)S",
+          "note": "the face textures (outside the monitor), getOrCreateTileId per face; synchronized (this) { id = (short) faceTileIdsBySetId.size(); faceTileIdsBySetId.add(faceTileIds); }; then setIdByBlockStateWrapper.putIfAbsent",
+          "sha256": "6c4155d9d02cc1579bcd3578127f1de3d7ac84ce5101712df85ec590e215895f"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/dataObjects/render/textures/BlockTextureRegistry",
+          "method": "getOrCreateTileId",
+          "desc": "(Lcom/seibel/distanthorizons/core/dataObjects/render/textures/BlockFaceTexture;)S",
+          "note": "synchronized: the ratio pixels, tileIdByContent.get; a miss: tilePixelsById.add + tileIdByContent.put",
+          "sha256": "351637d18acb75ef354b0829d765543dce4418e502076dfe4aa39b8db2c5254f"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/dataObjects/render/textures/BlockTextureRegistry",
+          "method": "getAndClearPendingUploadTiles",
+          "desc": "()Lcom/seibel/distanthorizons/core/dataObjects/render/textures/BlockTextureRegistry$PendingTiles;",
+          "note": "synchronized: the tiles from firstTileIdPendingUpload to the end; advances the mark; changes no list",
+          "sha256": "aba5f65d942309a0c2e2fa08e85e5c555c318a67a6366c109903d98c8f45cd61"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/dataObjects/render/textures/BlockTextureRegistry",
+          "method": "getTileCount",
+          "desc": "()I",
+          "note": "synchronized: tilePixelsById.size()",
+          "sha256": "4cea04e37fac87656fadf847cc7d7fe92b33728f72f22c75be9088a59a1daa4f"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/dataObjects/render/textures/BlockTextureRegistry",
+          "method": "resetPendingUploads",
+          "desc": "()V",
+          "note": "synchronized: firstTileIdPendingUpload = 0; changes no list",
+          "sha256": "f56d3e884895a967cadd86f38d123ca5372629a85e6d94563990ea82ac26d8b4"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/dataObjects/render/textures/BlockTextureRegistry",
+          "method": "clear",
+          "desc": "()V",
+          "note": "synchronized: both lists reset to their entry 0, both maps cleared, firstTileIdPendingUpload = 0, then the texture provider's clear()",
+          "sha256": "4dfb2896a3f76157387d80ddc2bab40e674df90dd33a3dc6fd8ced0c6a51fef9"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/render/AbstractBlockTextureAtlas",
+          "method": "uploadPendingTiles",
+          "desc": "()V",
+          "note": "total = BlockTextureRegistry.INSTANCE.getTileCount(); only when total != uploadedTileCount: growAtlas, getAndClearPendingUploadTiles, the uploads",
+          "sha256": "cfa0388903d2671fa08816fe26840c925d209849d7f615f51b33f71e02a023ec"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/dataObjects/render/bufferBuilding/ColumnRenderBufferBuilder",
+          "method": "makeLodRenderData",
+          "desc": "(Lcom/seibel/distanthorizons/core/dataObjects/render/bufferBuilding/LodQuadBuilder;Lcom/seibel/distanthorizons/core/dataObjects/render/ColumnRenderSource;Lcom/seibel/distanthorizons/core/wrapperInterfaces/world/IClientLevelWrapper;[Lcom/seibel/distanthorizons/core/dataObjects/render/ColumnRenderSource;[Z)V",
+          "note": "per data point of the section: when the render source has texture set ids, BlockTextureRegistry.INSTANCE.getFaceTileIds(textureSetId) (one call site); the array is only read afterwards",
+          "sha256": "322e565605b954a95b17b1729dba3978a4fa80cb33407416f84daf65e60104de"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/render/AbstractBlockTextureAtlas",
+          "method": "growAtlas",
+          "desc": "(I)V",
+          "note": "resizes the atlas, uploadedTileCount = 0, BlockTextureRegistry.INSTANCE.resetPendingUploads()",
+          "sha256": "5d3db18c45a1acd9405b57e9a56683e6fa368ed2391e9594bddc60b540a37bf4"
+        }
+      ],
+      "cancel": [],
+      "conversion": "injectors: @Inject at the end of BlockTextureRegistry's constructor, at every return of getOrCreateTileId, after the ArrayList.add inside registerBlockState's synchronized block and after clear's reset (the registry publishes its tile count and a copy of its face-set list through volatile fields, inside its own critical sections); @Redirect of the getFaceTileIds call in ColumnRenderBufferBuilder.makeLodRenderData and of the getTileCount call in AbstractBlockTextureAtlas.uploadPendingTiles (they read the published copies); an interface added to BlockTextureRegistry; helpers bons.furious.patch.distanthorizons_texture_reads.*",
+      "license": "Distant Horizons (LGPL-3.0): no Distant Horizons code is carried; our own logic only"
+    }
+  }
+}

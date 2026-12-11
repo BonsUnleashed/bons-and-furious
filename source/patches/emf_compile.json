@@ -71,6 +71,13 @@
         }
       ],
       "cancel": [],
+      "redundant_since": [
+        {
+          "mod": "entity_model_features",
+          "version": "3.3.16",
+          "note": "EMF keeps index maps for its variable lists (floatVarIndexes / boolVarIndexes) and a hasVarInBothLists flag instead of List.indexOf and a stream scan"
+        }
+      ],
       "conversion": "injectors (MixinExtras @WrapOperation on List.contains/indexOf/add in getAndAssignVarIndex and Stream.anyMatch in verifyEndOfParse; @Unique per-handler index)",
       "license": "LGPL-3.0; helper bons.furious.patch.emf_compile.VariableIndex; no EMF code is carried"
     },
@@ -132,6 +139,13 @@
         }
       ],
       "cancel": [],
+      "redundant_since": [
+        {
+          "mod": "entity_model_features",
+          "version": "3.3.16",
+          "note": "EMF memoizes hierarchical part-id lookups itself per animation setup (AnimSetupContext.hierarchicalIdResults, cleared on close)"
+        }
+      ],
       "conversion": "injectors (MixinExtras @WrapMethod on setupAnimationsFromJemToModel (scope) and getModelFromHierarchicalId (memo))",
       "license": "LGPL-3.0; helper bons.furious.patch.emf_compile.HierarchicalIdMemo; no EMF code is carried"
     }

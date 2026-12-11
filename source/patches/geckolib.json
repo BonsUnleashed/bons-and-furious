@@ -333,6 +333,13 @@
         }
       ],
       "cancel": [],
+      "redundant_since": [
+        {
+          "mod": "geckolib",
+          "version": "4.9.6",
+          "note": "GeckoLib keeps each bone's queue record and empties it (checkExistingBoneQueue, BoneAnimationQueue.clear) while the bone set is unchanged"
+        }
+      ],
       "conversion": "overwrite",
       "license": "MIT: the method body may be carried in our GPL-3.0 source"
     },
@@ -352,6 +359,13 @@
         }
       ],
       "cancel": [],
+      "redundant_since": [
+        {
+          "mod": "geckolib",
+          "version": "4.9.6",
+          "note": "GeckoLib transforms a quad's vertices into one Vector3f with Matrix4f.transformPosition instead of a new Vector4f per vertex"
+        }
+      ],
       "conversion": "overwrite (interface default method; Mixin accepts no injectors in interface mixins)",
       "license": "MIT: the method body may be carried in our GPL-3.0 source"
     }

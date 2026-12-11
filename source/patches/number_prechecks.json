@@ -17,6 +17,13 @@
         }
       ],
       "cancel": [],
+      "redundant_since": [
+        {
+          "mod": "entity_model_features",
+          "version": "3.3.16",
+          "note": "EMF parses a token as a float only when it starts with a digit or a dot (mightBeNumber), so variable names no longer throw NumberFormatException"
+        }
+      ],
       "conversion": "MixinExtras @WrapOperation on the one Float.parseFloat(String) call in MathExpressionParser.readVariableOrConstant: a token that FloatGrammar.mustThrow rejects (cannot be a Java float literal: first character after trim and sign not a digit, '.', N or I; or a character no float literal contains) throws a fresh stackless NumberFormatException into EMF's own catch block, whose stored exception is never read; every other token is parsed by Float.parseFloat; require = 0, degrades to EMF's code",
       "license": "LGPL-3.0; helpers bons.furious.patch.number_prechecks.EmfTokenPrecheck / FloatGrammar / QuietNumberFormatException; no EMF code is carried"
     },

@@ -1,6 +1,8 @@
 # Bons and Furious for Minecraft 1.21.1 / NeoForge
 
-This is Bons and Furious 1.1.0 for Minecraft 1.21.1 and NeoForge. The mod ID is `bons_and_furious`, the version is `1.1.0+mc1.21.1`, and it requires Java 21 and NeoForge 21.1.252 or newer. Minecraft is restricted to exactly 1.21.1. The tested loader is 21.1.252; later loaders are not automatically qualified.
+This is Bons and Furious 1.1.2 for Minecraft 1.21.1 and NeoForge. The mod ID is `bons_and_furious`, the version is `1.1.2+mc1.21.1`, and it requires Java 21 and NeoForge 21.1.252 or newer. Minecraft is restricted to exactly 1.21.1. The tested loader is 21.1.252; later loaders are not automatically qualified.
+
+1.1.2+mc1.21.1 builds on the published 1.1.0+mc1.21.1: the same controls, and the three controls of Forge 1.1.1 / 1.1.2 that have a Minecraft 1.21.1 target: additions in the terrain graph borrow their work array instead of allocating it; Immersive Engineering's test for a crossing mineral vein asks a grid of the veins near the new chunk instead of every vein of the dimension; Distant Horizons looks up LOD textures in a published copy instead of waiting for the registry's lock. It also carries the fixes of the 2026-11-22 bug sweep that apply to this port (the check that another mod has changed a method a switch replays now also sees MixinExtras injectors; placeholder versions such as "0.0NONE" count as unknown for the compatibility rows' version floors; the zero-term switch leaves terms that can give NaN or an infinity to the original fill; the Formations column caches forget a stopped world), compatibility rows for Vanilla Backport, tiefbau and ModernFix 5.28 (two of its BETA features make the same change as a switch of ours), and records for target builds released since 1.1.0+mc1.21.1: switches whose patch is still correct on a newer build apply there too, and switches whose work the newer build now does itself say so when they stand down. The other three controls of Forge 1.1.1 have no 1.21.1 target or nothing to do there, and the two controls new in Forge 1.1.2 are not in this port (PORT-COVERAGE.md).
 
 1.1.0+mc1.21.1 builds on the published 1.0.50.1+mc1.21.1: the same controls, the three controls of Forge 1.1.0 that have a Minecraft 1.21.1 target (a density term multiplied by zero is computed only where it can change the sum; Distant Horizons' light sections without their thread-check lock, off by default; Formations structures that look at their biome before they search for a place, off by default), and the fixes of the 2026-11-19 bug sweep that apply to this port: the Embeddium draw batch cache stands down when another mod changes the fill it replays (Chunks Fade In advances its fade there), ForgeEndertech's start-time copies are dropped once the server has started or stopped, walled-in blocks with a block entity keep Embeddium's model step, the Structurify row of the structure ring search starts at Structurify 2.0.36 (the first build that hooks that search), and compatibility rows for other mods whose code a switch would skip. The other four controls of Forge 1.1.0 have no 1.21.1 target or nothing to do there (PORT-COVERAGE.md).
 
@@ -29,7 +31,7 @@ release.
 
 ## Install
 
-Put `bons_and_furious-neoforge-1.1.0+mc1.21.1.jar` in the `mods` folder of a Minecraft 1.21.1 NeoForge instance.
+Put `bons_and_furious-neoforge-1.1.2+mc1.21.1.jar` in the `mods` folder of a Minecraft 1.21.1 NeoForge instance.
 Optional target mods are not required; their patches only apply when the relevant targets and method fingerprints
 match. MixinSquared is bundled; NeoForge supplies MixinExtras.
 
@@ -39,7 +41,7 @@ dedicated servers, where client-only target mods should not be installed.
 
 ## Coverage and compatibility
 
-The port ships **564 controls**: 560 guarded switches, three legacy mixin controls and the Scorched function fix. The Forge release has 901 controls; 163 were retired during porting because the target changed or already does the work, and 174 have no matching target build. [PORT-COVERAGE.md](PORT-COVERAGE.md) accounts for all of them. No existing NeoForge control was removed.
+The port ships **567 controls**: 563 guarded switches, three legacy mixin controls and the Scorched function fix. The Forge release has 909 controls; 165 were retired during porting because the target changed or already does the work, 175 have no matching target build, and 2 new in Forge 1.1.2 are not in this port. [PORT-COVERAGE.md](PORT-COVERAGE.md) accounts for all of them. No existing NeoForge control was removed.
 
 Of the 121 switches that 1.0.28 to 1.0.30 added, 83 are ported, 28 are retired (most because the 1.21.1 build of the
 target already does it: Create 6.0.10, NeoForge's background SavedData writes, Minecraft 1.21.1's own network flush

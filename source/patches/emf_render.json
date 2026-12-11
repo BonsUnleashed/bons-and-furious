@@ -94,6 +94,13 @@
         }
       ],
       "cancel": [],
+      "redundant_since": [
+        {
+          "mod": "entity_model_features",
+          "version": "3.3.16",
+          "note": "EMF getAngerTime removes an ended entry from the anger map itself (EMF PR #611)"
+        }
+      ],
       "conversion": "@Redirect of the first Map.put in EMFMath.getAngerTime() (EMF 3.3.9; EMFAnimationEntityContext in 3.2.4) to Map.remove (helper bons.furious.patch.emf_render.EmfRender: runtime flag)",
       "license": "EMF is LGPL-3.0: no code of it is carried (the handler calls the map's own remove/put)"
     }

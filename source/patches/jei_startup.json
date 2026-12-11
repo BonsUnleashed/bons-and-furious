@@ -96,6 +96,13 @@
         }
       ],
       "cancel": [],
+      "redundant_since": [
+        {
+          "mod": "jei",
+          "version": "19.76.1.484",
+          "note": "JEI no longer splits tooltip lines into words (getStrings adds each trimmed lower-case line); the switch would change the search strings"
+        }
+      ],
       "conversion": "Wrap getStrings; plain string scans avoid regex and split-array allocation while callbacks and JEI locale conversion stay on the calling thread.",
       "license": "MIT (JEI); independently written Bons helpers; no JEF code used"
     },

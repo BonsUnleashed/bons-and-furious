@@ -1,4 +1,78 @@
-# 1.1.0+mc1.21.1 (2026-11-21)
+# 1.1.2+mc1.21.1 (2026-12-11)
+
+Runtime checks PASS for SHA-256 `b2ab89c03756e581a807f503bdaf83acbc6d80b070d3dd596704026301a67699`. Bons and Furious 1.1.2 for NeoForge: the 564 controls of 1.1.0+mc1.21.1, the three
+controls of Forge 1.1.1 / 1.1.2 that have a Minecraft 1.21.1 target, the fixes of the bug hunt of 22 November 2026 that apply here,
+two compatibility rows for ModernFix 5.28, and records for target builds released since 1.1.0+mc1.21.1. 567 controls
+(563 guarded switches, 4,497 fingerprints taken from the 1.21.1 classes); of the 909 controls of
+Bons and Furious 1.1.2, 165 are retired on this port, 175 have no author-published Minecraft 1.21.1 NeoForge
+target, and 2 new in Forge 1.1.2 are not in this port.
+
+The three new controls, as tested on this jar:
+- `vanilla_density_add_scratch` (on by default): with the built-in check, which fills every borrowed array with a marker first,
+  270,370 additions were filled with a borrowed array and no element was left unwritten. On the real path a vanilla server filled
+  270,370 additions that way, and the blocks and biomes of three dimensions were identical with every control new since 1.0.47
+  (this one included) on and off.
+- `immersiveengineering_vein_overlap_grid` (on by default; Immersive Engineering 12.4.2-194): with the built-in check, which also runs Immersive
+  Engineering's own scan of every vein and compares, 1,348 tests for a crossing vein while a server generated new chunks
+  gave the same answer both ways. On the real path 1,348 tests looked at 5,231 veins where the scan
+  goes through 102,113. A new world has few veins; the gain grows with the number of veins a world has.
+- `distanthorizons_texture_registry_reads` (on by default; Distant Horizons 3.3.3, clients): with the built-in check, which also asks
+  Distant Horizons for every answer, the Distant Horizons clients below read 44,183,703 face sets and 4,927 tile counts from the
+  published copy, 0 different. Distant Horizons 3.4 replaced this registry; there the switch stands down.
+
+The fixes of that bug hunt, as ported:
+- `embeddium_draw_batch_cache`: the check whether another mod has changed Embeddium's fillCommandBuffer now also reads the other
+  mods' MixinExtras injectors, which change the method only after that check ran. On a client where the test probe adds such an
+  injector (a @WrapOperation in that method), the cache stood down for the session and named it; on the three Embeddium clients
+  below the method was found as shipped.
+- Version floors of compatibility rows: a placeholder version such as "0.0NONE" counts as unknown.
+- `vanilla_density_zero_term_skip` leaves terms that can give NaN or an infinity (a gradient between two equal heights, Tectonic's Invert
+  over a range that holds 0, huge noise scales) to the original fill. The test data pack's term still qualifies: 207,362 fills
+  compared bit for bit, 0 different; 207,362 taken short on the real path; terrain identical with the switch on and off.
+- `formations_structure_biome_first`: the column caches forget a stopped world (both Formations runs hooked the stop listener).
+- Conflict rows: next to Vanilla Backport (both of its EntityMixin packages) `mob_tick_dimension_refresh_always_skip`, and next to
+  tiefbau `vanilla_noise_column_cache`, step aside, each with one log line. Read in their NeoForge jars; not run.
+
+ModernFix 5.28.0+mc1.21.1: two of its BETA features (architectury_event_dispatch, background_system_info) make the same change as
+`architectury_event_dispatch` and `vanilla_system_report_hardware_reuse`. While ModernFix's copy is applied, ours steps aside, so one
+copy runs. Read in ModernFix's NeoForge jar; not run.
+
+Target builds released since 1.1.0+mc1.21.1 (checked 2026-12-10 and 12-11): ten switches whose patch is still
+correct on a newer build of their target now apply there too (`amendments_idle_sway_packet_skip`, `distanthorizons_join_config_resend`, `distanthorizons_lod_biome_memo`, `distanthorizons_wrapper_air_flag`, `etf_stackless_property_exception`, `fancymenu_internet_probe_interval`, `fancymenu_screen_identity_memo`, `mowziesmobs_elokosa_blank_transform_skip`, `photon_particle_light_pos_reuse`, `supplementaries_sign_ink_sync_filter`; every new fingerprint recorded twice, by a reader of the class
+files and by the build's own guard tool, identical); seventeen switches whose work the newer build now does itself
+stand down there with a line that says so; the other switches whose target changed stand down there as before.
+
+Also tested on this jar:
+- Every one of the 4,497 fingerprints found in the 1.21.1 classes, and in Mojang's production classes.
+- Dedicated server with 182 mods at once: boots, generates three dimensions, runs 401 ticks and stops cleanly.
+  240 controls applied; 3,076,212 comparisons of the original answer with ours, 0 mismatches. With every
+  switch that ships off turned on: 306 applied, 4,122,139 comparisons, 0 mismatches.
+- The three controls of 1.1.0 again: `vanilla_density_zero_term_skip` as above; `formations_structure_biome_first` turned on with its check: 618
+  attempts checked, none wrong; `distanthorizons_light_section_lock_skip` applies next to Distant Horizons 3.3.3 on a dedicated server; the
+  Structurify row of `vanilla_structure_ring_search` applies below Structurify 2.0.36 and steps aside from it.
+- The five controls added in 1.0.50: 162,401 flat cache column requests answered from tables and 256 answers compared bit for
+  bit, 0 differences; the climate sampler check got its first sampler back (864 climate points match); ForgeEndertech's start
+  compared 44 answers and files with the disk, 0 different; next to C2ME 0.4 and SuperChunk 0.6.1 the flat cache switch keeps
+  the original code.
+- World starts with SuperChunk 0.6.1, Lomka 0.7.0, C2ME 0.4 and SuperChunk 0.6.1 with Distant Horizons 3.3.3: clean.
+- TerraBlender saved-layer regression: 510 checks, zero failures. Guard helper regression: 31 cases;
+  131,072 exact noise samples; 252 ZIP listings.
+- Clients: Iris with a shader pack, Embeddium without Iris (every block `embeddium_hidden_block_skip` would skip drawn as shipped and
+  checked: 485,702 blocks, none wrong; 344,642 more next to Supplementaries), the section comparison (278 sections
+  meshed with that switch off and on, 0 differences), one client with every client target mod (563
+  controls checked), its controls-off twin and an all-switches-on run, Supplementaries on Embeddium, Chunks Fade In 3.0.26 on Embeddium
+  (without Distant Horizons, as in 1.1.0+mc1.21.1), and the two probe clients of the draw batch cache. 14,181,798,492 comparisons in all, 0 mismatches.
+- Sodium 0.8.13: the standard client mods without Iris load a world, run 600 ticks and stop cleanly. 1,509,908,554 comparisons, 0 mismatches (smoke test).
+- Moonrise 0.1.0-beta.15 with Moonrise Compats, Immersive Optimization 0.2.0 and GeckoLib on a client: loads a world, runs
+  600 ticks and stops cleanly; `immersiveoptimization_be_priority_front_cache` steps aside next to Moonrise Compats.
+- JEI recipe deferral enabled and disabled: identical ordered recipe dumps after a real disconnect and rejoin (3278 anvil and 9717 grindstone recipes).
+- Static checks over 439 jars: no crash-class conflicts. Overwrite access audit over 439 jars: 90 overwrites,
+  all safe.
+
+These are targeted tests, not comprehensive multiplayer or long-session modpack coverage. No Minecraft 1.21.1 speed benchmark was run for
+this release; the measurements in the switch descriptions were taken on Forge 1.20.1.
+
+# Historical: 1.1.0+mc1.21.1 (2026-11-21)
 
 Runtime checks PASS for SHA-256 `91c242fafd0877ccb8091671853a8711b109f3911945e43c734ad843e4042f35`. Bons and Furious 1.1.0 for NeoForge: the 561 controls of 1.0.50.1+mc1.21.1, the three
 controls of Forge 1.1.0 that have a Minecraft 1.21.1 target, and the fixes found in the bug hunt of 19 November 2026 that apply here.

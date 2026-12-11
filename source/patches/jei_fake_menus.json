@@ -74,6 +74,13 @@
         }
       ],
       "cancel": [],
+      "redundant_since": [
+        {
+          "mod": "jei",
+          "version": "19.76.1.484",
+          "note": "JEI releases its fake anvil and grindstone menus itself on ClientPlayerNetworkEvent.Clone (StartEventObserver -> VanillaPlugin.clearPlayerDependentCaches)"
+        }
+      ],
       "conversion": "MixinExtras @WrapOperation on the PUTSTATIC ANVIL_MENU in AnvilHelper.getFakeAnvilMenu (the store runs unchanged; the helper then knows the menu and registers Forge listeners for ClientPlayerNetworkEvent.Clone and LoggingOut once) and @WrapMethod on AnvilHelper.findLevelsCost (unchanged; shadow check only). On a respawn, a dimension change or a logout the menu is released with JEI's own AnvilHelper.clearCache when its fake inventory belongs to a player other than the current one; JEI builds it again for the current player at its next use. Helper bons.furious.patch.jei_fake_menus.FakeMenuRelease (runtime flag jeiAnvilMenuPlayerRelease; shadow: the level costs computed on JEI's earlier menu must be equal). Fix: JEI's static fake anvil kept the player of JEI's start, and its ClientLevel, after every respawn and dimension change until logout.",
       "license": "MIT (JEI 15.71.0.224 / 15.59.0.212): no JEI code is carried; the mixin wraps one field store and one method of AnvilHelper and calls JEI's own clearCache (helper bons.furious.patch.jei_fake_menus.FakeMenuRelease)",
       "kind": "fix"
@@ -130,6 +137,13 @@
         }
       ],
       "cancel": [],
+      "redundant_since": [
+        {
+          "mod": "jei",
+          "version": "19.76.1.484",
+          "note": "JEI releases its fake grindstone menu itself on ClientPlayerNetworkEvent.Clone (VanillaPlugin.clearPlayerDependentCaches)"
+        }
+      ],
       "conversion": "MixinExtras @WrapOperation on the PUTSTATIC GRINDSTONE_MENU in GrindstoneHelper.getFakeGrindstoneMenu (the store runs unchanged; the helper then knows the menu and registers the same Forge listeners): on a respawn, a dimension change or a logout the menu is released with JEI's own GrindstoneRecipeMaker.clearCache when its fake inventory belongs to a player other than the current one; JEI reads it only at its start, so nothing JEI computes changes. Helper bons.furious.patch.jei_fake_menus.FakeMenuRelease (runtime flag jeiGrindstoneMenuPlayerRelease). Fix: JEI's static fake grindstone kept the player of JEI's start, and its ClientLevel, until logout.",
       "license": "MIT (JEI 15.71.0.224 / 15.59.0.212): no JEI code is carried; the mixin wraps one field store of GrindstoneHelper and calls JEI's own clearCache (helper bons.furious.patch.jei_fake_menus.FakeMenuRelease)",
       "kind": "fix"

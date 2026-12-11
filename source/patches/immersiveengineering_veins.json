@@ -1,0 +1,88 @@
+{
+  "group": "immersiveengineering_veins",
+  "keys": {
+    "immersiveengineering_vein_overlap_grid": {
+      "mod": "immersiveengineering",
+      "scripts": [],
+      "since": "1.1.1",
+      "mixins": [
+        "bons.furious.mixin.immersiveengineering_veins.ExcavatorVeinGridMixin"
+      ],
+      "guard": [
+        {
+          "class": "blusunrize/immersiveengineering/api/excavator/ExcavatorHandler",
+          "method": "generatePotentialVein",
+          "desc": "(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/level/WorldGenLevel;Lnet/minecraft/world/level/ChunkPos;Lnet/minecraft/util/RandomSource;)V",
+          "note": "256 noise samples (1.21.1: the biomes of the column come from the WorldGenLevel argument); above the threshold: synchronized (MINERAL_VEIN_LIST) { radius = 12 + random.nextInt(32); MINERAL_VEIN_LIST.get(dimension).stream().anyMatch(predicate of the column and radius * radius); no crossing: mineral by weight, new MineralVein, addVein, mark dirty }",
+          "sha256": "b5610c1f3304a8d0989eb6b47f5ad6902d8b65dab30ebc16308c6199125cddf6"
+        },
+        {
+          "class": "blusunrize/immersiveengineering/api/excavator/ExcavatorHandler",
+          "method": "lambda$generatePotentialVein$5",
+          "desc": "(Lnet/minecraft/server/level/ColumnPos;ILblusunrize/immersiveengineering/api/excavator/MineralVein;)Z",
+          "note": "the predicate: dx, dz = int differences of the columns widened to long; d = dx * dx + dz * dz; d < radius(vein) * radius(vein) || d < the new radius squared",
+          "sha256": "8365631d07c10048522a66f73fdd2569b235b9d38c8586887ec3339076d15c2f"
+        },
+        {
+          "class": "blusunrize/immersiveengineering/api/excavator/ExcavatorHandler",
+          "method": "addVein",
+          "desc": "(Lnet/minecraft/resources/ResourceKey;Lblusunrize/immersiveengineering/api/excavator/MineralVein;)V",
+          "note": "synchronized (MINERAL_VEIN_LIST) { MINERAL_VEIN_LIST.put(dimension, vein); resetCache(); }",
+          "sha256": "2b6bd57f39c612e2c8e2efb6a995a4a95e44289890f681685a99d098bec94f1d"
+        },
+        {
+          "class": "blusunrize/immersiveengineering/api/excavator/ExcavatorHandler",
+          "method": "resetCache",
+          "desc": "()V",
+          "note": "synchronized (MINERAL_VEIN_LIST) { MINERAL_INFO_CACHE.clear(); }: the call every change of the vein list is followed by",
+          "sha256": "c22313e04285965f9e51b67ccfa00454c7f9de7e6e63e81bd504be554c74bf57"
+        },
+        {
+          "class": "blusunrize/immersiveengineering/api/excavator/ExcavatorHandler",
+          "method": "getMineralVeinList",
+          "desc": "()Lcom/google/common/collect/Multimap;",
+          "note": "returns MINERAL_VEIN_LIST (an ArrayListMultimap: get(dimension) is a list in insertion order)",
+          "sha256": "795be0b8fbaf975a4fdc090b8d1918ce22e78ef710800d4a67b81b3eb30e337b"
+        },
+        {
+          "class": "blusunrize/immersiveengineering/api/excavator/ExcavatorHandler",
+          "method": "<clinit>",
+          "desc": "()V",
+          "note": "MINERAL_VEIN_LIST = ArrayListMultimap.create()",
+          "sha256": "905c867be7f06558390176b395dee8303419d059415de53b09d5d8824e944a38"
+        },
+        {
+          "class": "blusunrize/immersiveengineering/api/excavator/MineralVein",
+          "method": "<init>",
+          "desc": "(Lnet/minecraft/server/level/ColumnPos;Lnet/minecraft/resources/ResourceLocation;I)V",
+          "note": "pos, mineralName and radius are assigned once (final fields)",
+          "sha256": "e05fea5ab36b559b485dd18330e7f4c3a6a66e43ef6eafe9d5f0af1262e5371e"
+        },
+        {
+          "class": "blusunrize/immersiveengineering/api/excavator/MineralVein",
+          "method": "getPos",
+          "desc": "()Lnet/minecraft/server/level/ColumnPos;",
+          "note": "returns the field",
+          "sha256": "00fa9dc2a4c60dcd98a0c0843e623210fd994f28cbe7c4f551c104082fe75f70"
+        },
+        {
+          "class": "blusunrize/immersiveengineering/api/excavator/MineralVein",
+          "method": "getRadius",
+          "desc": "()I",
+          "note": "returns the field",
+          "sha256": "7263a7c023fdb3a6dfea30d2772ab6575dbc146c34994ad7b83ded5702822d0f"
+        },
+        {
+          "class": "blusunrize/immersiveengineering/common/IESaveData",
+          "method": "<init>",
+          "desc": "(Lnet/minecraft/nbt/CompoundTag;Lnet/minecraft/core/HolderLookup$Provider;)V",
+          "note": "world load: synchronized (the list) { clear(); putAll per dimension; ExcavatorHandler.resetCache(); }",
+          "sha256": "db7bce70414e59d7d010120167ddd9e9a138c0a2b557473a092a49655c934e9d"
+        }
+      ],
+      "cancel": [],
+      "conversion": "injectors: MixinExtras @WrapOperation on Stream.anyMatch in ExcavatorHandler.generatePotentialVein (answered from a per-dimension grid of the veins, with Immersive Engineering's own predicate object; the original runs where the grid does not answer); @Inject at the head of resetCache (counts resets) and in addVein before its resetCache call (files the new vein); helper bons.furious.patch.immersiveengineering_veins.VeinGrid",
+      "license": "Immersive Engineering 12.4.2-194 for Minecraft 1.21.1 (Blu's License of Common Sense): none of its code is carried; its own predicate decides, the grid is our own (helper bons.furious.patch.immersiveengineering_veins.VeinGrid)"
+    }
+  }
+}

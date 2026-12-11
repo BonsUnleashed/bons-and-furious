@@ -23,6 +23,7 @@ public final class ProbeMixinPlugin implements IMixinConfigPlugin {
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
         if (mixinClassName.equals("bons.portprobe.mixin.ForeignFillProbe110")) return Boolean.getBoolean("bons_and_furious.foreignFill110");
+        if (mixinClassName.equals("bons.portprobe.mixin.ForeignFillLateProbe112")) return Boolean.getBoolean("bons_and_furious.foreignFillLate112");
         return false;
     }
 
