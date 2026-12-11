@@ -12,6 +12,8 @@ import java.nio.file.OpenOption;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.Arrays;
+import java.util.Locale;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
 import net.minecraft.FileUtil;
@@ -56,6 +58,16 @@ import org.slf4j.Logger;
  * exception (from the writer thread). Where Minecraft would let an unchecked exception escape a save (an I/O error in the
  * middle of an advancements file surfaces there as JsonIOException), the writer logs it instead.
  *
+ * Waits by file (1.1.1, switch vanilla_background_save_file_waits): a read through NbtIo's file readers or one of the
+ * loaders waits only for the queued saves of the file it reads; a direct write through NbtIo waits for the queued saves of
+ * the files in the same folder (the caller may fill a temporary file and move it over a file beside it); a SavedData class
+ * that writes its own file waits for that file (drainForFile / drainForWrite / drainForFolder). The writer keeps its order,
+ * so such a wait also covers everything queued before the save it waits for. Whole-world operations (flush, close, backup,
+ * rename, delete, the level.dat readers of LevelStorageAccess, the queue limit, a failed recording) wait for everything, as
+ * before. Until 1.1.0 every wait was for the whole queue: on a server with one large saved-data file the synchronous
+ * level.dat write of each autosave then waited for that file's compression.
+ * Recording without a lock per value (1.1.1, switch vanilla_background_save_direct_recorder): see NbtRecording.
+ *
  * -Dbons_and_furious.backgroundSaves=false / -Dbons_and_furious.backgroundLevelDat=false: Minecraft's code on every save.
  * -Dbons_and_furious.backgroundSaves.shadow=true (verification runs): each deferred NBT file is also written the vanilla
  * way into memory on the server thread and compared with the writer's bytes (SHADOW_CHECKS / SHADOW_MISMATCHES, first 20
@@ -75,6 +87,7 @@ public final class SaveWriter {
     private static final Object LOCK = new Object();
     private static final ArrayDeque<Job> QUEUE = new ArrayDeque<>();
     private static long submitted, completed;          // guarded by LOCK
+    private static Job running;                        // guarded by LOCK: the job the writer is writing now (1.1.1)
     private static volatile long pending;              // submitted - completed, read without the lock by drain()
     private static volatile long queuedBytes;          // uncompressed bytes waiting (written under LOCK)
     private static final long QUEUE_LIMIT = 256L << 20;
@@ -127,10 +140,39 @@ public final class SaveWriter {
         final Write write;
         final Consumer<Throwable> failed;
         long bytes;
+        /** 1.1.1 (waits by file): position in submission order (1 = first), set under LOCK. */
+        long seq;
+        /** 1.1.1: the files this job writes or replaces (a temporary file stands for its folder); null = not known. */
+        File[] files;
+        /** 1.1.1: what the files and their folders are called for the waits; worked out by the first wait that looks. */
+        volatile String[] fileKeys, folderKeys;
 
         Job(Write write, Consumer<Throwable> failed) {
             this.write = write;
             this.failed = failed;
+        }
+
+        /** File-system lookups: never called with LOCK held. A null key means "cannot tell" and matches every caller. */
+        void keys() {
+            if (this.fileKeys != null) return;
+            File[] fs = this.files == null ? new File[0] : this.files;
+            String[] fk = new String[fs.length], dk = new String[fs.length];
+            for (int i = 0; i < fs.length; i++) {
+                File f = fs[i];
+                fk[i] = fileKey(f);
+                File parent = f == null ? null : f.getAbsoluteFile().getParentFile();
+                dk[i] = parent == null ? null : folderKey(parent);
+            }
+            this.folderKeys = dk;
+            this.fileKeys = fk;                         // last: a reader that sees fileKeys also sees folderKeys
+        }
+
+        /** Whether this job writes or replaces the file (folder false) or a file in the folder (folder true) of that name. */
+        boolean touches(String key, boolean folder) {
+            String[] ks = folder ? this.folderKeys : this.fileKeys;
+            if (ks == null || ks.length == 0) return true;   // a job that names no file: assume it matters
+            for (String k : ks) if (k == null || k.equals(key)) return true;
+            return false;
         }
     }
 
@@ -184,7 +226,8 @@ public final class SaveWriter {
 
     /** SavedData.save(File) -> NbtIo.writeCompressed(tag, file), deferred. */
     public static void submitSavedData(CompoundTag tag, File file, SavedData data, Logger savedDataLogger) {
-        NbtRecording rec = NbtRecording.record(tag);
+        NbtRecording rec = NbtRecording.record(tag, sizeHint(file));
+        rememberSize(file, rec.size());
         if (rec.failure != null) {
             writeNow(rec, file);   // Minecraft's result for a tag that cannot be written: partial file, the throwable propagates
             return;
@@ -195,12 +238,14 @@ public final class SaveWriter {
         submit(new Job(() -> rec.writeTo(file), t -> {
             if (t instanceof IOException) savedDataLogger.error("Could not save data {}", data, t);
             else unexpected(file, t);
-        }), rec.size());
+        }), rec.size(), file);
     }
 
     /** NbtIo.writeCompressed(tag, temp) where temp is a DeferredFile: record now, write with the replace job. */
     public static void record(CompoundTag tag, DeferredFile temp) {
-        NbtRecording rec = NbtRecording.record(tag);
+        File sized = new File(temp.folder, temp.prefix);          // level.dat's temporary files share the prefix "level"
+        NbtRecording rec = NbtRecording.record(tag, sizeHint(sized));
+        rememberSize(sized, rec.size());
         temp.recording = rec;
         if (rec.failure != null) {
             // Minecraft created the temporary file before writing it: do the same now, then fail as it would
@@ -230,7 +275,7 @@ public final class SaveWriter {
         }, t -> {
             if (t instanceof Exception e) onFailure.accept(e);
             else unexpected(current, t);
-        }), rec == null ? 0 : rec.size());
+        }), rec == null ? 0 : rec.size(), current, old, temp);
     }
 
     /** PlayerAdvancements.save: the writer for the captured JSON text (FileUtil.createDirectoriesSafe(dir) first). */
@@ -243,7 +288,7 @@ public final class SaveWriter {
         }, t -> {
             if (t instanceof IOException) advancementsLogger.error("Couldn't save player advancements to {}", path, t);
             else unexpected(path.toFile(), t);
-        }), text.length())));
+        }), text.length(), fileOf(path))));
     }
 
     /** ServerStatsCounter.save: FileUtils.writeStringToFile(file, text) on the writer. */
@@ -252,7 +297,7 @@ public final class SaveWriter {
         submit(new Job(() -> org.apache.commons.io.FileUtils.writeStringToFile(file, text), t -> {
             if (t instanceof IOException) statsLogger.error("Couldn't save stats", t);
             else unexpected(file, t);
-        }), text.length());
+        }), text.length(), file);
     }
 
     private static void writeNow(NbtRecording rec, File file) {
@@ -287,14 +332,16 @@ public final class SaveWriter {
 
     // ------------------------------------------------------------------------------------------------ the writer
 
-    static void submit(Job job, long bytes) {
+    static void submit(Job job, long bytes, File... files) {
         // bounded memory: with more than QUEUE_LIMIT uncompressed bytes waiting, let the writer catch up first
         if (queuedBytes > QUEUE_LIMIT) drain();
         job.bytes = bytes;
+        job.files = files;
         synchronized (LOCK) {
             if (worker == null) start();
             QUEUE.addLast(job);
             submitted++;
+            job.seq = submitted;
             pending = submitted - completed;
             queuedBytes += bytes;
             LOCK.notifyAll();
@@ -334,6 +381,7 @@ public final class SaveWriter {
                     }
                 }
                 job = QUEUE.pollFirst();
+                running = job;
             }
             try {
                 job.write.run();
@@ -346,6 +394,7 @@ public final class SaveWriter {
                 }
             } finally {
                 synchronized (LOCK) {
+                    running = null;
                     completed++;
                     pending = submitted - completed;
                     queuedBytes -= job.bytes;
@@ -379,6 +428,218 @@ public final class SaveWriter {
             }
         }
         if (interrupted) Thread.currentThread().interrupt();
+    }
+
+    // ------------------------------------------------------------------------------------------------ waits by file (1.1.1)
+
+    /**
+     * Switch vanilla_background_save_file_waits (since 1.1.1). On: the waits below look only at the queued saves that matter
+     * to the caller. Off, or -Dbons_and_furious.backgroundSaves.fileWaits=false: every wait is for the whole queue, as in 1.1.0.
+     */
+    public static final boolean FILE_WAITS = switchOn("vanilla_background_save_file_waits", "bons_and_furious.backgroundSaves.fileWaits");
+    /** Counters for rigs: waits by file that found nothing queued for the caller, that waited for part of the queue, and that could not tell (whole queue). */
+    public static final AtomicLong FILE_WAITS_NONE = new AtomicLong(), FILE_WAITS_PART = new AtomicLong(), FILE_WAITS_UNKNOWN = new AtomicLong();
+    private static final ThreadLocal<File> WAITED_WRITE = new ThreadLocal<>();
+    private static final ConcurrentHashMap<String, String> FOLDER_KEYS = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<String, Integer> LAST_SIZES = new ConcurrentHashMap<>();
+    private static volatile boolean fileWaitsAnnounced;
+
+    /** A config switch that a -D flag can turn off for one start (on when no config can be read, as in offline harnesses). */
+    static boolean switchOn(String key, String property) {
+        if ("false".equalsIgnoreCase(System.getProperty(property, "true"))) return false;
+        try {
+            return bons.pure.config.PureConfig.isEnabled(key);
+        } catch (Throwable t) {
+            return true;
+        }
+    }
+
+    static File fileOf(Path path) {
+        try {
+            return path == null ? null : path.toFile();
+        } catch (Throwable t) {
+            return null;                                   // a path of another file system: not known
+        }
+    }
+
+    private static String below(String folderKey, String name) {
+        String f = folderKey.endsWith(File.separator) ? folderKey.substring(0, folderKey.length() - 1) : folderKey;
+        return f + File.separatorChar + name.toLowerCase(Locale.ROOT);
+    }
+
+    /**
+     * What a file is called for the waits: its real path when it exists (links resolved), else the real path of its folder
+     * plus its name; lower-cased, which on a case-sensitive file system can only add a wait. Null when it cannot be worked
+     * out: the caller then waits for the whole queue.
+     */
+    static String fileKey(File file) {
+        if (file == null) return null;
+        try {
+            File abs = file.getAbsoluteFile();
+            Path p = abs.toPath();
+            if (Files.exists(p)) return p.toRealPath().toString().toLowerCase(Locale.ROOT);
+            File parent = abs.getParentFile();
+            String folder = parent == null ? null : folderKey(parent);
+            return folder == null ? null : below(folder, abs.getName());
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    /** The real path of a folder, lower-cased (remembered per spelling); for a folder that does not exist yet, its parent's plus its name. */
+    static String folderKey(File folder) {
+        if (folder == null) return null;
+        try {
+            File abs = folder.getAbsoluteFile();
+            String raw = abs.getPath();
+            String known = FOLDER_KEYS.get(raw);
+            if (known != null) return known;
+            Path p = abs.toPath();
+            if (!Files.isDirectory(p)) {
+                File parent = abs.getParentFile();
+                String above = parent == null || parent.equals(abs) ? null : folderKey(parent);
+                return above == null ? null : below(above, abs.getName());    // not remembered: it does not exist yet
+            }
+            String key = p.toRealPath().toString().toLowerCase(Locale.ROOT);
+            if (FOLDER_KEYS.size() > 512) FOLDER_KEYS.clear();
+            FOLDER_KEYS.put(raw, key);
+            return key;
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    /**
+     * Before a read of this file (NbtIo's file readers, a loader's test for it) or a write of it in place by its owner: waits
+     * for the queued saves that write or replace exactly this file.
+     */
+    public static void drainForFile(File file) {
+        if (pending == 0 || Thread.currentThread() == worker) return;
+        if (!FILE_WAITS || file == null) drain(Long.MAX_VALUE);
+        else drainFor(fileKey(file), false);
+    }
+
+    public static void drainForFile(Path path) {
+        if (pending == 0 || Thread.currentThread() == worker) return;
+        drainForFile(fileOf(path));
+    }
+
+    /**
+     * Before code outside the writer writes this file through NbtIo: waits for the queued saves of every file in the same
+     * folder, because the caller may be filling a temporary file that it then moves over a file beside it. A write that
+     * SavedData.save announced (announceWrite) has had its wait.
+     */
+    public static void drainForWrite(File file) {
+        if (pending == 0 || Thread.currentThread() == worker) return;
+        if (!FILE_WAITS || file == null) {
+            drain(Long.MAX_VALUE);
+            return;
+        }
+        if (WAITED_WRITE.get() == file) return;
+        File parent = file.getAbsoluteFile().getParentFile();
+        drainFor(parent == null ? null : folderKey(parent), true);
+    }
+
+    /** Before a synchronous save creates its temporary file in this folder and replaces a file there. */
+    public static void drainForFolder(File folder) {
+        if (pending == 0 || Thread.currentThread() == worker) return;
+        if (!FILE_WAITS || folder == null) drain(Long.MAX_VALUE);
+        else drainFor(folderKey(folder), true);
+    }
+
+    public static void drainForFolder(Path folder) {
+        if (pending == 0 || Thread.currentThread() == worker) return;
+        drainForFolder(fileOf(folder));
+    }
+
+    /**
+     * SavedData.save, after drainForFile(file), right around its own NbtIo.writeCompressed(tag, file): that call's wait for
+     * the folder is skipped (a SavedData class writes its own file, or a temporary file that becomes its own file, and its
+     * own file is never queued while the class writes by itself). Null afterwards.
+     */
+    public static void announceWrite(File file) {
+        if (file == null) WAITED_WRITE.remove();
+        else WAITED_WRITE.set(file);
+    }
+
+    private static void drainFor(String key, boolean folder) {
+        if (key == null) {
+            FILE_WAITS_UNKNOWN.incrementAndGet();
+            drain(Long.MAX_VALUE);
+            return;
+        }
+        Job[] jobs;
+        synchronized (LOCK) {
+            int n = QUEUE.size() + (running == null ? 0 : 1);
+            if (n == 0) return;
+            jobs = new Job[n];
+            int i = 0;
+            if (running != null) jobs[i++] = running;
+            for (Job j : QUEUE) jobs[i++] = j;
+        }
+        if (!fileWaitsAnnounced) {
+            fileWaitsAnnounced = true;
+            LOGGER.info("Bons and Furious: vanilla_background_save_file_waits applies (a read or a direct write waits only for the queued saves of its own file or folder)");
+        }
+        long target = 0;
+        for (int i = jobs.length - 1; i >= 0; i--) {         // newest first: the first job that matters is the one to wait for
+            Job j = jobs[i];
+            j.keys();
+            if (j.touches(key, folder)) {
+                target = j.seq;
+                break;
+            }
+        }
+        if (target == 0) {
+            FILE_WAITS_NONE.incrementAndGet();
+            return;
+        }
+        FILE_WAITS_PART.incrementAndGet();
+        boolean interrupted = false;
+        synchronized (LOCK) {
+            if (completed < target) WAITS.incrementAndGet();
+            while (completed < target) {
+                try {
+                    LOCK.wait();
+                } catch (InterruptedException e) {
+                    interrupted = true;
+                }
+            }
+        }
+        if (interrupted) Thread.currentThread().interrupt();
+    }
+
+    /** The size the last recording of this file had, plus a margin (0 = unknown): the direct recorder's first buffer. */
+    static int sizeHint(File file) {
+        if (!NbtRecording.DIRECT || file == null) return 0;
+        Integer last = LAST_SIZES.get(file.getPath());
+        if (last == null) return 0;
+        long want = (long) last + (last >>> 4) + 4096;
+        return want > Integer.MAX_VALUE - 16 ? 0 : (int) want;
+    }
+
+    static {
+        // -Dbons_and_furious.backgroundSaves.metrics=true (rigs): the counters at exit
+        if (Boolean.getBoolean("bons_and_furious.backgroundSaves.metrics")) {
+            Runtime.getRuntime().addShutdownHook(new Thread(() -> System.out.println("Bons and Furious vanilla_background_save_file_waits: jobs written " + SaveWriter.JOBS.get()
+                    + ", bytes handed over " + SaveWriter.BYTES.get() + ", waits that had to wait " + SaveWriter.WAITS.get() + ", waits by file with nothing queued for the caller "
+                    + SaveWriter.FILE_WAITS_NONE.get() + ", for part of the queue " + SaveWriter.FILE_WAITS_PART.get() + ", not known (whole queue) "
+                    + SaveWriter.FILE_WAITS_UNKNOWN.get() + ", direct recordings " + NbtRecording.DIRECT_RECORDINGS.get() + ", recordings compared "
+                    + NbtRecording.VERIFIED.get() + ", differing " + NbtRecording.DIFFERENT.get() + ", shadow checks " + SaveWriter.SHADOW_CHECKS.get()
+                    + ", shadow mismatches " + SaveWriter.SHADOW_MISMATCHES.get()), "Bons and Furious save summary"));
+        }
+    }
+
+    /** Remembers the size of a large recording (1 MiB or more; at most 256 files). */
+    static void rememberSize(File file, int size) {
+        if (!NbtRecording.DIRECT || file == null) return;
+        String k = file.getPath();
+        if (size >= (1 << 20)) {
+            if (LAST_SIZES.size() > 256) LAST_SIZES.clear();
+            LAST_SIZES.put(k, size);
+        } else if (!LAST_SIZES.isEmpty()) {
+            LAST_SIZES.remove(k);
+        }
     }
 
     /** Jobs submitted and not yet written (for tests and rigs). */

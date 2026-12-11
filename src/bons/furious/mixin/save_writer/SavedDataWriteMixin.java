@@ -31,8 +31,15 @@ public abstract class SavedDataWriteMixin {
     private void bons$writeInBackground(CompoundTag tag, File file, Operation<Void> original) {
         SavedData self = (SavedData) (Object) this;
         if (!SaveWriter.deferSavedData(self)) {
-            SaveWriter.drain();
-            original.call(tag, file);
+            // 1.1.1: this file's own queued saves; the NbtIo.writeCompressed below is announced so that its wait for the
+            // folder is skipped (the file is this data's own, or a temporary file that becomes it)
+            SaveWriter.drainForFile(file);
+            SaveWriter.announceWrite(file);
+            try {
+                original.call(tag, file);
+            } finally {
+                SaveWriter.announceWrite(null);
+            }
             return;
         }
         SaveWriter.submitSavedData(tag, file, self, f_77751_);

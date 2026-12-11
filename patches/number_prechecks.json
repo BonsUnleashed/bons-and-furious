@@ -55,6 +55,13 @@
         }
       ],
       "cancel": [],
+      "redundant_since": [
+        {
+          "mod": "azurelib",
+          "version": "3.2.13",
+          "note": "AzureLib caches parsed Molang strings (parseCached, EXPRESSION_CACHE); Double.parseDouble moved out of parseJson"
+        }
+      ],
       "conversion": "MixinExtras @WrapOperation on the one Double.parseDouble(String) call in AzureLib's MolangParser.parseJson, the same change as molang_number_precheck (separate key: the two libraries install independently); require = 0",
       "license": "MIT; helpers bons.furious.patch.number_prechecks.AzureMolangNumberPrecheck / FloatGrammar / QuietNumberFormatException; no AzureLib code is carried"
     },

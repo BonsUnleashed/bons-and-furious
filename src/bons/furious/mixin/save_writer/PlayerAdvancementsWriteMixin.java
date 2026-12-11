@@ -38,7 +38,7 @@ public abstract class PlayerAdvancementsWriteMixin {
             deferredFolder.set(folder);
             return;
         }
-        SaveWriter.drain();
+        SaveWriter.drainForFolder(folder);
         original.call(folder);
     }
 
@@ -52,7 +52,7 @@ public abstract class PlayerAdvancementsWriteMixin {
 
     @WrapOperation(method = "m_136006_", at = @At(value = "INVOKE", target = "Ljava/nio/file/Files;isRegularFile(Ljava/nio/file/Path;[Ljava/nio/file/LinkOption;)Z"))
     private boolean bons$waitBeforeLoad(Path path, LinkOption[] options, Operation<Boolean> original) {
-        SaveWriter.drain();
+        SaveWriter.drainForFile(path);
         return original.call(path, options);
     }
 }

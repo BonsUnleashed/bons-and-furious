@@ -91,6 +91,13 @@
         }
       ],
       "cancel": [],
+      "redundant_since": [
+        {
+          "mod": "fusion",
+          "version": "1.3.17",
+          "note": "Fusion 1.3.17 computes QuadPredicatesKey's hash once in its constructor (no longer a record), the hash part of this switch; never record a 1.3.17 row: ConnectionLookups.recordHash needs a record class"
+        }
+      ],
       "conversion": "@Overwrite of QuadPredicatesKey.hashCode (a short body of our own: remember the hash; the value comes from the JDK's record bootstrap, ObjectMethods.bootstrap, called as the record's own invokedynamic calls it), @Inject at the end of MatchBlockConnectionPredicate's constructor and a @Redirect of the Set.contains in shouldConnect",
       "license": "All Rights Reserved (no-copy): one overwrite whose body is entirely our own logic (the record hash is the JDK's, not Fusion's code), one constructor append and one redirected call; helper bons.furious.patch.fusion.ConnectionLookups; no Fusion code is carried"
     }

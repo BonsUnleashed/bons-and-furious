@@ -112,17 +112,20 @@ public final class Guards {
     private record ClassPrints(Map<String, String> methods, String shape, List<String> mixinTargets, List<String> declaredTargets) {}
     /**
      * Since 1.0.28: methods a switch's fast path needs exactly as shipped, also after every other mod's mixins (its probe
-     * mixin -> owner, name, desc). The probe is the switch's highest-priority mixin on that class, so Mixin applies it after
-     * the others; postApply then compares the method with its guard fingerprint (afterApply / untouched).
+     * mixin -> owner, name, desc, and since bug sweep 6 the name other mods' mixin selectors use for it). The probe is the
+     * switch's highest-priority mixin on that class, so Mixin applies it after the others; postApply then compares the method
+     * with its guard fingerprint (afterApply / untouched). MixinExtras applies @WrapOperation, @ModifyExpressionValue,
+     * @WrapWithCondition, @ModifyReceiver and @WrapMethod only after postApply (from a Mixin extension), so afterApply also reads
+     * the other mods' mixins merged into the class for such injectors aimed at the method (lateForeign; bug sweep 6, 2026-11-22).
      */
     private static final Map<String, String[]> UNTOUCHED_PROBES = Map.of(
             "bons.furious.mixin.cofh.DispatcherRenderersAccessor", new String[] {"net/minecraft/client/renderer/entity/EntityRenderDispatcher",
-                    "m_114382_", "(Lnet/minecraft/world/entity/Entity;)Lnet/minecraft/client/renderer/entity/EntityRenderer;"},
+                    "m_114382_", "(Lnet/minecraft/world/entity/Entity;)Lnet/minecraft/client/renderer/entity/EntityRenderer;", "getRenderer"},
             // bug sweep 5 (2026-11-19): embeddium_draw_batch_cache replays remembered commands instead of calling fillCommandBuffer;
             // code another mod injects there (Chunks Fade In advances each drawn section's fade) would no longer run
             "bons.furious.mixin.embeddium_draw.DefaultChunkRendererBatchCacheMixin", new String[] {
                     "me/jellysquid/mods/sodium/client/render/chunk/DefaultChunkRenderer", "fillCommandBuffer",
-                    "(Lme/jellysquid/mods/sodium/client/gl/device/MultiDrawBatch;Lme/jellysquid/mods/sodium/client/render/chunk/region/RenderRegion;Lme/jellysquid/mods/sodium/client/render/chunk/data/SectionRenderDataStorage;Lme/jellysquid/mods/sodium/client/render/chunk/lists/ChunkRenderList;Lme/jellysquid/mods/sodium/client/render/viewport/CameraTransform;Lme/jellysquid/mods/sodium/client/render/chunk/terrain/TerrainRenderPass;Z)V"});
+                    "(Lme/jellysquid/mods/sodium/client/gl/device/MultiDrawBatch;Lme/jellysquid/mods/sodium/client/render/chunk/region/RenderRegion;Lme/jellysquid/mods/sodium/client/render/chunk/data/SectionRenderDataStorage;Lme/jellysquid/mods/sodium/client/render/chunk/lists/ChunkRenderList;Lme/jellysquid/mods/sodium/client/render/viewport/CameraTransform;Lme/jellysquid/mods/sodium/client/render/chunk/terrain/TerrainRenderPass;Z)V", "fillCommandBuffer"});
     private static final Map<String, String> UNTOUCHED = new ConcurrentHashMap<>();   // key -> "" (untouched) or why not
     /**
      * Since 1.0.34: a mixin that names a class of a mod other than its target's (here a handler argument) -> that class.
@@ -436,7 +439,7 @@ public final class Guards {
             for (MethodNode x : target.methods) if (x.name.equals(m[1]) && x.desc.equals(m[2])) found = x;
             if (expected == null) why = "has no recorded fingerprint";
             else if (found == null) why = "is missing";
-            else why = Fingerprint.of(found).equals(expected) ? "" : "is changed by another mod's mixin" + foreignIn(target, found);
+            else why = Fingerprint.of(found).equals(expected) ? lateForeign(target, m) : "is changed by another mod's mixin" + foreignIn(target, found);
         } catch (Throwable t) {
             why = "could not be checked (" + t + ")";
         }
@@ -455,6 +458,66 @@ public final class Guards {
             if (merged != null && !ownMixin(merged)) names.add(mixinName(merged));
         }
         return names.isEmpty() ? "" : " (" + String.join(", ", names) + ")";
+    }
+
+    /**
+     * Bug sweep 6 (2026-11-22): MixinExtras applies @WrapOperation, @ModifyExpressionValue, @WrapWithCondition, @ModifyReceiver and
+     * @WrapMethod from a Mixin extension whose postApply runs after every config plugin's postApply, so when afterApply compares the
+     * probed method with its fingerprint those injectors have not changed it yet (Chunks Fade In 3.0.27 moved its fade hook in
+     * fillCommandBuffer to such a @WrapOperation). Their handler methods are already merged into the class (Mixin's main pass,
+     * @MixinMerged), so the mixins they come from are known. Returns "is changed by another mod's MixinExtras injector (NAME VERSION
+     * (Mixin), ...)" when a foreign mixin merged into the class has a MixinExtras injector whose method selector can name the probed
+     * method (its SRG name m[1] or the name other mods' selectors use, m[3]; a pattern; no selector; an unreadable mixin: each counts,
+     * so the switch stands down), "" otherwise.
+     */
+    private static String lateForeign(ClassNode target, String[] m) {
+        java.util.LinkedHashSet<String> foreign = new java.util.LinkedHashSet<>();
+        for (MethodNode x : target.methods) {
+            String merged = CallSites.mergedBy(x);
+            if (merged != null && !ownMixin(merged)) foreign.add(merged);
+        }
+        java.util.LinkedHashSet<String> names = new java.util.LinkedHashSet<>();
+        for (String mixin : foreign) {
+            boolean hit;
+            try {
+                hit = namesLate(MixinService.getService().getBytecodeProvider().getClassNode(mixin.replace('.', '/'), false), m[1], m.length > 3 ? m[3] : null);
+            } catch (Throwable t) {
+                hit = true;   // not readable: counted as a change, the switch stands down
+            }
+            if (hit) names.add(mixinName(mixin));
+        }
+        return names.isEmpty() ? "" : "is changed by another mod's MixinExtras injector (" + String.join(", ", names) + ")";
+    }
+
+    /** True when a MixinExtras injector of the mixin class can aim at the method (by either name). */
+    private static boolean namesLate(ClassNode mixin, String name, String other) {
+        if (mixin == null || mixin.methods == null) return true;
+        for (MethodNode h : mixin.methods) {
+            for (List<AnnotationNode> list : java.util.Arrays.asList(h.visibleAnnotations, h.invisibleAnnotations)) {
+                if (list == null) continue;
+                for (AnnotationNode a : list) {
+                    if (!a.desc.startsWith("Lcom/llamalad7/mixinextras/injector/")) continue;
+                    Object selectors = null;
+                    if (a.values != null)
+                        for (int i = 0; i + 1 < a.values.size(); i += 2) if ("method".equals(a.values.get(i))) selectors = a.values.get(i + 1);
+                    if (selectors == null) return true;   // a target given another way (@Desc): counted
+                    for (Object s : selectors instanceof List<?> l ? l : List.of(selectors))
+                        if (selectorNames(String.valueOf(s), name) || (other != null && selectorNames(String.valueOf(s), other))) return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** True when a Mixin method selector ("name", "name(desc)", "Lowner;name(desc)", a pattern or regex) can name the method. */
+    private static boolean selectorNames(String selector, String method) {
+        if (selector.indexOf('*') >= 0 || selector.startsWith("/")) return true;   // a wildcard or regex selector: counted
+        String s = selector;
+        int semi = s.indexOf(';');
+        if (semi >= 0 && s.startsWith("L")) s = s.substring(semi + 1);
+        int paren = s.indexOf('(');
+        if (paren >= 0) s = s.substring(0, paren);
+        return s.equals(method);
     }
 
     /** "" when the switch's probed method was left as shipped by every other mod; the reason otherwise; null if never checked. */
@@ -931,6 +994,18 @@ public final class Guards {
             if (c != 0) return c;
         }
         return 0;
+    }
+
+    /**
+     * Bug sweep 6 (2026-11-22): the installed version a yield row's "since" floor is compared with, or null when it is unknown (the
+     * row then counts as before, as ForeignPatches.belowFloor promises): FML's "0.0NONE" placeholder of a jar without a manifest
+     * version, an unexpanded "${...}", a version without a leading number. A Minecraft version written in front of the mod's own
+     * ("1.20.1-2.0.40", "mc1.20.1_2.0.40") is dropped first.
+     */
+    static String floorVersion(String v) {
+        if (v == null || v.contains("NONE") || v.contains("${")) return null;
+        String s = v.replaceFirst("^(?:mc|MC)?1\\.(?:1[6-9]|2[0-9])(?:\\.[0-9]+)?[-_+](?=[0-9])", "");
+        return versionParts(s).length == 0 ? null : s;
     }
 
     private static int[] versionParts(String v) {

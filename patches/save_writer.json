@@ -257,6 +257,112 @@
       "cancel": [],
       "conversion": "MixinExtras @WrapOperation on File.createTempFile, NbtIo.writeCompressed and Util.safeReplaceFile inside LevelStorageAccess.saveDataTag (level.dat's tag is still built on the server thread and serialized there; the shared background writer of vanilla_background_saves creates the temporary file, gzips the recorded bytes into it and replaces level.dat, keeping level.dat_old); waits at HEAD of the level.dat readers and close/deleteLevel/makeWorldBackup/renameLevel, and after level.dat in saveAllChunks with flush; synchronous (after a wait) off the thread of a running server",
       "license": "Minecraft (Mojang): no-copy; the mixins carry only our own logic (helpers in bons.furious.patch.save_writer)"
+    },
+    "vanilla_background_save_file_waits": {
+      "mod": "minecraft",
+      "scripts": [],
+      "since": "1.1.1",
+      "mixins": [],
+      "guard": [
+        {
+          "class": "net/minecraft/nbt/NbtIo",
+          "method": "m_128937_",
+          "desc": "(Ljava/io/File;)Lnet/minecraft/nbt/CompoundTag;",
+          "note": "readCompressed(File): reads exactly this file",
+          "sha256": "380e9d3582a3c2dcad1d756a579487306d60ef75521e74cfdb53f86d5c096446"
+        },
+        {
+          "class": "net/minecraft/nbt/NbtIo",
+          "method": "m_202487_",
+          "desc": "(Ljava/io/File;Lnet/minecraft/nbt/StreamTagVisitor;)V",
+          "note": "parseCompressed(File, visitor): reads exactly this file",
+          "sha256": "4dc312e7fdad94d667bb1dc8e088c32986aa463ab610c0935c43b0b660589f3e"
+        },
+        {
+          "class": "net/minecraft/nbt/NbtIo",
+          "method": "m_128953_",
+          "desc": "(Ljava/io/File;)Lnet/minecraft/nbt/CompoundTag;",
+          "note": "read(File): reads exactly this file",
+          "sha256": "02ad84fb8152f67c11ae8a55ce140ef4a2592191bf08e35c09b7749fb1732387"
+        },
+        {
+          "class": "net/minecraft/nbt/NbtIo",
+          "method": "m_128944_",
+          "desc": "(Lnet/minecraft/nbt/CompoundTag;Ljava/io/File;)V",
+          "note": "writeCompressed(tag, File): writes exactly this file, in place",
+          "sha256": "938911d9442bb6ebf2dc1fafd0566004144f14a2b2a1e32ae2489910c9bea1c1"
+        },
+        {
+          "class": "net/minecraft/nbt/NbtIo",
+          "method": "m_128955_",
+          "desc": "(Lnet/minecraft/nbt/CompoundTag;Ljava/io/File;)V",
+          "note": "write(tag, File): writes exactly this file, in place",
+          "sha256": "968294c95274c29114aab05cffa94f2803b9328c1144a2b51293149a6e3cec2d"
+        },
+        {
+          "class": "net/minecraft/world/level/storage/DimensionDataStorage",
+          "method": "m_164868_",
+          "desc": "(Ljava/util/function/Function;Ljava/lang/String;)Lnet/minecraft/world/level/saveddata/SavedData;",
+          "note": "readSavedData: getDataFile(name), exists(), readTagFromDisk(name, version): one file",
+          "sha256": "2e17d4e95b6d1dc225bd8b595ffe21293071b5d2f5bcee372b937a2c7ebf66a6"
+        },
+        {
+          "class": "net/minecraft/world/level/storage/DimensionDataStorage",
+          "method": "m_78158_",
+          "desc": "(Ljava/lang/String;I)Lnet/minecraft/nbt/CompoundTag;",
+          "note": "readTagFromDisk: reads getDataFile(name) through a stream",
+          "sha256": "5df81c574201b635343e3a81336dbcdf54adf3ea86fa7974b87ce1018f6444c1"
+        },
+        {
+          "class": "net/minecraft/world/level/storage/DimensionDataStorage",
+          "method": "m_78156_",
+          "desc": "(Ljava/lang/String;)Ljava/io/File;",
+          "note": "getDataFile: new File(dataFolder, name + \".dat\")",
+          "sha256": "64e752fdae089fd421ca70fe16d153bf09a97ce7025ad267a30c001dcf50259a"
+        },
+        {
+          "class": "net/minecraft/world/level/storage/LevelStorageSource$LevelStorageAccess",
+          "method": "m_78290_",
+          "desc": "(Lnet/minecraft/core/RegistryAccess;Lnet/minecraft/world/level/storage/WorldData;Lnet/minecraft/nbt/CompoundTag;)V",
+          "note": "saveDataTag: a temporary file in the world folder, NbtIo.writeCompressed into it, Util.safeReplaceFile(level.dat, temp, level.dat_old): every file it touches is in the world folder",
+          "sha256": "3601c31717370182f0df68b4a6390077e6ba005e3f59c9651db61e30557dcb13"
+        },
+        {
+          "class": "net/minecraft/world/level/storage/PlayerDataStorage",
+          "method": "m_78433_",
+          "desc": "(Lnet/minecraft/world/entity/player/Player;)V",
+          "note": "save: a temporary file in the player folder, NbtIo.writeCompressed into it, Util.safeReplaceFile within that folder",
+          "sha256": "d12a4c3745d505cf08ae3e225124f582e9c9c350d88e8dac339e42d42372b1ef"
+        }
+      ],
+      "cancel": [],
+      "conversion": "no mixin of its own: SaveWriter.drainForFile / drainForWrite / drainForFolder (called by the mixins of vanilla_background_saves and vanilla_background_level_dat) wait only for the queued saves of the caller's file or folder while this key is on (PureConfig.isEnabled at class initialisation); off: every wait is for the whole queue",
+      "license": "Minecraft (Mojang): no-copy; our own logic only (helper bons.furious.patch.save_writer.SaveWriter)"
+    },
+    "vanilla_background_save_direct_recorder": {
+      "mod": "minecraft",
+      "scripts": [],
+      "since": "1.1.1",
+      "mixins": [],
+      "guard": [
+        {
+          "class": "net/minecraft/nbt/NbtIo",
+          "method": "m_128947_",
+          "desc": "(Lnet/minecraft/nbt/CompoundTag;Ljava/io/OutputStream;)V",
+          "note": "writeCompressed(tag, OutputStream): write(tag, new DataOutputStream(new BufferedOutputStream(new GZIPOutputStream(out)))): the stream stack the recording stands in",
+          "sha256": "78db8cab1a3c6783e3db4019efa0712d7eedfed1de8e906f397a21ca528c6b25"
+        },
+        {
+          "class": "net/minecraft/nbt/NbtIo",
+          "method": "m_128941_",
+          "desc": "(Lnet/minecraft/nbt/CompoundTag;Ljava/io/DataOutput;)V",
+          "note": "write(tag, DataOutput): the tag through the DataOutput, one call per value",
+          "sha256": "b8d1e8fef970b0c0511772536876774ef57987739e20644e41e7626578fcecfa"
+        }
+      ],
+      "cancel": [],
+      "conversion": "no mixin of its own: NbtRecording.record (called for every save vanilla_background_saves / vanilla_background_level_dat hand to the writer) records through a stream that applies java.io.BufferedOutputStream's 8192-byte buffering rule itself, without its lock per call, and starts with a buffer of the file's last size, while this key is on (PureConfig.isEnabled at class initialisation); the replay on the writer thread is unchanged",
+      "license": "Minecraft (Mojang): no-copy; our own logic only (helper bons.furious.patch.save_writer.NbtRecording)"
     }
   }
 }

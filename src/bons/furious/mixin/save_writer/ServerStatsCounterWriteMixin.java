@@ -27,7 +27,7 @@ public abstract class ServerStatsCounterWriteMixin {
     @WrapOperation(method = "m_12818_", at = @At(value = "INVOKE", target = "Lorg/apache/commons/io/FileUtils;writeStringToFile(Ljava/io/File;Ljava/lang/String;)V"))
     private void bons$writeInBackground(File file, String text, Operation<Void> original) {
         if (!SaveWriter.deferSaves()) {
-            SaveWriter.drain();
+            SaveWriter.drainForFile(file);
             original.call(file, text);
             return;
         }
@@ -36,7 +36,7 @@ public abstract class ServerStatsCounterWriteMixin {
 
     @WrapOperation(method = "<init>", at = @At(value = "INVOKE", target = "Ljava/io/File;isFile()Z"))
     private boolean bons$waitBeforeRead(File file, Operation<Boolean> original) {
-        SaveWriter.drain();
+        SaveWriter.drainForFile(file);
         return original.call(file);
     }
 }

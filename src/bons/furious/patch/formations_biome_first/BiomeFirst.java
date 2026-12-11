@@ -237,6 +237,13 @@ public final class BiomeFirst {
             return this.source == source && this.sampler == sampler && this.qx == qx && this.qz == qz && this.min == min && this.max == max;
         }
 
+        /** Bug sweep 6: drop the world's objects (a later get() sees no match and resets the column). */
+        void forget() {
+            source = null;
+            sampler = null;
+            biomes = null;
+        }
+
         Holder<Biome> biome(BiomeSource source, Climate.Sampler sampler, int qx, int qy, int qz) {
             int i = qy - base;
             if (i >= 0 && i < biomes.length && biomes[i] != null) {
@@ -250,11 +257,50 @@ public final class BiomeFirst {
         }
     }
 
-    /** The last two columns of this thread. */
+    /**
+     * The last two columns of this thread. Bug sweep 6 (2026-11-22): every thread's pair is also listed weakly, and when a server has
+     * stopped (ServerStoppedEvent) the listed columns forget their biome source, sampler and biomes, so a world-generation worker that
+     * outlives the world (C2ME's pool, single player) no longer keeps the closed world's biome source, climate sampler and biome
+     * holders in memory until it next places a Formations structure.
+     */
     static final class Columns {
-        private static final ThreadLocal<Columns> MINE = ThreadLocal.withInitial(Columns::new);
+        private static final ThreadLocal<Columns> MINE = ThreadLocal.withInitial(Columns::created);
+        private static final java.util.Set<Columns> ALL = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+        private static volatile boolean stopHooked;
         final Column a = new Column(), b = new Column();
         boolean aLast;
+
+        private static Columns created() {
+            Columns c = new Columns();
+            synchronized (ALL) {
+                ALL.add(c);
+            }
+            hookStop();
+            return c;
+        }
+
+        private static void hookStop() {
+            if (stopHooked) return;
+            synchronized (Columns.class) {
+                if (stopHooked) return;
+                stopHooked = true;
+                try {
+                    net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.LOWEST, true,
+                            net.minecraftforge.event.server.ServerStoppedEvent.class, e -> forgetAll());
+                } catch (Throwable t) {
+                    LOGGER.warn("Bons and Furious: formations_structure_biome_first could not listen for the server's stop ({}); a closed world's biome lookups may stay in memory", t.toString());
+                }
+            }
+        }
+
+        static void forgetAll() {
+            synchronized (ALL) {
+                for (Columns c : ALL) {
+                    c.a.forget();
+                    c.b.forget();
+                }
+            }
+        }
 
         static Column get(BiomeSource source, Climate.Sampler sampler, int qx, int qz, int min, int max) {
             Columns c = MINE.get();

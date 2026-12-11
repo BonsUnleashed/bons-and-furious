@@ -1,0 +1,68 @@
+{
+  "group": "dungeonnowloading_search",
+  "keys": {
+    "dungeonnowloading_search_lazy_pieces": {
+      "mod": "dungeonnowloading",
+      "scripts": [],
+      "since": "1.1.1",
+      "mixins": [
+        "bons.furious.mixin.dungeonnowloading_search.StructureCheckSearchScopeMixin",
+        "bons.furious.mixin.dungeonnowloading_search.GenericJigsawLazyPiecesMixin"
+      ],
+      "guard": [
+        {
+          "class": "dev/hexnowloading/dungeonnowloading/world/structures/GenericJigsawStructure",
+          "method": "m_214086_",
+          "desc": "(Lnet/minecraft/world/level/levelgen/structure/Structure$GenerationContext;)Ljava/util/Optional;",
+          "note": "findGenerationPoint: its own checks, JigsawPlacement.addPieces (a lazy stub), then Optional.map(stub -> addExtraSurfacePieces(context, stub))",
+          "sha256": "9005b96905d9bccd000f855b2264a9799cda1128c5ecfc0c284c342338427e6f"
+        },
+        {
+          "class": "dev/hexnowloading/dungeonnowloading/world/structures/GenericJigsawStructure",
+          "method": "addExtraSurfacePieces",
+          "desc": "(Lnet/minecraft/world/level/levelgen/structure/Structure$GenerationContext;Lnet/minecraft/world/level/levelgen/structure/Structure$GenerationStub;)Lnet/minecraft/world/level/levelgen/structure/Structure$GenerationStub;",
+          "note": "no extra surface pool: the stub itself; else stub.getPiecesBuilder() (the whole jigsaw, now), a height query, a second JigsawPlacement.addPieces whose pieces are added, and new GenerationStub(stub.position(), Either.right(builder)): the position is the stub's",
+          "sha256": "15a8f75ad435043e20e0b466ff120a421b37b76132bfd31d894cb5f3b58227e0"
+        },
+        {
+          "class": "dev/hexnowloading/dungeonnowloading/world/structures/GenericJigsawStructure",
+          "method": "lambda$findGenerationPoint$14",
+          "desc": "(Lnet/minecraft/world/level/levelgen/structure/Structure$GenerationContext;Lnet/minecraft/world/level/levelgen/structure/Structure$GenerationStub;)Lnet/minecraft/world/level/levelgen/structure/Structure$GenerationStub;",
+          "note": "the map function: addExtraSurfacePieces(context, stub)",
+          "sha256": "21c94e952b5013f02871d48f1f517883e797f3d0e275020837f3bad9a717046e"
+        },
+        {
+          "class": "net/minecraft/world/level/levelgen/structure/StructureCheck",
+          "method": "m_226755_",
+          "desc": "(Lnet/minecraft/world/level/ChunkPos;Lnet/minecraft/world/level/levelgen/structure/Structure;)Z",
+          "note": "canCreateStructure: structure.findValidGenerationPoint(new GenerationContext(...)).isPresent(): the stub is not used further",
+          "sha256": "164c00ee5f10cc0f37be935c193bd107771632b90b2cd25f4cdc9e0bd7a2bd55"
+        },
+        {
+          "class": "net/minecraft/world/level/levelgen/structure/Structure",
+          "method": "m_262864_",
+          "desc": "(Lnet/minecraft/world/level/levelgen/structure/Structure$GenerationContext;)Ljava/util/Optional;",
+          "note": "findValidGenerationPoint: findGenerationPoint(context).filter(stub -> isValidBiome(stub, context))",
+          "sha256": "93a9c2d4c4ff9e9d3490e93e6e3dd59a6795c24e7f0b8c970e3205d7c49c26d4"
+        },
+        {
+          "class": "net/minecraft/world/level/levelgen/structure/Structure",
+          "method": "m_262828_",
+          "desc": "(Lnet/minecraft/world/level/levelgen/structure/Structure$GenerationStub;Lnet/minecraft/world/level/levelgen/structure/Structure$GenerationContext;)Z",
+          "note": "isValidBiome: the biome at the stub's position (quart coordinates) against the context's valid biomes: reads only the position",
+          "sha256": "720c3102111bcfd62a3473724757e76157312f3487117e07ec6781607a4e5b85"
+        },
+        {
+          "class": "net/minecraft/world/level/levelgen/structure/Structure$GenerationStub",
+          "method": "m_226677_",
+          "desc": "()Lnet/minecraft/world/level/levelgen/structure/pieces/StructurePiecesBuilder;",
+          "note": "getPiecesBuilder: a consumer stub builds a new StructurePiecesBuilder and hands it to the consumer; a builder stub returns its builder",
+          "sha256": "839f52bd75727ee43e87c9d6621ad37ae19823a71a32ede7555c66939368b590"
+        }
+      ],
+      "cancel": [],
+      "conversion": "injectors: MixinExtras @WrapOperation on structure.findValidGenerationPoint in StructureCheck.canCreateStructure (marks the presence test of a structure search on the thread); a cancellable @Inject at the head of Dungeon Now Loading's GenericJigsawStructure.addExtraSurfacePieces that, inside that test, returns a stub at the same position which calls the method itself when its pieces are asked for; helper bons.furious.patch.dungeonnowloading_search.SearchScope",
+      "license": "Dungeon Now Loading (\"C0-1.0\" in its mods.toml) and Minecraft: none of their code is carried; Dungeon Now Loading's own method does the assembly, our own logic decides when (helper bons.furious.patch.dungeonnowloading_search.SearchScope)"
+    }
+  }
+}

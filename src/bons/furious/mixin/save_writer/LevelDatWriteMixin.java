@@ -33,7 +33,7 @@ public abstract class LevelDatWriteMixin {
             deferredWorld.set(world);
             return new DeferredFile(prefix, suffix, world);
         }
-        SaveWriter.drain();
+        SaveWriter.drainForFolder(world);
         return original.call(prefix, suffix, world);
     }
 

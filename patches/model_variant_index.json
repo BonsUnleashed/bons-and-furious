@@ -1,0 +1,46 @@
+{
+  "group": "model_variant_index",
+  "keys": {
+    "vanilla_model_variant_state_index": {
+      "mod": "minecraft",
+      "scripts": [],
+      "since": "1.1.2",
+      "mixins": [
+        "bons.furious.mixin.model_variant_index.ModelBakeryVariantIndexMixin"
+      ],
+      "guard": [
+        {
+          "class": "net/minecraft/client/resources/model/ModelBakery",
+          "method": "m_119279_",
+          "desc": "(Lcom/google/common/collect/ImmutableList;Lnet/minecraft/world/level/block/state/StateDefinition;Ljava/util/Map;Ljava/util/List;Lnet/minecraft/client/renderer/block/model/multipart/MultiPart;Lcom/mojang/datafixers/util/Pair;Lnet/minecraft/client/renderer/block/model/BlockModelDefinition;Lnet/minecraft/resources/ResourceLocation;Lcom/mojang/datafixers/util/Pair;Ljava/lang/String;Lnet/minecraft/client/renderer/block/model/MultiVariant;)V",
+          "note": "the variants-entry lambda of loadModel: states.stream().filter(predicate(definition, variant)).forEach(put the variant for each state); any exception is logged as a warning for that entry",
+          "sha256": "02f5a979e30c5d3c54b27c4d8439ec6eec2d4b14201180b036bb131cead3fde7"
+        },
+        {
+          "class": "net/minecraft/client/resources/model/ModelBakery",
+          "method": "m_119273_",
+          "desc": "(Lnet/minecraft/world/level/block/state/StateDefinition;Ljava/lang/String;)Ljava/util/function/Predicate;",
+          "note": "predicate: COMMA_SPLITTER parts, EQUAL_SPLITTER (limit 2) name/value; known property with a value -> map.put(property, property.getValue(text).orElse(null)), null value throws; no property or no value with a non-empty name throws; returns state -> state != null && state.is(owner) && every map entry Objects.equals(state.getValue(key), value)",
+          "sha256": "598bf141ca4491552cfa50423ca0c2bdf88a2180c7ce36f74a93945f8bad65d6"
+        },
+        {
+          "class": "net/minecraft/client/resources/model/ModelBakery",
+          "method": "m_119259_",
+          "desc": "(Lnet/minecraft/world/level/block/Block;Ljava/util/Map;Lnet/minecraft/world/level/block/state/BlockState;)Z",
+          "note": "the predicate's lambda body (the answers the replacement predicate reproduces)",
+          "sha256": "ed3b58eae574b8f466563950542f36a43c497f5999efb7c3838d4c5a769840b4"
+        },
+        {
+          "class": "net/minecraft/client/resources/model/ModelBakery",
+          "method": "<clinit>",
+          "desc": "()V",
+          "note": "f_119238_ = Splitter.on(','), f_119239_ = Splitter.on('=').limit(2): the parsing the helper repeats",
+          "sha256": "7bfa856a6e4d41e510c5b6bf4852467bddf4b7e73797cb16fccb853a1c939a18"
+        }
+      ],
+      "cancel": [],
+      "conversion": "injectors: one MixinExtras @WrapOperation on the ModelBakery.predicate call inside the variants lambda m_119279_ (static); helper bons.furious.patch.model_variant_index.VariantIndex (per-thread one-block state index: state position + per property the states grouped by value object as bit sets; the original predicate is built first and answers for any state outside the index). No overwrite. Rig flag -Dbons_and_furious.variantIndex.verify=true.",
+      "license": "Minecraft (Mojang, All rights reserved): our own logic only, no Minecraft code carried"
+    }
+  }
+}

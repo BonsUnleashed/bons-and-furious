@@ -34,7 +34,7 @@ public abstract class PlayerDataStorageWriteMixin {
     @WrapOperation(method = "m_78433_", at = @At(value = "INVOKE", target = "Ljava/io/File;createTempFile(Ljava/lang/String;Ljava/lang/String;Ljava/io/File;)Ljava/io/File;"))
     private File bons$deferTemporaryFile(String prefix, String suffix, File folder, Operation<File> original) {
         if (SaveWriter.deferPlayerData()) return new DeferredFile(prefix, suffix, folder);
-        SaveWriter.drain();
+        SaveWriter.drainForFolder(folder);
         return original.call(prefix, suffix, folder);
     }
 
@@ -56,7 +56,7 @@ public abstract class PlayerDataStorageWriteMixin {
 
     @WrapOperation(method = "m_78435_", at = @At(value = "INVOKE", target = "Ljava/io/File;exists()Z"))
     private boolean bons$waitBeforeLoad(File file, Operation<Boolean> original) {
-        SaveWriter.drain();
+        SaveWriter.drainForFile(file);
         return original.call(file);
     }
 }

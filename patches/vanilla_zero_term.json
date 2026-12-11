@@ -48,6 +48,26 @@
       "cancel": [],
       "conversion": "injectors: a cancellable @Inject at the HEAD of DensityFunctions$Ap2.fillArray that fills an addition of a term multiplied by a constant 0 the short way (the other argument first, the term only where the sum is -0.0 or NaN) when the context provider is the NoiseChunk; a RETURN @Inject for the verify mode; a @Unique plan byte per node; helper bons.furious.patch.vanilla_zero_term.ZeroTerms",
       "license": "Minecraft (Mojang): no game code is carried; our own logic only"
+    },
+    "vanilla_density_add_scratch": {
+      "mod": "minecraft",
+      "scripts": [],
+      "since": "1.1.1",
+      "mixins": [
+        "bons.furious.mixin.vanilla_zero_term.Ap2AddScratchMixin"
+      ],
+      "guard": [
+        {
+          "class": "net/minecraft/world/level/levelgen/DensityFunctions$Ap2",
+          "method": "m_207362_",
+          "desc": "([DLnet/minecraft/world/level/levelgen/DensityFunction$ContextProvider;)V",
+          "note": "fillArray: argument1.fillArray(ds); ADD: es = new double[n], argument2.fillArray(es), ds[i] = ds[i] + es[i]; MAX/MIN/MUL: per element argument2.compute(cp.forIndex(i)) behind a bound or zero test",
+          "sha256": "475df1fb7813a544a8fc0e202a27a02f9e891504b5013cf98315642c884817cf"
+        }
+      ],
+      "cancel": [],
+      "conversion": "injectors: a cancellable @Inject at the HEAD of DensityFunctions$Ap2.fillArray that fills an addition as the original does, with the second array borrowed from a per-thread store (exact length, cleared to zeros before every use) instead of allocated; additions vanilla_density_zero_term_skip fills the short way are left to it; a @Unique kind byte per node; helper bons.furious.patch.vanilla_zero_term.AddScratch",
+      "license": "Minecraft (Mojang): no game code is carried; our own logic only"
     }
   }
 }

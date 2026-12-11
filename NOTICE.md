@@ -299,3 +299,13 @@ All rights reserved). The switches that change them carry none of their
 code, only our own injections; the exact JAR digests are in
 upstream-credits.json. The other 1.1.0 switches change Minecraft, Alex's
 Caves, Simply Swords and Distant Horizons, all credited above.
+
+Targets added in 1.1.1: Dungeon Now Loading (HexNowLoading; "C0-1.0" in
+its mods.toml, CC0 1.0 Universal in its LICENSE file). The switch that
+changes it carries none of its code, only our own injections; the exact
+JAR digest is in upstream-credits.json. The other 1.1.1 switches change
+Minecraft, Immersive Engineering and Distant Horizons, all credited above.
+
+Targets added in 1.1.2: Scorched Guns (ribs; "GNU GPLv3" in its mods.toml).
+The switch that changes it carries none of its code, only our own injection;
+the exact JAR digest is in upstream-credits.json.

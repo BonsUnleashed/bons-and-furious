@@ -31,7 +31,8 @@ import org.slf4j.Logger;
  * <p>Which additions qualify (decided once per Ap2 node, at its first fill): the term is a MulOrAdd of type MUL with argument 0.0
  * whose input has finite bounds and holds only density function types DensityAudit knows as pure, and none of the NoiseChunk
  * caches whose answer depends on the order of evaluation (CacheOnce, CacheAllInCell, NoiseInterpolator) nor a blender or
- * beardifier: then the input is finite everywhere (so the term is a zero, never NaN) and evaluating it per element computes
+ * beardifier, nor a node that can give NaN or an infinity within finite bounds (finiteEverywhere, bug sweep 6): then the
+ * input is finite everywhere (so the term is a zero, never NaN) and evaluating it per element computes
  * what the array fill would. The fill takes the short path only when the context provider only positions the NoiseChunk:
  * the NoiseChunk itself in a cell fill, or vanilla_noise_column_cell_fill's column provider in a height query's cell fill
  * ({@link #positioning}; the slice provider's forIndex advances a counter the caches read, so it keeps the original).
@@ -59,6 +60,9 @@ public final class ZeroTerms {
     private static final String COLUMN = "bons.furious.patch.vanilla_cellfill.ColumnCellFill$Column";
     private static volatile Class<?> columnClass;
     private static final Field AP2_TYPE, MOA_TYPE, MOA_INPUT, MOA_ARGUMENT;
+    /** Bug sweep 6 (2026-11-22): the fields finiteEverywhere reads (null = unreadable: then no addition qualifies). */
+    private static final Field YCG_FROM, YCG_TO, NOISE_XZ, NOISE_Y, SHIFTED_XZ, SHIFTED_Y;
+    static final String INVERT = "dev.worldgen.tectonic.worldgen.densityfunction.Invert";
 
     static {
         Field a = null, b = null, c = null, d = null;
@@ -75,6 +79,25 @@ public final class ZeroTerms {
         MOA_TYPE = b;
         MOA_INPUT = c;
         MOA_ARGUMENT = d;
+        Field[] g = new Field[6];
+        try {
+            Class<?> ycg = Class.forName(DFS + "YClampedGradient"), noise = Class.forName(DFS + "Noise"), shifted = Class.forName(DFS + "ShiftedNoise");
+            g[0] = field(ycg, "f_208481_");
+            g[1] = field(ycg, "f_208482_");
+            g[2] = field(noise, "f_208788_");
+            g[3] = field(noise, "f_208789_");
+            g[4] = field(shifted, "f_208927_");
+            g[5] = field(shifted, "f_208928_");
+        } catch (Throwable t) {
+            LOGGER.warn("Bons and Furious: vanilla_density_zero_term_skip cannot read the gradient and noise records ({}); the original code runs", t.toString());
+            g = new Field[6];
+        }
+        YCG_FROM = g[0];
+        YCG_TO = g[1];
+        NOISE_XZ = g[2];
+        NOISE_Y = g[3];
+        SHIFTED_XZ = g[4];
+        SHIFTED_Y = g[5];
         if (METRICS) {
             Runtime.getRuntime().addShutdownHook(new Thread(() -> System.out.println("Bons and Furious vanilla_density_zero_term_skip: fills "
                     + (VERIFY ? "that would be short " : "taken short ") + SHORT_FILLS.sum() + ", elements recomputed " + RECOMPUTED.sum()
@@ -113,7 +136,7 @@ public final class ZeroTerms {
         if (!"MUL".equals(((Enum<?>) MOA_TYPE.get(f)).name()) || MOA_ARGUMENT.getDouble(f) != 0.0) return false;
         DensityFunction input = (DensityFunction) MOA_INPUT.get(f);
         if (input == null || !Double.isFinite(input.m_207402_()) || !Double.isFinite(input.m_207401_())) return false;
-        return DensityAudit.refusal(input) == null && orderIndependent(input, new IdentityHashMap<>());
+        return DensityAudit.refusal(input) == null && orderIndependent(input, new IdentityHashMap<>()) && finiteEverywhere(input, new IdentityHashMap<>());
     }
 
     private static boolean orderIndependent(Object o, Map<Object, Boolean> seen) throws ReflectiveOperationException {
@@ -121,6 +144,36 @@ public final class ZeroTerms {
         if (STATEFUL.contains(o.getClass().getName())) return false;
         for (Object c : children(o)) if (!orderIndependent(c, seen)) return false;
         return true;
+    }
+
+    /**
+     * Bug sweep 6 (2026-11-22): finite bounds do not make every value finite. Three node shapes give NaN or an infinity although their
+     * declared bounds are finite: a y_clamped_gradient whose two heights are equal (0 / 0 at that height), Tectonic's Invert over an
+     * input that can be 0 (1 / 0; its bounds stay the input's unless they straddle 0) and a noise with a non-finite or huge scale (the
+     * coordinates overflow). The term would be NaN there, which the addition does not ignore, so an input holding one of them keeps
+     * the original fill.
+     */
+    private static boolean finiteEverywhere(Object o, Map<Object, Boolean> seen) throws ReflectiveOperationException {
+        if (o == null || seen.put(o, Boolean.TRUE) != null) return true;
+        if (YCG_FROM == null || YCG_TO == null || NOISE_XZ == null || NOISE_Y == null || SHIFTED_XZ == null || SHIFTED_Y == null) return false;
+        String n = o.getClass().getName();
+        if (n.equals(DFS + "YClampedGradient")) {
+            if (YCG_FROM.getInt(o) == YCG_TO.getInt(o)) return false;
+        } else if (n.equals(DFS + "Noise")) {
+            if (hugeScale(NOISE_XZ.getDouble(o)) || hugeScale(NOISE_Y.getDouble(o))) return false;
+        } else if (n.equals(DFS + "ShiftedNoise")) {
+            if (hugeScale(SHIFTED_XZ.getDouble(o)) || hugeScale(SHIFTED_Y.getDouble(o))) return false;
+        } else if (n.equals(INVERT)) {
+            Object in = null;
+            for (Field f : DensityAudit.fields(o.getClass())) if (f.getName().equals("input")) in = f.get(o);
+            if (!(in instanceof DensityFunction d) || !(d.m_207402_() > 0.0 || d.m_207401_() < 0.0)) return false;
+        }
+        for (Object c : children(o)) if (!finiteEverywhere(c, seen)) return false;
+        return true;
+    }
+
+    private static boolean hugeScale(double s) {
+        return !Double.isFinite(s) || Math.abs(s) > 1.0E6;
     }
 
     /** The density functions, splines and spline coordinates directly below a node (as DensityAudit's walk sees them). */

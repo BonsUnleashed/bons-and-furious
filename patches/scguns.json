@@ -1,0 +1,39 @@
+{
+  "group": "scguns",
+  "keys": {
+    "scguns_adjudicator_dodge_no_sleep": {
+      "mod": "scguns",
+      "scripts": [],
+      "since": "1.1.2",
+      "mixins": [
+        "bons.furious.mixin.scguns.AdjudicatorDodgeSleepMixin"
+      ],
+      "guard": [
+        {
+          "class": "top/ribs/scguns/entity/monster/AdjudicatorEntity",
+          "method": "lambda$performDodgeLeap$0",
+          "desc": "()V",
+          "note": "the dodge task: try { Thread.sleep(400); if (isAlive()) setDodging(false); } catch (InterruptedException e) { setDodging(false); }; the only call it makes before isAlive is the sleep",
+          "sha256": "e3c2e5899f7c7925e7a61bd18b3a5326eb1a9ff903d48f880a6715fee0d15a31"
+        },
+        {
+          "class": "top/ribs/scguns/entity/monster/AdjudicatorEntity",
+          "method": "performDodgeLeap",
+          "desc": "(Lnet/minecraft/world/damagesource/DamageSource;)V",
+          "note": "called from tick (attemptEvasiveDodge) and hurt on the logical server; sets the leap, then level().getServer().execute(the dodge task): on the server thread BlockableEventLoop.execute runs it at once, inside the tick",
+          "sha256": "39bed0e4d4293b8b1cadf3ed9f9c5a31ac3e976e6359abc1eb9ca5db8c8f271c"
+        },
+        {
+          "class": "top/ribs/scguns/entity/monster/AdjudicatorEntity",
+          "method": "setDodging",
+          "desc": "(Z)V",
+          "note": "entityData.set(DODGING, value): the only thing the task does after the wait",
+          "sha256": "49a4c38ea5575ea0e55956718cdc48fb5315c7b90219019afb6b2ecd30ee5d8e"
+        }
+      ],
+      "cancel": [],
+      "conversion": "injectors: @Redirect of the Thread.sleep(J)V call in AdjudicatorEntity.lambda$performDodgeLeap$0 to our DodgeSleep.skip (Thread.sleep's argument check and interrupt contract, no wait); the rest of the task runs as shipped (helper bons.furious.patch.scguns.DodgeSleep)",
+      "license": "Scorched Guns (GNU GPLv3 as its mods.toml states; its repository carries no licence file of its own): no Scorched Guns code is carried, the injection only calls our own logic"
+    }
+  }
+}

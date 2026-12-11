@@ -7,6 +7,7 @@ import java.io.File;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.storage.DimensionDataStorage;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -19,14 +20,20 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(value = DimensionDataStorage.class, remap = false)
 public abstract class DimensionDataStorageWaitMixin {
+    /** getDataFile(name): the file of a saved-data name (1.1.1, for the wait of readTagFromDisk). */
+    @Shadow
+    private File m_78156_(String name) {
+        throw new AbstractMethodError();
+    }
+
     @WrapOperation(method = "m_164868_", at = @At(value = "INVOKE", target = "Ljava/io/File;exists()Z"))
     private boolean bons$waitBeforeRead(File file, Operation<Boolean> original) {
-        SaveWriter.drain();
+        SaveWriter.drainForFile(file);
         return original.call(file);
     }
 
     @Inject(method = "m_78158_", at = @At("HEAD"))
     private void bons$waitBeforeReadTag(String name, int version, CallbackInfoReturnable<CompoundTag> cir) {
-        SaveWriter.drain();
+        SaveWriter.drainForFile(this.m_78156_(name));
     }
 }
