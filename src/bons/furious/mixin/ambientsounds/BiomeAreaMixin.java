@@ -1,6 +1,7 @@
 package bons.furious.mixin.ambientsounds;
 
 import agentcraft.consolidated.bons_pure_optimizations.team.creative.ambientsounds.condition.AcBiomeMatchCache;
+import bons.furious.patch.ambientsounds.BiomeAnswers;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
@@ -15,10 +16,11 @@ import team.creative.ambientsounds.environment.BiomeEnvironment;
 /**
  * ambientsounds_biome_match_cache (AmbientSounds 6.3.8, client).
  *
- * checkBiome ran every biome regex against a freshly built identifier string on each environment scan. Both regex
- * checks now go through AcBiomeMatchCache.matches, a memo of the pure (pattern, identifier) result with weak pattern
- * keys and at most 256 identifiers per pattern. Tags and conditions are still read live; only the regex answer for a
- * given identifier is reused.
+ * checkBiome ran every biome regex against a freshly built identifier string on each environment scan, for a tag
+ * condition once per tag of the biome. Since 1.1.3 the whole answer is kept per (condition list, biome) while the biome
+ * keeps its tag set (BiomeAnswers); before, only single names were kept, at most 256 per pattern, which one forest of a
+ * large pack (more than 300 biome tags) filled up. On a first question the old path runs unchanged: both regex checks go
+ * through AcBiomeMatchCache.matches, a memo of the pure (pattern, identifier) result with weak pattern keys.
  */
 @Mixin(value = BiomeEnvironment.BiomeArea.class, remap = false)
 public abstract class BiomeAreaMixin {
@@ -32,18 +34,26 @@ public abstract class BiomeAreaMixin {
 
     /**
      * @author BonsUnleashed
-     * @reason Answer both biome regex checks from the (pattern, identifier) memo.
+     * @reason One kept answer per condition list and biome instead of a regular expression per tag.
      */
     @Overwrite
     public boolean checkBiome(BiomeCondition[] conditions) {
+        Object tags = this.biome instanceof Holder.Reference<?> r ? ((HolderReferenceTagsAccessor) (Object) r).bons$ambientTags() : null;
+        Boolean known = tags == null ? null : BiomeAnswers.find(conditions, this.biome, tags);
+        if (known != null) return known;
+        boolean answer = false;
         for (BiomeCondition condition : conditions) {
             if (condition.tag()) {
-                if (this.biome.m_203616_().anyMatch(x -> AcBiomeMatchCache.matches(condition.pattern(), x.f_203868_())))
-                    return true;
-            } else if (AcBiomeMatchCache.matches(condition.pattern(), this.location))
-                return true;
+                if (this.biome.m_203616_().anyMatch(x -> AcBiomeMatchCache.matches(condition.pattern(), x.f_203868_()))) {
+                    answer = true;
+                    break;
+                }
+            } else if (AcBiomeMatchCache.matches(condition.pattern(), this.location)) {
+                answer = true;
+                break;
+            }
         }
-        return false;
+        return tags == null ? answer : BiomeAnswers.keep(conditions, this.biome, tags, answer);
     }
 
     /**

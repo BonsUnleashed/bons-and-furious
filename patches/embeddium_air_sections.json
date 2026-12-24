@@ -1,0 +1,39 @@
+{
+  "group": "embeddium_air_sections",
+  "keys": {
+    "embeddium_air_section_fill": {
+      "mod": "embeddium",
+      "scripts": [],
+      "since": "1.1.3",
+      "mixins": [
+        "bons.furious.mixin.embeddium_air_sections.WorldSliceAirMixin"
+      ],
+      "guard": [
+        {
+          "class": "me/jellysquid/mods/sodium/client/world/WorldSlice",
+          "method": "*",
+          "desc": "",
+          "note": "the whole class: blockArrays is written by the constructor and unpackBlockData only",
+          "sha256": "79ea5106edd36ea2243ee0a0d1fda36973d9accaa54828802af806e513295075"
+        },
+        {
+          "class": "me/jellysquid/mods/sodium/client/world/WorldSlice",
+          "method": "copySectionData",
+          "desc": "(Lme/jellysquid/mods/sodium/client/world/cloned/ChunkRenderContext;I)V",
+          "note": "the wrapped call: unpackBlockData(blockArrays[sectionIndex], context, section)",
+          "sha256": "97675bbe207d2a01fa9f77158736d6ba2ae0387169af55cd05dbaf6cf9a5ea9c"
+        },
+        {
+          "class": "me/jellysquid/mods/sodium/client/world/WorldSlice",
+          "method": "unpackBlockData",
+          "desc": "([Lnet/minecraft/world/level/block/state/BlockState;Lme/jellysquid/mods/sodium/client/world/cloned/ChunkRenderContext;Lme/jellysquid/mods/sodium/client/world/cloned/ClonedChunkSection;)V",
+          "note": "no block data: Arrays.fill with air; else copies the needed part",
+          "sha256": "531c8bf745d40359b36f481fefec7e36bea58ffd1da732f594222ead74b01d5c"
+        }
+      ],
+      "cancel": [],
+      "conversion": "MixinExtras @WrapOperation on the unpackBlockData call in WorldSlice.copySectionData: left out for an empty section whose array already holds only air (one flag per array, cleared before any other write). Runtime flag airSections. Helper bons.furious.patch.embeddium_air_sections.AirSections.",
+      "license": "Embeddium (LGPL-3.0): no Embeddium code is carried"
+    }
+  }
+}

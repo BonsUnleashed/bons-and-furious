@@ -1,0 +1,239 @@
+{
+  "group": "datapack_commands",
+  "keys": {
+    "vanilla_selector_empty_levels": {
+      "mod": "minecraft",
+      "scripts": [],
+      "since": "1.1.4",
+      "mixins": [
+        "bons.furious.mixin.datapack_commands.EntitySelectorEmptyLevelsMixin",
+        "bons.furious.mixin.datapack_commands.EntityLookupEmptyMixin",
+        "bons.furious.mixin.datapack_commands.LevelEntityGetterEmptyMixin",
+        "bons.furious.mixin.datapack_commands.ServerLevelLoadedMixin"
+      ],
+      "guard": [
+        {
+          "class": "net/minecraft/commands/arguments/selector/EntitySelector",
+          "method": "m_245733_",
+          "desc": "(Lnet/minecraft/commands/CommandSourceStack;)Ljava/util/List;",
+          "note": "findEntitiesRaw: by name, by uuid, the source itself, else addEntities (m_121154_) for the source's level or for each of the server's levels in turn; nothing else is done per level",
+          "sha256": "3a55b4319d50b6df740e043537277136b341b3f31a02084fd139301b9fcdb3b6"
+        },
+        {
+          "class": "net/minecraft/commands/arguments/selector/EntitySelector",
+          "method": "m_121154_",
+          "desc": "(Ljava/util/List;Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/phys/Vec3;Ljava/util/function/Predicate;)V",
+          "note": "addEntities: with a box ServerLevel.getEntities(test, box, ...), without one ServerLevel.getEntities(test, predicate, list, limit) (m_261178_); only adds to the list",
+          "sha256": "f2997d1f9802cff94639e3c4eba0966ea44b98672b387403673bae851bc234c0"
+        },
+        {
+          "class": "net/minecraft/server/level/ServerLevel",
+          "method": "m_261178_",
+          "desc": "(Lnet/minecraft/world/level/entity/EntityTypeTest;Ljava/util/function/Predicate;Ljava/util/List;I)V",
+          "note": "getEntities(test, predicate, list, limit): walks the level's entity getter (m_142646_) with a consumer that adds what passes",
+          "sha256": "0e6f9fa0a2d46da9150f2026062f90e08be6fbda121d3fe1839af1efd7017ff5"
+        },
+        {
+          "class": "net/minecraft/server/level/ServerLevel",
+          "method": "m_142646_",
+          "desc": "()Lnet/minecraft/world/level/entity/LevelEntityGetter;",
+          "note": "getEntities(): the entity manager's getter",
+          "sha256": "da0dc327aa1b315d3c220e013e369998f36e33ee326a68f24275e515db48dae3"
+        },
+        {
+          "class": "net/minecraft/world/level/entity/PersistentEntitySectionManager",
+          "method": "m_157567_",
+          "desc": "()Lnet/minecraft/world/level/entity/LevelEntityGetter;",
+          "note": "getEntityGetter: the final field f_157496_",
+          "sha256": "aee1a9dbe6b290e520e2c58d3abc384a3ba14177d3fa90f0ba58c18bf6ccbb35"
+        },
+        {
+          "class": "net/minecraft/world/level/entity/LevelEntityGetterAdapter",
+          "method": "m_142690_",
+          "desc": "(Lnet/minecraft/world/level/entity/EntityTypeTest;Lnet/minecraft/util/AbortableIterationConsumer;)V",
+          "note": "get(test, consumer): hands both to the EntityLookup in f_156940_",
+          "sha256": "9dae490fd03023a39437a570d3ceec39330e76ae74be6b9b5e198f8f359fb2d8"
+        },
+        {
+          "class": "net/minecraft/world/level/entity/EntityLookup",
+          "method": "m_260822_",
+          "desc": "(Lnet/minecraft/world/level/entity/EntityTypeTest;Lnet/minecraft/util/AbortableIterationConsumer;)V",
+          "note": "getEntities(test, consumer): walks byId (f_156807_) and nothing else",
+          "sha256": "ba63429637a5e1d3bd07d1274083eea47af2f4a01221d28970b3b554abf68cca"
+        }
+      ],
+      "cancel": [],
+      "conversion": "MixinExtras @WrapWithCondition on EntitySelector.findEntitiesRaw's (m_245733_) two calls of addEntities (m_121154_), only for a selector without a box (f_121117_): not called when the level's EntityLookup.byId is empty; three mixins add a method each that hands out that list, ServerLevel remembers it in a field of ours; require = 0, degrades to vanilla; stands aside when an unread mixin changes EntitySelector, LevelEntityGetterAdapter, EntityLookup or the entity scans of ServerLevel",
+      "license": "Minecraft (Mojang): no-copy; the mixins carry only our own logic (helpers bons.furious.patch.datapack_commands.EmptyLevels, Neighbours)"
+    },
+    "vanilla_execute_conditions_first": {
+      "mod": "minecraft",
+      "scripts": [],
+      "since": "1.1.4",
+      "mixins": [
+        "bons.furious.mixin.datapack_commands.CommandEntryPreparedMixin",
+        "bons.furious.mixin.datapack_commands.ExecuteAsConditionsMixin",
+        "bons.furious.mixin.datapack_commands.CommandSourceUnnamedMixin"
+      ],
+      "guard": [
+        {
+          "class": "net/minecraft/commands/CommandFunction$CommandEntry",
+          "method": "m_164875_",
+          "desc": "(Lnet/minecraft/server/ServerFunctionManager;Lnet/minecraft/commands/CommandSourceStack;)I",
+          "note": "execute: dispatcher.execute(Commands.mapSource(this.parse, s -> source)), nothing else",
+          "sha256": "55a484b278b4d9af2e0d5c422f070669d8a5879cdd844c08ae79e2a2c484ed79"
+        },
+        {
+          "class": "net/minecraft/commands/Commands",
+          "method": "m_242611_",
+          "desc": "(Lcom/mojang/brigadier/ParseResults;Ljava/util/function/UnaryOperator;)Lcom/mojang/brigadier/ParseResults;",
+          "note": "mapSource: puts the operator's answer into the parse's own context builder and returns a new ParseResults with that builder, the reader and the errors",
+          "sha256": "8628583523def5ce860c3f4dd03eb3cbda38b311016b1b56de5adb29b6518be8"
+        },
+        {
+          "class": "net/minecraft/server/commands/ExecuteCommand",
+          "method": "m_137298_",
+          "desc": "(Lcom/mojang/brigadier/context/CommandContext;)Ljava/util/Collection;",
+          "note": "execute as: one CommandSourceStack.withEntity (m_81329_) per entity of EntityArgument.getOptionalEntities (m_91467_), in order",
+          "sha256": "54e45ad096ba3f9ef1520a27aa3a738e30d2451d933b3d46c14e223b5567b760"
+        },
+        {
+          "class": "net/minecraft/server/commands/ExecuteCommand",
+          "method": "m_283989_",
+          "desc": "(Lcom/mojang/brigadier/context/CommandContext;)Ljava/util/Collection;",
+          "note": "execute at: for each entity withLevel, withPosition, withRotation",
+          "sha256": "2e05da765ba5622991b27f6eca9ea56ec7eebb27d33c1e81262842c14338826e"
+        },
+        {
+          "class": "net/minecraft/server/commands/ExecuteCommand",
+          "method": "m_137211_",
+          "desc": "(ZLnet/minecraft/server/commands/ExecuteCommand$CommandPredicate;Lcom/mojang/brigadier/context/CommandContext;)Ljava/util/Collection;",
+          "note": "if|unless entity: expect(the selector's answer is not empty)",
+          "sha256": "27d899c6a40c5381984932e19adae4fe07d9daa7588810e9a69de62ac6a8d0b9"
+        },
+        {
+          "class": "net/minecraft/server/commands/ExecuteCommand",
+          "method": "m_137230_",
+          "desc": "(ZLcom/mojang/brigadier/context/CommandContext;)Ljava/util/Collection;",
+          "note": "if|unless score matches: expect(checkScore with the range)",
+          "sha256": "8e96a4c0e8467d78639d7bfde126c0207ce1ba7571443295174efaa9a29d831c"
+        },
+        {
+          "class": "net/minecraft/server/commands/ExecuteCommand",
+          "method": "m_137070_",
+          "desc": "(Lcom/mojang/brigadier/context/CommandContext;ZZ)Ljava/util/Collection;",
+          "note": "expect: the source itself, or nothing",
+          "sha256": "24f771092c410d46420adbb77d983336e81c9922ff3fd2a1130fc047b89e33a1"
+        },
+        {
+          "class": "net/minecraft/server/commands/ExecuteCommand",
+          "method": "m_137058_",
+          "desc": "(Lcom/mojang/brigadier/context/CommandContext;Lnet/minecraft/advancements/critereon/MinMaxBounds$Ints;)Z",
+          "note": "checkScore(range): name of the holder, objective, has a score and range matches it; writes nothing",
+          "sha256": "3a382997776145af19b0bc1b840216409a3f626f760a86e1c9f1203896841407"
+        },
+        {
+          "class": "net/minecraft/server/commands/ExecuteCommand",
+          "method": "m_137064_",
+          "desc": "(Lcom/mojang/brigadier/context/CommandContext;Ljava/util/function/BiPredicate;)Z",
+          "note": "checkScore(comparison): two holders, two objectives, both have a score and the comparison holds; writes nothing",
+          "sha256": "6a6527e79abf2986549ca04c1dedb7b209647b11adc6a2ea611cb3a451b051ef"
+        },
+        {
+          "class": "net/minecraft/commands/CommandSourceStack",
+          "method": "<init>",
+          "desc": "(Lnet/minecraft/commands/CommandSource;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/Vec2;Lnet/minecraft/server/level/ServerLevel;ILjava/lang/String;Lnet/minecraft/network/chat/Component;Lnet/minecraft/server/MinecraftServer;Lnet/minecraft/world/entity/Entity;ZLcom/mojang/brigadier/ResultConsumer;Lnet/minecraft/commands/arguments/EntityAnchorArgument$Anchor;Lnet/minecraft/commands/CommandSigningContext;Lnet/minecraft/util/TaskChainer;Ljava/util/function/IntConsumer;)V",
+          "note": "the constructor all with... methods use: fifteen fields, nothing else",
+          "sha256": "49506ad1e6c77003f532decb5baf9e6904a9b5f1df40d5437f18ccd66c5f7750"
+        },
+        {
+          "class": "net/minecraft/commands/CommandSourceStack",
+          "method": "m_81329_",
+          "desc": "(Lnet/minecraft/world/entity/Entity;)Lnet/minecraft/commands/CommandSourceStack;",
+          "note": "withEntity: itself for the same entity, else a copy with the entity, its text name and its display name",
+          "sha256": "400ebba638db9e5bec588d8727ec2984350a27af4042fac5ce9cbc0150842129"
+        },
+        {
+          "class": "net/minecraft/commands/CommandSourceStack",
+          "method": "m_81327_",
+          "desc": "(Lnet/minecraft/server/level/ServerLevel;)Lnet/minecraft/commands/CommandSourceStack;",
+          "note": "withLevel: itself for the same level, else a copy with the level and the position scaled between the dimensions",
+          "sha256": "59e65d27bf40b14e6ade183dea9a2791707dc18a3f3013071ffc1aaeb725f7c7"
+        },
+        {
+          "class": "net/minecraft/commands/CommandSourceStack",
+          "method": "m_81348_",
+          "desc": "(Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/commands/CommandSourceStack;",
+          "note": "withPosition: itself or a copy",
+          "sha256": "681a74937b1dd068e01a9babe212ce22ca9019c0419ce76a8c3e39fc9cd9093e"
+        },
+        {
+          "class": "net/minecraft/commands/CommandSourceStack",
+          "method": "m_81346_",
+          "desc": "(Lnet/minecraft/world/phys/Vec2;)Lnet/minecraft/commands/CommandSourceStack;",
+          "note": "withRotation: itself or a copy",
+          "sha256": "3a6e0eb25bbc720e269eb3a01bd95988f2518df8f6853ce9f1f3c5fe4ccf36e0"
+        },
+        {
+          "class": "net/minecraft/commands/arguments/ScoreHolderArgument",
+          "method": "m_108223_",
+          "desc": "(Lcom/mojang/brigadier/context/CommandContext;Ljava/lang/String;)Ljava/lang/String;",
+          "note": "getName: the holder's one name, by the source; for @s the source entity's scoreboard name",
+          "sha256": "e32adde5b543c7a0b5bc350b214fad1ea6eaf40e928d688d25a64eb1083be3c5"
+        },
+        {
+          "class": "net/minecraft/commands/arguments/ScoreHolderArgument$SelectorResult",
+          "method": "m_6582_",
+          "desc": "(Lnet/minecraft/commands/CommandSourceStack;Ljava/util/function/Supplier;)Ljava/util/Collection;",
+          "note": "getNames of a selector: the entities' scoreboard names, or the error that nobody was found",
+          "sha256": "47fcbee78bff2de3594a185157f03f5eb4ccb403f4b1a93f8ac58ccef948b8cd"
+        },
+        {
+          "class": "net/minecraft/commands/arguments/ObjectiveArgument",
+          "method": "m_101960_",
+          "desc": "(Lcom/mojang/brigadier/context/CommandContext;Ljava/lang/String;)Lnet/minecraft/world/scores/Objective;",
+          "note": "getObjective: by name, or the error that it is unknown",
+          "sha256": "486067ecf4ef27564fbeb6ac42787be5d280dd3930f05cd0c5b49d3d79d5a6f5"
+        },
+        {
+          "class": "net/minecraft/commands/arguments/selector/EntitySelector",
+          "method": "m_121168_",
+          "desc": "(Lnet/minecraft/commands/CommandSourceStack;)V",
+          "note": "checkPermissions: a source without permission level 2 (and without Forge's selector permission) gets an error",
+          "sha256": "6022f6e6548b770c34068c41123c4f9e3c1a9651abda0edead7a299d95d1c28e"
+        },
+        {
+          "class": "net/minecraft/commands/arguments/selector/EntitySelector",
+          "method": "m_121160_",
+          "desc": "(Lnet/minecraft/commands/CommandSourceStack;)Ljava/util/List;",
+          "note": "findEntities: findEntitiesRaw without entities of switched-off feature flags",
+          "sha256": "85ef2671f29c52251369b3998e53b338d19b5285ec0baca723c35fbf8d388104"
+        },
+        {
+          "class": "net/minecraft/commands/arguments/EntityArgument",
+          "method": "m_91467_",
+          "desc": "(Lcom/mojang/brigadier/context/CommandContext;Ljava/lang/String;)Ljava/util/Collection;",
+          "note": "getOptionalEntities: the selector's findEntities, also when it is empty",
+          "sha256": "68cfe4965679ce6ff3672f0e2696630dd58b1a7323830263267b334ad849b39d"
+        },
+        {
+          "class": "net/minecraft/world/scores/Scoreboard",
+          "method": "m_83461_",
+          "desc": "(Ljava/lang/String;Lnet/minecraft/world/scores/Objective;)Z",
+          "note": "hasPlayerScore: reads two maps",
+          "sha256": "759fc32ea6dc403db2e4072b025d9ca7b9c25cc4a987e917db49eb3e9151174f"
+        },
+        {
+          "class": "net/minecraft/world/scores/Scoreboard",
+          "method": "m_83471_",
+          "desc": "(Ljava/lang/String;Lnet/minecraft/world/scores/Objective;)Lnet/minecraft/world/scores/Score;",
+          "note": "getOrCreatePlayerScore: only asked where a score exists, so it only reads",
+          "sha256": "00f48de5eb526d26bf09dde994ebfa6d5526a18de9d441f5d9feb4d51a4bd120"
+        }
+      ],
+      "cancel": [],
+      "conversion": "MixinExtras @WrapOperation on CommandFunction.CommandEntry.execute's (m_164875_) one Commands.mapSource call: a line whose \"as\" is followed by conditions that only read gets, from its third run on, a parse result of ours whose build() makes only the first context new and keeps the parts behind it (compared field by field with Brigadier's own when it is made) and carries the plan; MixinExtras @ModifyExpressionValue on ExecuteCommand's \"as\" fork (m_137298_): the list from EntityArgument.getOptionalEntities loses the entities that the conditions right behind the fork turn away (all but the first of them, which fails the original way); a mixin on CommandSourceStack adds one method (a copy for another entity without its names, used only to ask conditions); require = 0, degrades to vanilla; stands aside when an unread mixin changes ExecuteCommand or CommandSourceStack",
+      "license": "Minecraft (Mojang) and Brigadier (MIT, Mojang): no-copy; the mixins carry only our own logic (helpers bons.furious.patch.datapack_commands.ConditionsFirst, PreparedCommand, PlannedContext, Neighbours; they call Brigadier's public constructors)"
+    }
+  }
+}

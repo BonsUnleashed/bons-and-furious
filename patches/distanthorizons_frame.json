@@ -1,0 +1,409 @@
+{
+  "group": "distanthorizons_frame",
+  "keys": {
+    "distanthorizons_fog_color_once": {
+      "mod": "distanthorizons",
+      "scripts": [],
+      "since": "1.1.4",
+      "mixins": [
+        "bons.furious.mixin.distanthorizons_frame.FogColorCallMixin",
+        "bons.furious.mixin.distanthorizons_frame.FogColorWatchMixin"
+      ],
+      "guard": [
+        {
+          "class": "com/seibel/distanthorizons/common/wrappers/minecraft/MinecraftRenderWrapper_forge",
+          "method": "getFogColor",
+          "desc": "(F)Ljava/awt/Color;",
+          "note": "calls FogRenderer.setupColor with distance 1, then returns RenderSystem's shader fog colour, which setupColor does not set",
+          "sha256": "ac65391df4e30cbd9847a6475f0fdcd7606f9c6a513f37f6387322b49254e8c1"
+        },
+        {
+          "class": "net/minecraft/client/renderer/FogRenderer",
+          "method": "m_109018_",
+          "desc": "(Lnet/minecraft/client/Camera;FLnet/minecraft/client/multiplayer/ClientLevel;IF)V",
+          "note": "setupColor: reads the camera, the level and the clock (the clock only under water); writes the three fog colours, the biome fade state (under water) and the clear colour",
+          "sha256": "5529429aa5f732af5764d9d2d8c42865abbfe1b40e8e96d081c137d22decd73d"
+        },
+        {
+          "class": "dev/obscuria/aquamirae/mixin/client/MixinFogRenderer",
+          "method": "fogHook$beforeFinalClearColor",
+          "desc": "(Lnet/minecraft/client/Camera;FLnet/minecraft/client/multiplayer/ClientLevel;IFLorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V",
+          "note": "audited: asks FogSmoother",
+          "audit": true,
+          "sha256": "19717feb46d0977a9b7c358252f287abfc643f5c39d045f9a956fada3a7611b1"
+        },
+        {
+          "class": "dev/obscuria/aquamirae/client/FogSmoother",
+          "method": "smoothColor",
+          "desc": "(FFFLdev/obscuria/aquamirae/client/FogEvents$FogColorResult;F)Ldev/obscuria/aquamirae/client/FogSmoother$ColorResult;",
+          "note": "audited: fades per call once a colour was given to it (FogEvents.SET_COLOR, hadCustomColor); the switch reads both and then makes every call",
+          "audit": true,
+          "sha256": "9f1f624fcb09453d38b694f8d928b5c7c4e935248e32de5e3ae616f6d23c1f94"
+        },
+        {
+          "class": "org/betterx/bclib/mixin/client/FogRendererMixin",
+          "method": "bclib_onRender",
+          "desc": "(Lnet/minecraft/client/Camera;FLnet/minecraft/client/multiplayer/ClientLevel;IFLorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V",
+          "note": "audited: copies the colour into its own fields",
+          "audit": true,
+          "sha256": "a39e456ae15d72b3aac1ec4830086f179f9bbfde717545d0f0edfbf7286888b6"
+        },
+        {
+          "class": "team/recrafted/blastfromthepast/mixin/client/FogRendererMixin",
+          "method": "replaceFogTypeColor",
+          "desc": "(Lnet/minecraft/client/Camera;)Lnet/minecraft/world/level/material/FogType;",
+          "note": "audited: reads only",
+          "audit": true,
+          "sha256": "c6639f64ecda7fd4d6c20660d12715da9f4e5195c40face81470c3a94d673bfa"
+        },
+        {
+          "class": "com/yungnickyoung/minecraft/yungscavebiomes/mixin/client/MixinFogRendererForge",
+          "method": "yungscavebiomes_setupLostCavesColorForge",
+          "desc": "(Lnet/minecraft/client/Camera;FLnet/minecraft/client/multiplayer/ClientLevel;IFLorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V",
+          "note": "audited: mixes in sand by the sandstorm's strength, which the switch compares",
+          "audit": true,
+          "sha256": "db2067aa6d759f21b71c42ee0f937e346d61c67e6910997ab5b896a87f118817"
+        },
+        {
+          "class": "com/yungnickyoung/minecraft/yungscavebiomes/client/render/sandstorm/SandstormFogRenderer",
+          "method": "render",
+          "desc": "(Lnet/minecraft/client/renderer/FogRenderer$FogMode;F)V",
+          "note": "audited: called by setupFog, the only place that moves the sandstorm's strength",
+          "audit": true,
+          "sha256": "d5c60160bc4d99650737484b18dafd7662ab4c723ab10f71a157a8d3db8fa31d"
+        },
+        {
+          "class": "net/irisshaders/iris/mixin/MixinFogRenderer",
+          "method": "render",
+          "desc": "(Lnet/minecraft/client/Camera;FLnet/minecraft/client/multiplayer/ClientLevel;IFLorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V",
+          "note": "audited: stores the colour for the shader pack",
+          "audit": true,
+          "sha256": "f289964f212ec24401144c921d82c2d80893c50cf10cc99fc0b849c5a00be509"
+        },
+        {
+          "class": "me/jellysquid/mods/sodium/mixin/features/render/world/sky/BackgroundRendererMixin",
+          "method": "redirectSampleColor",
+          "desc": "(Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/util/CubicSampler$Vec3Fetcher;Lnet/minecraft/client/Camera;FLnet/minecraft/client/multiplayer/ClientLevel;IF)Lnet/minecraft/world/phys/Vec3;",
+          "note": "audited: the biome colours around the camera, from its own colour sampler",
+          "audit": true,
+          "sha256": "f714f1ee0b410ed9de7b2cabffcfdb9700851846290a2209549a5a9bfe3f4f6c"
+        },
+        {
+          "class": "com/github/alexmodguy/alexscaves/client/event/ClientEvents",
+          "method": "fogColor",
+          "desc": "(Lnet/minecraftforge/client/event/ViewportEvent$ComputeFogColor;)V",
+          "note": "audited listener of the fog colour event: fluid colours; the biome sky colour and its strength, which client ticks set",
+          "audit": true,
+          "sha256": "baa5185ce7c08644c8dcefd2a6f37e7596fc773f9a795f6357cd331083c982f9"
+        },
+        {
+          "class": "com/github/alexthe666/alexsmobs/client/event/ClientEvents",
+          "method": "onFogColor",
+          "desc": "(Lnet/minecraftforge/client/event/ViewportEvent$ComputeFogColor;)V",
+          "note": "audited listener of the fog colour event: black under the power down effect",
+          "audit": true,
+          "sha256": "a8d7ee0022da07e8f4b2fa42b58bbb436949e724a2a7c7904d07b294adbabba4"
+        },
+        {
+          "class": "team/recrafted/blastfromthepast/client/ClientEventsHandler",
+          "method": "modifyFogColor",
+          "desc": "(Lnet/minecraftforge/client/event/ViewportEvent$ComputeFogColor;)V",
+          "note": "audited listener of the fog colour event: a fixed colour inside tar",
+          "audit": true,
+          "sha256": "2908d9ebd2a480f0edc670162f55fef232381341a1bc2cd99061227ccca5f21f"
+        },
+        {
+          "class": "net/lointain/cosmos/procedures/ComputeFogProcedure",
+          "method": "computeFogColor",
+          "desc": "(Lnet/minecraftforge/client/event/ViewportEvent$ComputeFogColor;)V",
+          "note": "audited listener of the fog colour event: colours by the dimension and the camera entity's place",
+          "audit": true,
+          "sha256": "7391e68da027438859c765209cb7d6e97d1115e4e5520520229e17018470ebcd"
+        },
+        {
+          "class": "com/benji/netherman/client/ClientFogHandler",
+          "method": "onFogColor",
+          "desc": "(Lnet/minecraftforge/client/event/ViewportEvent$ComputeFogColor;)V",
+          "note": "audited listener of the fog colour event: a colour mixed in by a fade that client ticks move",
+          "audit": true,
+          "sha256": "6d429a3f11f19d00fcc3e4ab282e9525219e1f9a90dff298dec6ccdad4720b56"
+        },
+        {
+          "class": "com/naterbobber/darkerdepths/events/client/ClientForgeEvents",
+          "method": "onFogColor",
+          "desc": "(Lnet/minecraftforge/client/event/ViewportEvent$ComputeFogColor;)V",
+          "note": "audited listener of the fog colour event: darker by a factor that is set elsewhere",
+          "audit": true,
+          "sha256": "03aa8f76c9de798d932292b1005e4841e67c9ad947a3e284d575426553ebda21"
+        },
+        {
+          "class": "com/finderfeed/fdbosses/BossClientEvents",
+          "method": "onFogColor",
+          "desc": "(Lnet/minecraftforge/client/event/ViewportEvent$ComputeFogColor;)V",
+          "note": "audited listener of the fog colour event: darker by a boss effect counted in ticks, at this partial tick",
+          "audit": true,
+          "sha256": "b67c73342c91a04e3a2a5ac9578df3fe7d8aa8ca155a2960418ebf52fc2329c6"
+        },
+        {
+          "class": "net/orcinus/galosphere/events/CameraEvents",
+          "method": "computeFogColor",
+          "desc": "(Lnet/minecraftforge/client/event/ViewportEvent$ComputeFogColor;)V",
+          "note": "audited listener of the fog colour event: black while the camera is inside a blocking state",
+          "audit": true,
+          "sha256": "db089564a28e5429035ce0d51d91935244af61e668c5cea8a39d18c70a4402dc"
+        },
+        {
+          "class": "blusunrize/immersiveengineering/client/ClientEventHandler",
+          "method": "onFogColourUpdate",
+          "desc": "(Lnet/minecraftforge/client/event/ViewportEvent$ComputeFogColor;)V",
+          "note": "audited listener of the fog colour event: white under the flashed effect",
+          "audit": true,
+          "sha256": "0c48bc83d1c69af8924368634e42695a5d6a5fdd7f3205fc12363d2e708ca9d7"
+        },
+        {
+          "class": "net/jadenxgamer/netherexp/event/JNEClientEvents",
+          "method": "fogColor",
+          "desc": "(Lnet/minecraftforge/client/event/ViewportEvent$ComputeFogColor;)V",
+          "note": "audited listener of the fog colour event: fixed colours in ectoplasm, in soul glass and under one effect",
+          "audit": true,
+          "sha256": "7e926c26df186a6f6d819d07c793c7c0c041e7b662dfb6795b8ca442f1b34e5e"
+        },
+        {
+          "class": "mekanism/client/ClientTickHandler",
+          "method": "onFogLighting",
+          "desc": "(Lnet/minecraftforge/client/event/ViewportEvent$ComputeFogColor;)V",
+          "note": "audited listener of the fog colour event: a green mix while vision enhancement is on",
+          "audit": true,
+          "sha256": "171301098441a041d59f31d6f4d8bc1cb55ffb87c024f7f2b57096ffc1ca8d7b"
+        },
+        {
+          "class": "me/desht/pneumaticcraft/client/event/ClientEventHandler",
+          "method": "fogColorEvent",
+          "desc": "(Lnet/minecraftforge/client/event/ViewportEvent$ComputeFogColor;)V",
+          "note": "audited listener of the fog colour event: a fixed colour with the head in oil",
+          "audit": true,
+          "sha256": "a964ba813485a4a2e2319a2356ac352cabd378406e89a0aa24061824c940adc0"
+        },
+        {
+          "class": "com/github/alexthe666/rats/client/events/ForgeClientEvents",
+          "method": "onFogColors",
+          "desc": "(Lnet/minecraftforge/client/event/ViewportEvent$ComputeFogColor;)V",
+          "note": "audited listener of the fog colour event: Ratlantis: a colour from the time of day at this partial tick",
+          "audit": true,
+          "sha256": "3a94f40da0ac8e8632d451f7369c32afa2d140f8ceea410d57a9371b31c1113e"
+        },
+        {
+          "class": "com/curseforge/macabrefix/client/MacabreAmbientClient",
+          "method": "onFogColour",
+          "desc": "(Lnet/minecraftforge/client/event/ViewportEvent$ComputeFogColor;)V",
+          "note": "audited listener of the fog colour event (Macabre 1.0.1): a fixed colour mixed in by a strength that client ticks move",
+          "audit": true,
+          "sha256": "d813447a546ed4a973eedae2ef83af112bf560dadb30410cc0632ff28f47ddd4"
+        },
+        {
+          "class": "com/curseforge/macabrefix/client/MacabreAmbientClient",
+          "method": "rendered",
+          "desc": "()F",
+          "note": "audited: that strength at this partial tick",
+          "audit": true,
+          "sha256": "465b7bff4de273b24a8aaeb74a34c4672573090118ce3a5e365a81432e1dfb43"
+        },
+        {
+          "class": "com/curseforge/macabrefix/client/MacabreSunshower",
+          "method": "onFogColour",
+          "desc": "(Lnet/minecraftforge/client/event/ViewportEvent$ComputeFogColor;)V",
+          "note": "audited listener of the fog colour event (Macabre 1.0.1): brighter by the same strength",
+          "audit": true,
+          "sha256": "a122caffa447af893aa5cd8992ccdeffccd44bd401b4969f6beca4ce1e98d360"
+        },
+        {
+          "class": "com/curseforge/macabrefix/deadgod/client/DgFxClient",
+          "method": "onFogColour",
+          "desc": "(Lnet/minecraftforge/client/event/ViewportEvent$ComputeFogColor;)V",
+          "note": "audited listener of the fog colour event (Macabre 1.0.1): colours by a fade that client ticks move and by its running effects",
+          "audit": true,
+          "sha256": "fc0812e0b5a2cd04b2ddbe5295cf7f952722ff7d254a53aa1f5f2e7229f20fea"
+        },
+        {
+          "class": "com/curseforge/macabrefix/deadgod/client/DgFxClient",
+          "method": "skyDark",
+          "desc": "(F)F",
+          "note": "audited: reads the age of the running effects at this partial tick",
+          "audit": true,
+          "sha256": "4eba56db10e33cd972aad02612ff27ab8687cee5e709e70f26c97eff8eb3bab7"
+        },
+        {
+          "class": "forge/me/thosea/badoptimizations/mixin/tick/MixinClientWorld",
+          "method": "onGetSkyColor",
+          "desc": "(Lnet/minecraft/world/phys/Vec3;FLorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable;)V",
+          "note": "audited: the sky's colour is remembered; it is worked out again at the first call of a tick, the game's own",
+          "audit": true,
+          "sha256": "148a791c20a07d2acd016ba0d7c071a51aab9c2635201ab4e34cb1e18309cda5"
+        },
+        {
+          "class": "forge/me/thosea/badoptimizations/mixin/tick/MixinClientWorld",
+          "method": "afterGetSkyColor",
+          "desc": "(Lnet/minecraft/world/phys/Vec3;FLorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable;)V",
+          "note": "audited: keeps the colour the game worked out",
+          "audit": true,
+          "sha256": "e44f898953aca5565deccc59aecd69aca0389d9e19a466f7cc32f9ff443415b5"
+        },
+        {
+          "class": "forge/me/thosea/badoptimizations/utils/CommonColorFactors",
+          "method": "tick",
+          "desc": "(F)V",
+          "note": "audited: rain, thunder and lightning are looked at once per tick of the player",
+          "audit": true,
+          "sha256": "9f1b21e87457634a2fb7bced99aed008fd3edd168041e48950feb72b28f6bfef"
+        },
+        {
+          "class": "forge/me/thosea/badoptimizations/utils/CommonColorFactors",
+          "method": "didTickChange",
+          "desc": "()Z",
+          "note": "audited: true once per tick",
+          "audit": true,
+          "sha256": "5f1df85650dca1a0594f814ba9070242336a8b7f0e524034b4b5363bada559a2"
+        },
+        {
+          "class": "com/github/alexmodguy/alexscaves/mixin/client/ClientLevelMixin",
+          "method": "ac_getSkyColor_timeOfDay",
+          "desc": "(Lnet/minecraft/world/phys/Vec3;FLorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable;)V",
+          "note": "audited: mixes in the cave biome's sky colour by its strength, both moved by client ticks",
+          "audit": true,
+          "sha256": "4a985d222596f58e0e13031c2e0fb8721ce4062c1afdca7b348b11898a31edda"
+        },
+        {
+          "class": "com/github/alexmodguy/alexscaves/client/ClientProxy",
+          "method": "processSkyColor",
+          "desc": "(Lnet/minecraft/world/phys/Vec3;F)Lnet/minecraft/world/phys/Vec3;",
+          "note": "audited: mixes in the primordial boss's colour by its strength at this partial tick",
+          "audit": true,
+          "sha256": "61cc89c040c6e124a0226a723dbefa5155a8a81899eb3258a1b7f9431aa427ea"
+        },
+        {
+          "class": "me/jellysquid/mods/sodium/mixin/features/render/world/sky/ClientWorldMixin",
+          "method": "redirectSampleColor",
+          "desc": "(Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/util/CubicSampler$Vec3Fetcher;)Lnet/minecraft/world/phys/Vec3;",
+          "note": "audited: the biome sky colours around the camera, from its own colour sampler",
+          "audit": true,
+          "sha256": "685b195d54a6f63b2070823fbdec3a1d9e7a1c9c2e1c1c7d661d234d06dd1187"
+        },
+        {
+          "class": "me/jellysquid/mods/sodium/client/util/color/FastCubicSampler",
+          "method": "sampleColor",
+          "desc": "(Lnet/minecraft/world/phys/Vec3;Lme/jellysquid/mods/sodium/client/util/color/FastCubicSampler$ColorFetcher;Ljava/util/function/Function;)Lnet/minecraft/world/phys/Vec3;",
+          "note": "audited: that sampler: a function of the place and the colours",
+          "audit": true,
+          "sha256": "4ee9a9983464c6b8a92a6108e62032da65ea8fd7484c048a7c29e5b1d99874fc"
+        },
+        {
+          "class": "dev/obscuria/aquamirae/mixin/MixinLevel",
+          "method": "modifyRainLevel",
+          "desc": "(FLorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable;)V",
+          "note": "audited: in the Maelstrom a function of the time of day and the partial tick",
+          "audit": true,
+          "sha256": "5ea7058c1c07aa0ece1c7b87874638ab020e2ad831ead45f0d7279046cc33fc9"
+        },
+        {
+          "class": "dev/obscuria/aquamirae/mixin/MixinLevel",
+          "method": "aquamirae$rainLevelByWindow",
+          "desc": "(FFFF)F",
+          "note": "audited: that function",
+          "audit": true,
+          "sha256": "aaaf4d3056e77a548c66dd465d9b0fb855f87b21bcfa47642f4bc9738769a203"
+        },
+        {
+          "class": "artifacts/mixin/item/wearable/nightvisiongoggles/client/GameRendererMixin",
+          "method": "getNightVisionScale",
+          "desc": "(FLnet/minecraft/world/entity/LivingEntity;F)F",
+          "note": "audited: by the effect's remaining time at this partial tick, the goggles and a game rule",
+          "audit": true,
+          "sha256": "e5a23860da448cc395b9a0171af3eddd3740351a6922f559ed090c9c2dd8eef9"
+        },
+        {
+          "class": "com/finderfeed/fdbosses/mixin/GameRendererMixin",
+          "method": "nightVisionScale",
+          "desc": "(Lnet/minecraft/world/entity/LivingEntity;FLorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable;)V",
+          "note": "audited: asks darknessCalculate",
+          "audit": true,
+          "sha256": "c1fbc62bcb9d9f36afe8649f29c394c8750a87b3eb3503bea668dfc7b2103212"
+        },
+        {
+          "class": "com/finderfeed/fdbosses/client/BossClientMixinHandle",
+          "method": "darknessCalculate",
+          "desc": "(Lnet/minecraft/world/entity/LivingEntity;FLorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable;)V",
+          "note": "audited: by the effect's remaining time and the boss's darkness, both at this partial tick",
+          "audit": true,
+          "sha256": "2bc5fc13ccf4d545e5a08779127d6d4a5a5e1f888bbe1f9a5f565205945e3eda"
+        },
+        {
+          "class": "net/irisshaders/iris/mixin/MixinGameRenderer_NightVisionCompat",
+          "method": "iris$safecheckNightvisionStrength",
+          "desc": "(Lnet/minecraft/world/entity/LivingEntity;FLorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable;)V",
+          "note": "audited: nothing without the effect",
+          "audit": true,
+          "sha256": "8996cc29a301a66379aca8575c6640e57b4f4b6cd2991173172e251c16604b74"
+        },
+        {
+          "class": "vazkii/botania/mixin/client/ClientLevelDataMixin",
+          "method": "gogFog",
+          "desc": "(Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable;)V",
+          "note": "audited: a fixed number in a Garden of Glass world",
+          "audit": true,
+          "sha256": "dab307da8d9c47c36a3131942a067ea79fd9f2b8681ebcc51c3b76b4e3bddbfa"
+        }
+      ],
+      "cancel": [],
+      "conversion": "@WrapOperation (MixinExtras) of the FogRenderer.setupColor call in MinecraftRenderWrapper.getFogColor, @Inject HEAD/RETURN and @WrapOperation of clearColor in setupColor: helper bons.furious.patch.distanthorizons_frame.FogColorOnce leaves the call out when the game's last setupColor call was the same one, and sets the clear colour again. Stands aside at run time for a mixin on FogRenderer or a listener of ViewportEvent.ComputeFogColor that has not been read",
+      "license": "Distant Horizons (LGPL-3.0): no Distant Horizons code is carried; our own logic only"
+    },
+    "distanthorizons_hidden_clouds": {
+      "mod": "distanthorizons",
+      "scripts": [],
+      "since": "1.1.4",
+      "mixins": [
+        "bons.furious.mixin.distanthorizons_frame.HiddenCloudsMixin"
+      ],
+      "guard": [
+        {
+          "class": "com/seibel/distanthorizons/common/render/openGl/generic/GlGenericObjectRenderer",
+          "method": "render",
+          "desc": "(Lcom/seibel/distanthorizons/core/render/RenderParams;Lcom/seibel/distanthorizons/core/wrapperInterfaces/minecraft/IProfilerWrapper;Z)V",
+          "note": "the loop over all box groups: preRender, active?, the event, then drawing",
+          "sha256": "3c8fd85296b1da2e1ec8ae8c91b527fdad25237919de1047f76aa447e7a2c403"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/render/renderer/RenderableBoxGroup",
+          "method": "preRender",
+          "desc": "(Lcom/seibel/distanthorizons/api/methods/events/sharedParameterObjects/DhApiRenderParam;)V",
+          "note": "runs the group's own callback",
+          "sha256": "f3bff5d4129253e39ebaa4c305b4ab9634d01275a7402fcb2b8e2a3b37a1a1a5"
+        },
+        {
+          "class": "net/irisshaders/iris/compat/dh/LodRendererEvents$5",
+          "method": "beforeRender",
+          "desc": "(Lcom/seibel/distanthorizons/api/methods/events/sharedParameterObjects/DhApiCancelableEventParam;)V",
+          "note": "cancels every \"Clouds\" group while avoidRenderingClouds() says so",
+          "sha256": "83ded5b1be541118fb3dd971f7949cf79f14054df5730503b9894b89a1261db4"
+        },
+        {
+          "class": "net/irisshaders/iris/compat/dh/LodRendererEvents",
+          "method": "getInstance",
+          "desc": "()Lnet/irisshaders/iris/compat/dh/DHCompatInternal;",
+          "note": "the instance that listener asks: the pipeline's, else SHADERLESS",
+          "sha256": "85f185baae3f585308a456438b3f9057d9d426376250f3539afcf7aa91b8998b"
+        },
+        {
+          "class": "net/irisshaders/iris/compat/dh/DHCompatInternal",
+          "method": "avoidRenderingClouds",
+          "desc": "()Z",
+          "note": "reads a field the shader pack's settings gave",
+          "sha256": "8a5e4a70f232898fc562e44ea6a9bb91adbfc0c1da19f6ef94bf3ce02308931b"
+        }
+      ],
+      "cancel": [],
+      "conversion": "@Inject HEAD and @WrapOperation (MixinExtras) of RenderableBoxGroup.preRender in GlGenericObjectRenderer.render: helper bons.furious.patch.distanthorizons_frame.HiddenClouds asks Oculus' own question once per pass and sets hidden cloud groups inactive instead of preparing them. Only while Oculus' listener is the only one on the event",
+      "license": "Distant Horizons (LGPL-3.0), Oculus (LGPL-3.0): none of their code is carried; our own logic only"
+    }
+  }
+}

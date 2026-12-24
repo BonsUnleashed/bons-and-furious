@@ -1,0 +1,45 @@
+{
+  "group": "forge_armor_texture_path",
+  "keys": {
+    "forge_armor_texture_path": {
+      "mod": "forge",
+      "scripts": [],
+      "since": "1.1.3",
+      "mixins": [
+        "bons.furious.mixin.forge_armor_texture_path.HumanoidArmorLayerNameMixin"
+      ],
+      "guard": [
+        {
+          "class": "net/minecraft/client/renderer/entity/layers/HumanoidArmorLayer",
+          "method": "getArmorResource",
+          "desc": "(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/EquipmentSlot;Ljava/lang/String;)Lnet/minecraft/resources/ResourceLocation;",
+          "note": "Forge's method: the two String.format calls, then ForgeHooksClient.getArmorTexture and the location map",
+          "sha256": "71402434be29de0c1702a75e1d2438edb30ac99428a0733ae45bdd22a35bd2c8"
+        }
+      ],
+      "cancel": [],
+      "conversion": "@WrapOperation (MixinExtras) on both String.format(Locale, String, Object[]) calls of HumanoidArmorLayer.getArmorResource; the text of an earlier call with the same locale, format and values is returned (helper ArmorTextureNames)",
+      "license": "Forge is LGPL-2.1: no Forge code is carried"
+    },
+    "geckolib_armor_texture_path": {
+      "mod": "geckolib",
+      "scripts": [],
+      "since": "1.1.3",
+      "mixins": [
+        "bons.furious.mixin.forge_armor_texture_path.GeoArmorLayerNameMixin"
+      ],
+      "guard": [
+        {
+          "class": "software/bernie/geckolib/renderer/layer/ItemArmorGeoLayer",
+          "method": "getVanillaArmorResource",
+          "desc": "(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/EquipmentSlot;Ljava/lang/String;)Lnet/minecraft/resources/ResourceLocation;",
+          "note": "the String.format call, then ForgeHooksClient.getArmorTexture and GeckoLib's location map",
+          "sha256": "d9c2ffca000e1b5163c3da4a2d0ca5b0078e3f890101ff13d5da79ad126ff1e6"
+        }
+      ],
+      "cancel": [],
+      "conversion": "@WrapOperation (MixinExtras) on the String.format(String, Object[]) call of ItemArmorGeoLayer.getVanillaArmorResource; same helper, the default format locale is part of the key",
+      "license": "MIT (GeckoLib): no GeckoLib code is carried"
+    }
+  }
+}

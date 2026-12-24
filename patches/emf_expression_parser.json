@@ -1,0 +1,110 @@
+{
+  "group": "emf_expression_parser",
+  "keys": {
+    "emf_plain_char_reader": {
+      "mod": "entity_model_features",
+      "scripts": [],
+      "since": "1.1.3",
+      "mixins": [
+        "bons.furious.mixin.emf_expression_parser.PlainExpressionCharsMixin",
+        "bons.furious.mixin.emf_expression_parser.PlainArgumentCharsMixin"
+      ],
+      "guard": [
+        {
+          "class": "traben/entity_model_features/models/animation/math/expression_tree/MathExpressionParser",
+          "method": "<init>",
+          "desc": "(Ljava/lang/String;ZLtraben/entity_model_features/models/animation/AnimSetupContext;Z)V",
+          "note": "originalExpression = expression.trim(), then text.chars().mapToObj((char) c).iterator() read with hasNext / next and handed to readMethodOrBrackets only; the stream has no other consumer",
+          "sha256": "afd7c2221fbd26f1b8841d21d0806440be34a4d6d174bf160fbf8694cda1cdc0"
+        },
+        {
+          "class": "traben/entity_model_features/models/animation/math/expression_tree/MathExpressionParser",
+          "method": "lambda$new$0",
+          "desc": "(I)Ljava/lang/Character;",
+          "note": "Character.valueOf((char) c): the same objects PlainChars gives",
+          "sha256": "c8befd1378c7d3b241f91709ff43bd2369059e0121aaa721eca0ec22c26aebad"
+        },
+        {
+          "class": "traben/entity_model_features/models/animation/math/expression_tree/MathExpressionParser",
+          "method": "readBracketContents",
+          "desc": "(Ljava/util/Iterator;)Ljava/lang/String;",
+          "note": "appends characters until the ')' that is not opened here (consumed, not appended) or the end",
+          "sha256": "be2de9f2b79e425faaaca1d21d3194c2282f97238eff56889f89e5f780df9080"
+        },
+        {
+          "class": "traben/entity_model_features/models/animation/math/expression_tree/MathExpressionParser",
+          "method": "readMethodOrBrackets",
+          "desc": "(Ltraben/entity_model_features/models/animation/math/expression_tree/MathExpressionParser$RollingReader;Ljava/util/Iterator;)V",
+          "note": "passes the iterator to readBracketContents once and keeps nothing",
+          "sha256": "7ea267ecb67edf16607003ba792831472551740b038d9433de50957e3f67538b"
+        },
+        {
+          "class": "traben/entity_model_features/models/animation/math/expression_tree/MathMethod",
+          "method": "getArgsList",
+          "desc": "(Ljava/lang/String;)Ljava/util/List;",
+          "note": "args.chars().mapToObj((char) c).iterator() read with hasNext / next in one loop",
+          "sha256": "a21ffd4d08fdc87b08867aa0402765617a3af1b2c5bdf4c7c0de6088e688b791"
+        },
+        {
+          "class": "traben/entity_model_features/models/animation/math/expression_tree/MathMethod",
+          "method": "lambda$getArgsList$0",
+          "desc": "(I)Ljava/lang/Character;",
+          "note": "Character.valueOf((char) c)",
+          "sha256": "c8befd1378c7d3b241f91709ff43bd2369059e0121aaa721eca0ec22c26aebad"
+        }
+      ],
+      "cancel": [],
+      "conversion": "MixinExtras @WrapOperation on the one Stream.iterator() call of MathExpressionParser.<init> (text = the field originalExpression, already set) and of MathMethod.getArgsList (text = its argument): an Iterator<Character> over the String itself; the stream EMF built is never run. @WrapMethod on readBracketContents: for that iterator the bracket is cut out of the String by index and the reading position moves behind the closing bracket; any other iterator goes to EMF's loop",
+      "license": "LGPL-3.0; helper bons.furious.patch.emf_expression_parser.PlainChars; no EMF code is carried"
+    },
+    "emf_variable_name_checks": {
+      "mod": "entity_model_features",
+      "scripts": [],
+      "since": "1.1.3",
+      "mixins": [
+        "bons.furious.mixin.emf_expression_parser.FactoryNameCheckMixin",
+        "bons.furious.mixin.emf_expression_parser.TokenNameCheckMixin"
+      ],
+      "guard": [
+        {
+          "class": "traben/entity_model_features/models/animation/math/variables/factories/ModelPartVariableFactory",
+          "method": "createsThisVariable",
+          "desc": "(Ljava/lang/String;)Z",
+          "note": "null and OptiFine 'render' checks, then name.matches([a-zA-Z0-9_]+\\.([trs][xyz]$|visible$|visible_boxes$))",
+          "sha256": "68be2a3d5dd430d9db8c79d91e34f7363b993c155cb8113a7a452eee1d49a31d"
+        },
+        {
+          "class": "traben/entity_model_features/models/animation/math/variables/factories/ModelVariableFactory",
+          "method": "createsThisVariable",
+          "desc": "(Ljava/lang/String;)Z",
+          "note": "null check, then name.matches((var|varb)\\.\\w+)",
+          "sha256": "f3936e97942b34ed40442516f6bcbf1ee0153eec5162d817ceb3f5e3555bf8e5"
+        },
+        {
+          "class": "traben/entity_model_features/models/animation/math/variables/factories/RenderVariableFactory",
+          "method": "createsThisVariable",
+          "desc": "(Ljava/lang/String;)Z",
+          "note": "null check, then name.matches((render)\\.\\w+)",
+          "sha256": "baa62cdc16020f47949ea440713ead20fb743cd5ee6a1cbe2cbd13618cf13c1b"
+        },
+        {
+          "class": "traben/entity_model_features/models/animation/math/variables/factories/GlobalVariableFactory",
+          "method": "createsThisVariable",
+          "desc": "(Ljava/lang/String;)Z",
+          "note": "null check, then name.matches(global_(var|varb)\\.\\w+)",
+          "sha256": "ab303ae2d2bbc9f19220d6bf1d46693a6f22633dc1afc67861b68827ae5c5ed9"
+        },
+        {
+          "class": "traben/entity_model_features/models/animation/math/expression_tree/MathExpressionParser",
+          "method": "readVariableOrConstant",
+          "desc": "(Ltraben/entity_model_features/models/animation/math/expression_tree/MathExpressionParser$RollingReader;)V",
+          "note": "the token test read.matches(^(\\d|_).*) in the not-a-number branch",
+          "sha256": "512d3c27f4449cece106ad048b85d4d793827259523aa1ec752cd1c7d9625671"
+        }
+      ],
+      "cancel": [],
+      "conversion": "MixinExtras @WrapOperation on the one String.matches(String) call of createsThisVariable in the four variable factories and of MathExpressionParser.readVariableOrConstant: the five known patterns are answered by character checks that accept exactly the same strings (whole-string match, ASCII \\w and \\d, '.' without line terminators); any other pattern goes to String.matches",
+      "license": "LGPL-3.0; helper bons.furious.patch.emf_expression_parser.VariableNames; no EMF code is carried"
+    }
+  }
+}

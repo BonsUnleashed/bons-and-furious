@@ -1,0 +1,40 @@
+{
+  "group": "sapience_lookup_cache",
+  "keys": {
+    "sapience_lookup_cache_concurrent": {
+      "mod": "sapience",
+      "scripts": [],
+      "since": "1.1.4",
+      "kind": "fix",
+      "mixins": [
+        "bons.furious.mixin.sapience_lookup_cache.ReflectionHelperMapsMixin"
+      ],
+      "guard": [
+        {
+          "class": "com/infamous/sapience/util/ReflectionHelper",
+          "method": "<clinit>",
+          "desc": "()V",
+          "note": "CACHED_METHODS = new HashMap(), CACHED_FIELDS = new HashMap() and nothing else",
+          "sha256": "5f9cc0225776a116a33e27e0de58a2e35197154817943c2e6e2e7f0c319d8c83"
+        },
+        {
+          "class": "com/infamous/sapience/util/ReflectionHelper",
+          "method": "accessField",
+          "desc": "(Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Class;)Ljava/util/Optional;",
+          "note": "CACHED_FIELDS.computeIfAbsent(name, Forge's findField) and Field.get; the only use of that map",
+          "sha256": "d88f52244171258e18174da51ae2582252f6b99cf89df8ef9ad050a32770e287"
+        },
+        {
+          "class": "com/infamous/sapience/util/ReflectionHelper",
+          "method": "callMethod",
+          "desc": "(Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Class;[Ljava/lang/Object;[Ljava/lang/Class;)Ljava/util/Optional;",
+          "note": "CACHED_METHODS.computeIfAbsent(name, Forge's findMethod) and Method.invoke; the only use of that map",
+          "sha256": "72cbb72138e055089ceb0d6226c524adecd870e96d157f2f2855d84cb978d082"
+        }
+      ],
+      "cancel": [],
+      "conversion": "@Inject at the RETURN of ReflectionHelper.<clinit> with two @Shadow @Final @Mutable maps: both become bons.furious.patch.sapience_lookup_cache.LookupMap (a ConcurrentHashMap that looks a missing name up outside any lock; the first result stays)",
+      "license": "Sapience (MIT): no Sapience code is carried"
+    }
+  }
+}

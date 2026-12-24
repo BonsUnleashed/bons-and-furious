@@ -1,0 +1,83 @@
+{
+  "group": "vanilla_vertical_gradient",
+  "keys": {
+    "vanilla_vertical_gradient_random": {
+      "mod": "minecraft",
+      "scripts": [],
+      "since": "1.1.3",
+      "mixins": [
+        "bons.furious.mixin.vanilla_vertical_gradient.LegacyFactorySeedAccessor",
+        "bons.furious.mixin.vanilla_vertical_gradient.VerticalGradientConditionMixin",
+        "bons.furious.mixin.vanilla_vertical_gradient.XoroshiroFactorySeedAccessor"
+      ],
+      "guard": [
+        {
+          "class": "net/minecraft/world/level/levelgen/SurfaceRules$VerticalGradientConditionSource$1VerticalGradientCondition",
+          "method": "m_183479_",
+          "desc": "()Z",
+          "note": "compute: true at and below, false at and above, else (double) factory.at(blockX, y, blockZ).nextFloat() < the linear share; the random is used for this one float only",
+          "sha256": "5eb07c7aec83c2ce9daf920a87274a2024af91a5263684a4e56977b59ff27c5c"
+        },
+        {
+          "class": "net/minecraft/world/level/levelgen/LegacyRandomSource$LegacyPositionalRandomFactory",
+          "method": "m_213715_",
+          "desc": "(III)Lnet/minecraft/util/RandomSource;",
+          "note": "new LegacyRandomSource(Mth.getSeed(x, y, z) ^ seed)",
+          "sha256": "16fe347783c043d36af2b7cb6a2642c308c9fd221178a41a20ecf74b5c4cdf86"
+        },
+        {
+          "class": "net/minecraft/world/level/levelgen/XoroshiroRandomSource$XoroshiroPositionalRandomFactory",
+          "method": "m_213715_",
+          "desc": "(III)Lnet/minecraft/util/RandomSource;",
+          "note": "new XoroshiroRandomSource(Mth.getSeed(x, y, z) ^ seedLo, seedHi)",
+          "sha256": "e473ca1a984326192a7a95e52377bdf2f65c68a1b1f770ce416cc3be23fa0233"
+        },
+        {
+          "class": "net/minecraft/world/level/levelgen/LegacyRandomSource",
+          "method": "m_188584_",
+          "desc": "(J)V",
+          "note": "setSeed: (seed ^ 25214903917) & (2^48 - 1)",
+          "sha256": "443171ad5b1ad4030c3fea9eb32cdbaeef8cec3c0ff6c887874d2641ef35a5b5"
+        },
+        {
+          "class": "net/minecraft/world/level/levelgen/LegacyRandomSource",
+          "method": "m_64707_",
+          "desc": "(I)I",
+          "note": "next: one step of the 48-bit generator, the top bits",
+          "sha256": "1e37aca06233fb6d00fedd9859bd8a4618369b1be745ce2a023130a1a3382bfa"
+        },
+        {
+          "class": "net/minecraft/world/level/levelgen/BitRandomSource",
+          "method": "m_188501_",
+          "desc": "()F",
+          "note": "nextFloat: next(24) * 2^-24",
+          "sha256": "ad58ca86d515352d0dcf8da3f0df9dabcda92fb2cdc33a656ce14856f10fa4b3"
+        },
+        {
+          "class": "net/minecraft/world/level/levelgen/XoroshiroRandomSource",
+          "method": "m_188501_",
+          "desc": "()F",
+          "note": "nextFloat: nextBits(24) * 2^-24",
+          "sha256": "cb4fea671cbcf5bd3f3460afa4013f1579e3f5bea05e8b2fb7065c2bb846d2b7"
+        },
+        {
+          "class": "net/minecraft/world/level/levelgen/Xoroshiro128PlusPlus",
+          "method": "<init>",
+          "desc": "(JJ)V",
+          "note": "an all-zero seed becomes two constants",
+          "sha256": "b529bf8c191c974445d51a1f1267ac13f42dc169598f9f247793c3ffcc37c33f"
+        },
+        {
+          "class": "net/minecraft/world/level/levelgen/Xoroshiro128PlusPlus",
+          "method": "m_190096_",
+          "desc": "()J",
+          "note": "nextLong: rotl(lo + hi, 17) + lo, then the state step",
+          "sha256": "673e0c23519780fd73452f930f3414101370539cf56ec76deef359c9b9a7a578"
+        }
+      ],
+      "cancel": [],
+      "conversion": "MixinExtras @WrapOperation on the at(x, y, z) and nextFloat() calls in SurfaceRules' vertical gradient condition; accessors for the seeds of the two positional factories; helper bons.furious.patch.vanilla_vertical_gradient.PositionalFloat",
+      "license": "Minecraft (Mojang): no-copy; the published generator formulas (java.util.Random's and xoroshiro128++) for one float, our own code"
+    }
+  }
+}

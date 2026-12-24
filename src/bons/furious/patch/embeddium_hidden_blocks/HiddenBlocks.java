@@ -52,9 +52,16 @@ import org.slf4j.Logger;
  * models a supplier that re-seeds it first. Mods that cancel a block's rendering at the head of renderModel (A Good
  * Place while a block is animated, Cull Leaves for buried leaves) only remove geometry. Oculus sets its block id before
  * the model is drawn and clears it after the block: a block that draws nothing needs neither.
- * -Dbons_and_furious.hiddenBlocks=false keeps the original answer; .metrics=true prints a summary when the JVM exits;
- * .verify=true (rigs) draws every block as shipped and asks each block the switch would skip for its quads without a
- * face, the task's way: one such quad is counted and logged as an error.
+ * Whether a model is face-only is fixed when the model is baked: the answer is made of final fields and of lists that are
+ * complete before the model exists (Fusion copies its override and append lists with List.copyOf), of the classes of the
+ * parts, and of Fabric's vanilla-adapter mark, which is decided in the constructor. It is therefore worked out once per
+ * model object and kept in the model. Asking it anew for every block walked every part of a block-model modifier and was a
+ * third to two fifths of the meshing threads' time in our pack. A resource reload bakes new model objects, which start
+ * without an answer. Two meshing threads may work out the same answer at the same time; both write the same byte.
+ * -Dbons_and_furious.hiddenBlocks=false keeps the original answer; .remember=false asks every model anew for every block;
+ * .metrics=true prints a summary when the JVM exits; .verify=true (rigs) draws every block as shipped, asks each block the
+ * switch would skip for its quads without a face, the task's way (one such quad is counted and logged as an error), and
+ * compares every kept answer with a fresh one.
  */
 public final class HiddenBlocks {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -63,6 +70,8 @@ public final class HiddenBlocks {
      * block. A rig flips it between full rebuilds of the same sections to compare the meshes byte for byte.
      */
     public static volatile boolean enabled = !"false".equalsIgnoreCase(System.getProperty("bons_and_furious.hiddenBlocks", "true"));
+    /** Runtime switch for rigs: false works the face-only answer out anew for every block, as 1.0.50 to 1.1.2 did. */
+    public static volatile boolean remember = !"false".equalsIgnoreCase(System.getProperty("bons_and_furious.hiddenBlocks.remember", "true"));
     /** Rigs: every block is drawn as shipped, and a block the switch would skip is asked for its quads without a face. */
     static final boolean VERIFY = Boolean.getBoolean("bons_and_furious.hiddenBlocks.verify");
     static final boolean METRICS = VERIFY || Boolean.getBoolean("bons_and_furious.hiddenBlocks.metrics");
@@ -90,7 +99,14 @@ public final class HiddenBlocks {
     public interface CulledOnly {
         /** True when this model can only ever return quads for a face (a non-null side): never an unculled quad. */
         boolean bons$culledOnly();
+
+        /** The kept answer of {@link HiddenBlocks#culledOnly} for this model: 0 = not worked out yet, FACE_ONLY or OTHER. */
+        byte bons$answer();
+
+        void bons$answer(byte answer);
     }
+
+    private static final byte FACE_ONLY = 1, OTHER = 2;
 
     /**
      * True when the model can only produce face quads and Embeddium draws it with its own face loop: a model that
@@ -98,7 +114,21 @@ public final class HiddenBlocks {
      * the Indigo renderer by whatever its emitBlockQuads does, and is never called face-only here.
      */
     public static boolean culledOnly(BakedModel model) {
-        return model instanceof CulledOnly c && c.bons$culledOnly() && !FRAPIModelUtils.isFRAPIModel(model);
+        if (!(model instanceof CulledOnly c)) return false;
+        if (!remember) return workOut(c, model);
+        byte answer = c.bons$answer();
+        if (answer == 0) {
+            answer = workOut(c, model) ? FACE_ONLY : OTHER;
+            c.bons$answer(answer);
+        } else if (VERIFY && workOut(c, model) != (answer == FACE_ONLY)) {
+            WRONG.increment();
+            LOGGER.error("Bons and Furious: embeddium_hidden_block_skip kept a wrong answer for the model {}", model.getClass().getName());
+        }
+        return answer == FACE_ONLY;
+    }
+
+    private static boolean workOut(CulledOnly c, BakedModel model) {
+        return c.bons$culledOnly() && !FRAPIModelUtils.isFRAPIModel(model);
     }
 
     /** True while a mod has registered a source of custom block renderers with Embeddium. */

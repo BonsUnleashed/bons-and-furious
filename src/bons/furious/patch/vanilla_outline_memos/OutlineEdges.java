@@ -60,7 +60,8 @@ public final class OutlineEdges {
     /**
      * Mixins whose merged members those classes may carry, checked for this pack on 2026-10-19: accessors and invokers
      * (FerriteCore, CerbonsAPI, CreativeCore, Bons' create_contraptions), CerbonsAPI's collision hook, Radium's precomputed
-     * coordinate arrays and specialised collision methods. None touches the edge walk.
+     * coordinate arrays and specialised collision methods. None touches the edge walk. Our own VoxelShapeClipBoxesMixin (the
+     * box list kept for VoxelShape.clip) was missing until 1.1.4, so this switch was idle whenever that one was on.
      */
     static final Set<String> KNOWN_MIXINS = Set.of(
             "malte0811.ferritecore.mixin.blockstatecache.ArrayVSAccess", "malte0811.ferritecore.mixin.blockstatecache.BitSetDVSAccess",
@@ -68,6 +69,7 @@ public final class OutlineEdges {
             "malte0811.ferritecore.mixin.blockstatecache.SubShapeAccess", "malte0811.ferritecore.mixin.blockstatecache.VoxelShapeAccess",
             "com.cerbon.cerbons_api.mixin.multipart_entities.InvokerArrayVoxelShape", "com.cerbon.cerbons_api.mixin.multipart_entities.VoxelShapeMixin",
             "team.creative.creativecore.mixin.VoxelShapeAccessor", "bons.furious.mixin.create_contraptions.VoxelShapeAccessor",
+            "bons.furious.mixin.vanilla_lookup_loops.VoxelShapeClipBoxesMixin",
             "me.jellysquid.mods.lithium.mixin.block.moving_block_shapes.VoxelShapeMixin",
             "me.jellysquid.mods.lithium.mixin.shapes.precompute_shape_arrays.SimpleVoxelShapeMixin",
             "me.jellysquid.mods.lithium.mixin.shapes.specialized_shapes.VoxelShapeMixin");

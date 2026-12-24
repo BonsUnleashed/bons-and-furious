@@ -73,7 +73,9 @@ public final class CameraFluidMemo {
             "immersive_aircraft.mixin.client.CameraMixin",
             "it.hurts.sskirillss.relics.mixin.CameraMixin",
             "net.mehvahdjukaar.supplementaries.mixins.CameraMixin",
-            "net.miauczel.legendary_monsters.mixin.CameraInvoker");
+            "net.miauczel.legendary_monsters.mixin.CameraInvoker",
+            // 1.1.4: riding an Arborix moves the camera back (an argument in setup, and getMaxZoom); the position is in the key
+            "net.saksolm.monsterexpansion.mixin.ArborixCameraMixin");
 
     // render thread only (checked); memo cleared at the end of every render pass
     private static volatile Thread renderThread;

@@ -1,6 +1,7 @@
 package bons.furious.patch.forge_listener_guard;
 
 import bons.pure.config.PureMixinPlugin;
+import bons.pure.terrain.MixinCensus;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -36,7 +37,7 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
  *  - the site method calls a method merged by another mod's mixin.
  * Any of these makes the site stand down: our wrapper then calls the original operation, so the other mod's chain and the
  * stock bus run exactly as without this switch. Same delegation pattern as the mcreator_entity_guards group's
- * EntityGuardsPlugin.
+ * EntityGuardsPlugin. The sites of forge_event_direct_calls are looked at in the same pass ({@link DirectSites}).
  */
 public final class ListenerGuardPlugin implements IMixinConfigPlugin {
     private static final Logger LOGGER = LogManager.getLogger("Bons and Furious");
@@ -78,6 +79,12 @@ public final class ListenerGuardPlugin implements IMixinConfigPlugin {
     @Override
     public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
         this.delegate.postApply(targetClassName, targetClass, mixinClassName, mixinInfo);
+        try {
+            DirectSites.inspect(targetClass);
+        } catch (Throwable t) {
+            DirectSites.unreadable(targetClass.name);
+            LOGGER.warn("Bons and Furious: {} could not inspect {} ({}); its events are posted as shipped", DirectPost.KEY, targetClass.name.replace('/', '.'), t.toString());
+        }
         try {
             inspect(targetClass);
         } catch (Throwable t) {
@@ -155,6 +162,7 @@ public final class ListenerGuardPlugin implements IMixinConfigPlugin {
 
     /** Whether a Mixin method selector string can select a method of that name. */
     static boolean selectorNames(String sel, String name) {
+        if (MixinCensus.selects(sel, Set.of(name))) return true;
         String s = sel.trim();
         if (s.isEmpty() || s.startsWith("/") || s.indexOf('*') >= 0) return true;
         if (s.startsWith("L")) {
@@ -173,7 +181,7 @@ public final class ListenerGuardPlugin implements IMixinConfigPlugin {
         return n.isEmpty() || n.equals(name);
     }
 
-    private static String simple(String desc) {
+    static String simple(String desc) {
         String d = desc.substring(desc.lastIndexOf('/') + 1);
         return "@" + (d.endsWith(";") ? d.substring(0, d.length() - 1) : d);
     }

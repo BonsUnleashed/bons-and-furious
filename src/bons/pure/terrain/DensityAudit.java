@@ -46,7 +46,13 @@ public final class DensityAudit {
             // point, mapAll rebuilds it from the mapped input, min/max come from the input. Tectonic's ConfigConstant,
             // ConfigClamp and ConfigNoise rewrite themselves into vanilla types when a RandomState wires the router, so this
             // is the only Tectonic type a wired overworld router contains.
-            "dev.worldgen.tectonic.worldgen.densityfunction.Invert", "ccc043b6553d65dee32da07248af321986ccac4f24022cbf0442961d15967e8c");
+            "dev.worldgen.tectonic.worldgen.densityfunction.Invert", "ccc043b6553d65dee32da07248af321986ccac4f24022cbf0442961d15967e8c",
+            // Bons Tectonic Peaks 2.0.0 "Grand Alpine", reviewed 2026-12-22: a function of x and z only (its children are read at y 0),
+            // fillArray the same per point, mapAll rebuilds it from the mapped inputs. Its per-thread memo is keyed by the first noise
+            // and the column; that is order-independent only while every column it reads is a multiple of 4 (both uses sit in a
+            // flat_cache, the stencils in grand.json are 128, 96 and 48, the step 16). Review again when GrandShape or grand.json change,
+            // even if this class file does not.
+            "bons.tectonicpeaks.GrandFunction", "e74d2d9a55a8e5333d679dc35d93b45a3106e2f1da614f8b46b9250f2cfb36ab");
     private static final ClassValue<Boolean> REVIEWED_BUILD = new ClassValue<>() {
         @Override
         protected Boolean computeValue(Class<?> c) {

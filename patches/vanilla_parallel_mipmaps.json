@@ -1,0 +1,83 @@
+{
+  "group": "vanilla_parallel_mipmaps",
+  "keys": {
+    "vanilla_parallel_mipmaps": {
+      "mod": "minecraft",
+      "scripts": [],
+      "since": "1.1.3",
+      "mixins": [
+        "bons.furious.mixin.vanilla_parallel_mipmaps.SpriteLoaderMipmapsMixin"
+      ],
+      "guard": [
+        {
+          "class": "net/minecraft/client/renderer/texture/SpriteLoader",
+          "method": "m_261295_",
+          "desc": "(Ljava/util/List;ILjava/util/concurrent/Executor;)Lnet/minecraft/client/renderer/texture/SpriteLoader$Preparations;",
+          "note": "stitch: one CompletableFuture.runAsync(loop, executor) when the mip level is above 0; the loop captures the atlas's sprite map and the mip level (seventh int local)",
+          "sha256": "f6f3b469588fc80f27e71e8b43769858a233558179744794c45c0314bdc455a7"
+        },
+        {
+          "class": "net/minecraft/client/renderer/texture/SpriteLoader",
+          "method": "m_246625_",
+          "desc": "(Ljava/util/Map;I)V",
+          "note": "the loop: map.values().forEach(m_245562_ with the level); runs unchanged for unusual atlases",
+          "sha256": "f925260f7728baa85e0b73dd1217856395bb9ab43f086541cd2f3810a71b9f9b"
+        },
+        {
+          "class": "net/minecraft/client/renderer/texture/SpriteLoader",
+          "method": "m_245562_",
+          "desc": "(ILnet/minecraft/client/renderer/texture/TextureAtlasSprite;)V",
+          "note": "the loop's body for one sprite: contents().increaseMipLevel(level); the switch calls it from several workers, once per sprite",
+          "sha256": "636a31d06c8924058c4a3f754c3fa1f41f9294633026088c29c6903c5d417fa8"
+        },
+        {
+          "class": "net/minecraft/client/renderer/texture/SpriteContents",
+          "method": "m_246368_",
+          "desc": "(I)V",
+          "note": "increaseMipLevel: replaces this sprite's own picture array with MipmapGenerator's result; an error becomes a crash report naming the sprite",
+          "sha256": "673624cc68bb3dca44733ebbcb0095d268d6fca93c457aafd7e90667611d4dae"
+        },
+        {
+          "class": "net/minecraft/client/renderer/texture/MipmapGenerator",
+          "method": "m_246246_",
+          "desc": "([Lcom/mojang/blaze3d/platform/NativeImage;I)[Lcom/mojang/blaze3d/platform/NativeImage;",
+          "note": "generateMipLevels: reads level 0, writes new pictures; no shared state",
+          "sha256": "4907fa07d9db7e2aac4b22a4c3d1c3ffb2bf7623da982e8111a881c8711e863b"
+        },
+        {
+          "class": "net/minecraft/client/renderer/texture/MipmapGenerator",
+          "method": "m_246464_",
+          "desc": "(Lcom/mojang/blaze3d/platform/NativeImage;)Z",
+          "note": "reads the picture",
+          "sha256": "9ac81a25731a9c36c1b32b966610686c442fff1c8b8567bad06b55c1188f65a4"
+        },
+        {
+          "class": "net/minecraft/client/renderer/texture/MipmapGenerator",
+          "method": "m_118048_",
+          "desc": "(IIIIZ)I",
+          "note": "four pixels to one, from its arguments and a table that is only read",
+          "sha256": "9ec1dd4f2cf74d5d58ea9d9f87049c69030e641ea591ee0395f505a548413b4c"
+        },
+        {
+          "class": "me/jellysquid/mods/sodium/mixin/features/textures/mipmaps/MipmapHelperMixin",
+          "method": "m_118048_",
+          "desc": "(IIIIZ)I",
+          "note": "audited (Embeddium 0.3.31): its replacement works on its arguments and two tables that are only read",
+          "audit": true,
+          "sha256": "6f49430a5a57a5a1c91b4131c4a49a9ac86295f635543f1e8d31b38cee21aa76"
+        },
+        {
+          "class": "net/irisshaders/iris/mixin/texture/MixinSpriteContents",
+          "method": "iris$redirectMipmapGeneration",
+          "desc": "([Lcom/mojang/blaze3d/platform/NativeImage;I)[Lcom/mojang/blaze3d/platform/NativeImage;",
+          "note": "audited (Oculus 1.8.0): asks the sprite itself for its own generator, else Minecraft's",
+          "audit": true,
+          "sha256": "59a40485ea6ca7c33be9f7a956df3ca05a03e2d724ff8e765d9b7456689c7434"
+        }
+      ],
+      "cancel": [],
+      "conversion": "Client only (config list \"client\"). MixinExtras @WrapOperation on the one CompletableFuture.runAsync call of SpriteLoader.stitch (m_261295_), with @Local for the sprite map and the mip level the task captures. The same single task goes to the same executor; inside it the sprites are cut into runs by picture size, and copies of the worker loop are offered to the executor. No thread waits for another; whoever finishes the last run completes the future. Each sprite is handled by Minecraft's own lambda body (m_245562_), so other mods' changes to increaseMipLevel and to the pixel average stay in effect. An atlas with two sprites on one SpriteContents, a pool of one thread and a small atlas run Minecraft's loop in the one task. The first failing sprite in Minecraft's order is reported.",
+      "license": "Minecraft (Mojang): no code carried; helper bons.furious.patch.vanilla_parallel_mipmaps.ParallelMipmaps"
+    }
+  }
+}

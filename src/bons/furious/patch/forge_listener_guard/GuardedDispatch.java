@@ -134,6 +134,7 @@ public final class GuardedDispatch {
         // subject's class) selects precomputed skip sets, so each listener costs one bit test. If the signature cannot be
         // read, nothing is skipped in this post.
         long[] skip = null, pend = null;
+        GuardTable.Sets sets = null;
         GuardTable.Holder holder = null;
         int ix = -1;
         if (table.guarded > 0) {
@@ -141,12 +142,22 @@ public final class GuardedDispatch {
                 ix = table.index(event);
                 if (ix >= 0) {
                     holder = table.holder(event);
-                    GuardTable.Sets s = table.sets(holder, ix, event);
-                    skip = s.skip;
-                    pend = s.pend;
+                    sets = table.sets(holder, ix, event);
+                    skip = sets.skip;
+                    pend = sets.pend;
                 }
             } catch (Throwable t) {
                 skip = pend = null;
+                sets = null;
+            }
+        }
+        // forge_event_direct_calls: this very loop written out as code for the array (DirectPost), unless a listener of this
+        // post still has to be called once for real before its test may be used
+        if (DirectPost.enabled && !SHADOW && !countSkips && (table.guarded == 0 || sets != null && !sets.open)) {
+            DirectCalls code = DirectPost.code(site, listeners, table, bi);
+            if (code != null) {
+                code.run(event, listeners, skip);
+                return event.isCanceled();
             }
         }
         boolean trackPhases = bi.trackPhases, stale = false;

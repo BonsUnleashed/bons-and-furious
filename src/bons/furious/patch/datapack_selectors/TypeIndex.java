@@ -35,6 +35,9 @@ import net.minecraft.world.level.entity.EntityTypeTest;
  * ("always": classes with their own isAlive/getHealth/getType/getTags, or an entity whose tag set is not a TrackedTags of
  * its own that this index could bind). A bound TrackedTags reports each change (tagAdded / tagRemoved); append binds,
  * unlink and rebuild unbind. A tag list is built on first use from the bound entities' sets and dropped with a rebuild.
+ *
+ * Since 1.1.4 (vanilla_selector_absent_tags) each type's list also keeps, per tag a tag=!X scan asked it for (at most
+ * MAX_ABSENT_LISTS), its bound entities that do not have the tag, keyed by sequence number and kept in step by the same reports.
  */
 public final class TypeIndex {
     static final class Node {
@@ -60,6 +63,10 @@ public final class TypeIndex {
         final EntityType<?> type;   // null for the own list
         Node head, tail;
         int size;
+        // since 1.1.4 (vanilla_selector_absent_tags): the tags asked for and, for each, the bound nodes without it
+        int absent;
+        String[] absentTags;
+        Long2ObjectAVLTreeMap<Node>[] absentLists;
 
         Bucket(EntityType<?> type) {
             this.type = type;
@@ -68,6 +75,8 @@ public final class TypeIndex {
 
     /** Most tag lists one index keeps (a tag scan for a further tag takes the inner test's own path). */
     static final int MAX_TAG_LISTS = 256;
+    /** Since 1.1.4: most tags for which one type keeps the entities without it (a scan for a further one walks the type lists). */
+    static final int MAX_ABSENT_LISTS = 8;
 
     private final Int2ObjectOpenHashMap<Node> nodes = new Int2ObjectOpenHashMap<>();
     private final Reference2ObjectOpenHashMap<EntityType<?>, Bucket> byType = new Reference2ObjectOpenHashMap<>();
@@ -171,6 +180,7 @@ public final class TypeIndex {
                     if (list != null) list.remove(node.seq);
                 }
             }
+            for (int i = 0; i < b.absent; i++) b.absentLists[i].remove(node.seq);
             unbind(node);
         }
     }
@@ -203,6 +213,10 @@ public final class TypeIndex {
                 if (list != null) list.put(node.seq, node);
             }
         }
+        Bucket b = node.bucket;
+        for (int i = 0; i < b.absent; i++) {
+            if (!tracked.contains(b.absentTags[i])) b.absentLists[i].put(node.seq, node);
+        }
     }
 
     private static void unbind(Node node) {
@@ -216,18 +230,45 @@ public final class TypeIndex {
 
     /** A bound TrackedTags gained a tag. */
     void tagAdded(Node node, String tag) {
-        if (node != null && node.live && !this.byTag.isEmpty()) {
+        if (node == null || !node.live) return;
+        if (!this.byTag.isEmpty()) {
             Long2ObjectAVLTreeMap<Node> list = this.byTag.get(tag);
             if (list != null) list.put(node.seq, node);
         }
+        Long2ObjectAVLTreeMap<Node> without = absentList(node.bucket, tag);
+        if (without != null) without.remove(node.seq);
     }
 
     /** A bound TrackedTags lost a tag. */
     void tagRemoved(Node node, String tag) {
-        if (node != null && node.live && !this.byTag.isEmpty()) {
+        if (node == null || !node.live) return;
+        if (!this.byTag.isEmpty()) {
             Long2ObjectAVLTreeMap<Node> list = this.byTag.get(tag);
             if (list != null) list.remove(node.seq);
         }
+        Long2ObjectAVLTreeMap<Node> without = absentList(node.bucket, tag);
+        if (without != null) without.put(node.seq, node);
+    }
+
+    /** Since 1.1.4: the type's list of entities without the tag, or null when none is kept. */
+    private static Long2ObjectAVLTreeMap<Node> absentList(Bucket b, String tag) {
+        for (int i = 0; i < b.absent; i++) if (b.absentTags[i].equals(tag)) return b.absentLists[i];
+        return null;
+    }
+
+    /** Since 1.1.4: starts the type's list of entities without the tag (null when MAX_ABSENT_LISTS are kept already). */
+    @SuppressWarnings("unchecked")
+    private static Long2ObjectAVLTreeMap<Node> startAbsentList(Bucket b, String tag) {
+        if (b.absent >= MAX_ABSENT_LISTS) return null;
+        if (b.absentTags == null) {
+            b.absentTags = new String[MAX_ABSENT_LISTS];
+            b.absentLists = new Long2ObjectAVLTreeMap[MAX_ABSENT_LISTS];
+        }
+        Long2ObjectAVLTreeMap<Node> list = new Long2ObjectAVLTreeMap<>();
+        for (Node n = b.head; n != null; n = n.next) if (n.tags != null && !n.tags.contains(tag)) list.put(n.seq, n);
+        b.absentTags[b.absent] = tag;
+        b.absentLists[b.absent++] = list;
+        return list;
     }
 
     /** The list of the bound entities holding the tag, built on first use (null when MAX_TAG_LISTS are kept already). */
@@ -437,6 +478,128 @@ public final class TypeIndex {
         boolean same = expect.size() == walk.size();
         for (int i = 0; same && i < walk.size(); i++) same = expect.get(i) == walk.get(i);
         if (!same) TagIndex.mismatch("tag " + tag + ": the walk visits " + walk.size() + " entities, the recount over byId " + expect.size());
+    }
+
+    /** Since 1.1.4: entities a scan for tag=!X visits besides the always list, or -1 when a list for one of the types cannot be kept. */
+    private int countWithout(String tag, SelectorPrefilter.TypeFirstOption types, Bucket only) {
+        int found = 0;
+        for (int i = 0, n = types == null ? 1 : this.typeBuckets.size(); i < n; i++) {
+            Bucket b = types == null ? only : this.typeBuckets.get(i);
+            if (b == null || b.size == 0) continue;
+            Long2ObjectAVLTreeMap<Node> list = absentList(b, tag);
+            if (list != null && list.isEmpty() || types != null && !types.matchesType(b.type)) continue;
+            if (list == null && (list = startAbsentList(b, tag)) == null) return -1;
+            found += list.size();
+        }
+        return found;
+    }
+
+    private static final java.util.Comparator<Node> BY_SEQUENCE = (a, b) -> Long.compare(a.seq, b.seq);
+
+    /**
+     * Since 1.1.4 (vanilla_selector_absent_tags): answers an AbsentTagTest whose inner test is a type list (TypeFirstOption,
+     * SingleTypeTest). Hands the consumer, in byId's order, the entities of the accepted types that do not have the tag, and the
+     * always list's entities for which the inner test's tryCast passes; with several tags, the one that leaves the fewest. When
+     * the type lists are as short, the type walk runs instead. Returns false (nothing done) when the lists cannot be kept.
+     */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public boolean forEachWithout(AbsentTags.AbsentTagTest test, AbortableIterationConsumer consumer, Int2ObjectMap<?> byId) {
+        EntityTypeTest inner = test.inner;
+        SelectorPrefilter.TypeFirstOption types = inner instanceof SelectorPrefilter.TypeFirstOption t ? t : null;
+        SingleTypeTest single = inner instanceof SingleTypeTest s ? s : null;
+        if (types == null && single == null) return false;
+        Bucket only = single == null ? null : this.byType.get(single.type);
+        String tag = null;
+        int k = Integer.MAX_VALUE;
+        for (String candidate : test.tags) {
+            int c = countWithout(candidate, types, only);
+            if (c < 0) return false;
+            if (c < k) {
+                k = c;
+                tag = candidate;
+            }
+        }
+        if (k + this.alwaysSize > 32) {
+            int typeCount = this.own.size;
+            if (single != null) typeCount += only == null ? 0 : only.size;
+            else for (Bucket b : this.typeBuckets) if (b.size > 0 && types.matchesType(b.type)) typeCount += b.size;
+            if (typeCount <= k + this.alwaysSize) {
+                AbsentTags.TYPE_WALKS.incrementAndGet();
+                if (single != null) forEachSingle(single, consumer);
+                else forEach(types, consumer);
+                return true;
+            }
+        }
+        AbsentTags.WALKS.incrementAndGet();
+        boolean reuse = !this.walking;
+        Node[] snap = reuse && this.scratch.length >= k ? this.scratch : new Node[Math.max(k, 1)];
+        int filled = 0, lists = 0;
+        for (int i = 0, n = types == null ? 1 : this.typeBuckets.size(); k > 0 && i < n; i++) {
+            Bucket b = types == null ? only : this.typeBuckets.get(i);
+            if (b == null || b.size == 0) continue;
+            Long2ObjectAVLTreeMap<Node> list = absentList(b, tag);
+            if (list == null || list.isEmpty() || types != null && !types.matchesType(b.type)) continue;
+            for (Node node : list.values()) snap[filled++] = node;
+            lists++;
+        }
+        if (lists > 1) java.util.Arrays.sort(snap, 0, filled, BY_SEQUENCE);
+        if (reuse) {
+            this.scratch = snap;
+            this.walking = true;
+        }
+        try {
+            if (AbsentTags.SHADOW) shadowWithout(tag, types, single, snap, filled, byId);
+            Node a = this.alwaysHead;
+            int j = 0;
+            while (true) {
+                while (a != null && !a.live) a = a.anext;
+                while (j < filled && !snap[j].live) j++;
+                Node n;
+                if (a == null) {
+                    if (j >= filled) return true;
+                    n = snap[j++];
+                } else if (j >= filled || a.seq < snap[j].seq) {
+                    n = a;
+                    a = a.anext;
+                } else {
+                    n = snap[j++];
+                }
+                // as in forEachTagged: a TypeFirstOption's own predicate is in the chain already
+                Object cast = types != null ? n.entity : inner.m_141992_((Entity) n.entity);
+                if (cast != null && consumer.m_260972_(cast).m_261146_()) return true;
+            }
+        } finally {
+            java.util.Arrays.fill(snap, 0, filled, null);   // no entity stays reachable from the scratch array
+            if (reuse) this.walking = false;
+        }
+    }
+
+    /** Shadow mode: the entities such a walk visits against a recount over byId: all but the bound plain ones that have the tag or another type. */
+    private void shadowWithout(String tag, SelectorPrefilter.TypeFirstOption types, SingleTypeTest single, Node[] snap, int k, Int2ObjectMap<?> byId) {
+        List<Object> expect = new ArrayList<>(), walk = new ArrayList<>();
+        for (Object o : byId.values()) {
+            if (o instanceof Entity e && !SelectorPrefilter.ownChecks(e.getClass()) && !TagIndex.ownTags(e.getClass())) {
+                Set<String> set = e.m_19880_();
+                Node n = this.nodes.get(e.m_19879_());
+                boolean bound = set instanceof TrackedTags t && t.index == this && n != null && t.node == n && n.entity == e;
+                boolean typed = types != null ? types.matchesType(e.m_6095_()) : e.m_6095_() == single.type;
+                if (bound && (!typed || set.contains(tag))) continue;
+            }
+            expect.add(o);
+        }
+        Node a = this.alwaysHead;
+        for (int j = 0; a != null || j < k; ) {
+            if (a != null && (j >= k || a.seq < snap[j].seq)) {
+                walk.add(a.entity);
+                a = a.anext;
+            } else {
+                walk.add(snap[j++].entity);
+            }
+        }
+        AbsentTags.SHADOW_CHECKS.incrementAndGet();
+        boolean same = expect.size() == walk.size();
+        for (int i = 0; same && i < walk.size(); i++) same = expect.get(i) == walk.get(i);
+        if (!same) AbsentTags.mismatch("tag=!" + tag + ": the walk visits " + walk.size() + " entities, the recount over byId " + expect.size());
     }
 
     private Node[] scratch = new Node[32];

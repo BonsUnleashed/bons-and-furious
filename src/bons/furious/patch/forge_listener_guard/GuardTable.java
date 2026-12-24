@@ -38,10 +38,15 @@ final class GuardTable {
     /** The skip sets of one signature: bit i of skip = listener i's test holds and is armed; of pend = holds, not armed yet. */
     static final class Sets {
         final long[] skip, pend;
+        /** some listener still has to be called once for real before its test may be used (pend is not empty) */
+        final boolean open;
 
         Sets(long[] skip, long[] pend) {
             this.skip = skip;
             this.pend = pend;
+            boolean o = false;
+            for (long w : pend) o |= w != 0L;
+            this.open = o;
         }
     }
 

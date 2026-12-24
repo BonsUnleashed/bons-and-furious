@@ -1,0 +1,99 @@
+{
+  "group": "forge_delegating_index",
+  "keys": {
+    "forge_delegating_resource_index": {
+      "mod": "forge",
+      "scripts": [],
+      "since": "1.1.3",
+      "mixins": [
+        "bons.furious.mixin.forge_delegating_index.DelegatingResourceLookupMixin",
+        "bons.furious.mixin.forge_delegating_index.ModFilePackInvoker"
+      ],
+      "guard": [
+        {
+          "class": "net/minecraftforge/resource/DelegatingPackResources",
+          "method": "m_214146_",
+          "desc": "(Lnet/minecraft/server/packs/PackType;Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/server/packs/resources/IoSupplier;",
+          "note": "getResource: for each pack of getCandidatePacks(type, location), the first non-null pack.getResource(type, location), else null; the switch hands this loop a shorter list",
+          "sha256": "ef37ebf35d9a6a8888621e30202b640ee003035a9159597fd827eb4f4c265245"
+        },
+        {
+          "class": "net/minecraftforge/resource/DelegatingPackResources",
+          "method": "getCandidatePacks",
+          "desc": "(Lnet/minecraft/server/packs/PackType;Lnet/minecraft/resources/ResourceLocation;)Ljava/util/List;",
+          "note": "the namespace's packs in delegate order from an immutable map; still called first",
+          "sha256": "832dbf590294d85b5d36fdfa9c430f8f21b30300e901a466b227808ec4992d61"
+        },
+        {
+          "class": "net/minecraftforge/resource/DelegatingPackResources",
+          "method": "buildNamespaceMap",
+          "desc": "(Lnet/minecraft/server/packs/PackType;Ljava/util/List;)Ljava/util/Map;",
+          "note": "the candidate lists are immutable copies, so one list means the same packs for the life of the pack",
+          "sha256": "dc48b4dbdf4c3efc909957ae872a2e9497765a4394e2cceb99c48b4c83c2f63d"
+        },
+        {
+          "class": "net/minecraftforge/resource/PathPackResources",
+          "method": "m_214146_",
+          "desc": "(Lnet/minecraft/server/packs/PackType;Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/server/packs/resources/IoSupplier;",
+          "note": "a mod-file pack's getResource: getRootResource(assets or data, namespace, the path split at '/'); lang/ paths always from assets",
+          "sha256": "050a700406e7590b0669bfaf8ee803a81011e67e749855eafb372634050b91ef"
+        },
+        {
+          "class": "net/minecraftforge/resource/PathPackResources",
+          "method": "m_8017_",
+          "desc": "([Ljava/lang/String;)Lnet/minecraft/server/packs/resources/IoSupplier;",
+          "note": "getRootResource: null exactly when Files.exists(resolve(parts)) is false; no other effect",
+          "sha256": "c3931cddc0f3a2fadfd7d9a7577121995914c13aa19ddec8849426f005648300"
+        },
+        {
+          "class": "net/minecraftforge/resource/PathPackResources",
+          "method": "getPathFromLocation",
+          "desc": "(Lnet/minecraft/server/packs/PackType;Lnet/minecraft/resources/ResourceLocation;)[Ljava/lang/String;",
+          "note": "type folder, namespace, path.split(\"/\"): for a plain path the parts the index joins with '/'",
+          "sha256": "9bfe188953525a3be7fec17bf054d36ad219d8c4a2724dbafbf4daea449e3118"
+        },
+        {
+          "class": "net/minecraftforge/resource/ResourcePackLoader",
+          "method": "createPackForMod",
+          "desc": "(Lnet/minecraftforge/forgespi/language/IModFileInfo;)Lnet/minecraftforge/resource/PathPackResources;",
+          "note": "a mod-file pack is the anonymous ResourcePackLoader$1 the switch recognises; its source is the mod file's path",
+          "sha256": "96cf67086d2b8a868a2aa587931538868913bd7f144298e7634d13de28108549"
+        },
+        {
+          "class": "net/minecraftforge/resource/ResourcePackLoader$1",
+          "method": "resolve",
+          "desc": "([Ljava/lang/String;)Ljava/nio/file/Path;",
+          "note": "resolves inside the mod file (IModFile.findResource)",
+          "sha256": "4196bf7953ff7c2f7300d0b32df63fe056aff0e184979675d1e004390a66c8ae"
+        },
+        {
+          "class": "org/embeddedt/modernfix/common/mixin/perf/resourcepacks/ForgePathPackResourcesMixin",
+          "method": "useCacheForExistence",
+          "desc": "(Ljava/nio/file/Path;[Ljava/nio/file/LinkOption;[Ljava/lang/String;)Z",
+          "note": "audited (ModernFix 5.27.89): answers the existence check from its own index of the same jar, whose entries are files that exist and their folders",
+          "audit": true,
+          "sha256": "a6af39cd0eb96b3729382917bac8ba83a1072660181028854314d153285bccdb"
+        },
+        {
+          "class": "org/embeddedt/modernfix/resources/PackResourcesCacheEngine",
+          "method": "hasResource",
+          "desc": "([Ljava/lang/String;)Z",
+          "note": "audited: a walk down that index",
+          "audit": true,
+          "sha256": "9b2115bc2ddd7251cba5c23fee3b053588dadbb001d7f984527829e78532c2d2"
+        },
+        {
+          "class": "com/supermartijn642/fusion/mixin/forge/ForgePathPackResourcesMixin",
+          "method": "getResource",
+          "desc": "(Lnet/minecraft/server/packs/PackType;Lnet/minecraft/resources/ResourceLocation;Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable;)V",
+          "note": "audited (Fusion 1.3.14a): answers from the pack's overrides folder first, and only when overridesFolderName is set; such a pack is always asked",
+          "audit": true,
+          "sha256": "27168e289b2611327c198e67db9202ad15663a86b3f577f3ffe333aa1d4136ec"
+        }
+      ],
+      "cancel": [],
+      "conversion": "Client only (config list \"client\"): Forge builds the mod_resources DelegatingPackResources only for client resource packs. MixinExtras @WrapOperation (priority 1500, require = 0) on the getCandidatePacks call in DelegatingPackResources.getResource (m_214146_): Forge's list is fetched, then the mod files that do not have the asked file are left out, by an index of that namespace's files and folders read once from the mod files' jars; same order, and Forge's loop still asks the packs that are left. Only for CLIENT_RESOURCES, plain paths and namespaces with at least 8 indexable mod files; packs that are not Forge mod-file packs of a jar, packs with a Fusion overrides folder and packs whose folder cannot be read are always asked. @Invoker for PathPackResources.resolve. Steps aside at run time when an unknown mod's mixin is applied to PathPackResources or ResourcePackLoader$1.",
+      "license": "Forge (LGPL-2.1) and Minecraft (Mojang): no code of either is carried; helper bons.furious.patch.forge_delegating_index.ResourceIndexes"
+    }
+  }
+}

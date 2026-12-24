@@ -1,0 +1,55 @@
+{
+  "group": "forge_state_ids",
+  "keys": {
+    "forge_snapshot_same_state_ids": {
+      "mod": "forge",
+      "scripts": [],
+      "since": "1.1.3",
+      "mixins": [
+        "bons.furious.mixin.forge_state_ids.BlockCallbacksBakeMixin",
+        "bons.furious.mixin.forge_state_ids.IdMapperContentAccessor",
+        "bons.furious.mixin.forge_state_ids.StateIdMapMixin"
+      ],
+      "guard": [
+        {
+          "class": "net/minecraftforge/registries/GameData$ClearableObjectIntIdentityMap",
+          "method": "clear",
+          "desc": "()V",
+          "note": "wipes both containers of the block state table and sets the next number to 0; the containers are set aside instead",
+          "sha256": "dc2ac585a7bf2adb7c11f5f3fc2d2779b96d91931fbd41a653eccd4e90277295"
+        },
+        {
+          "class": "net/minecraftforge/registries/GameData$BlockCallbacks",
+          "method": "onClear",
+          "desc": "(Lnet/minecraftforge/registries/IForgeRegistryInternal;Lnet/minecraftforge/registries/RegistryManager;)V",
+          "note": "clears the block state table of the registry that is about to be refilled",
+          "sha256": "88197cff84a959e3efbd7015314a2b9893766131f977eb07ba3ef493a1409988"
+        },
+        {
+          "class": "net/minecraftforge/registries/GameData$BlockCallbacks",
+          "method": "onBake",
+          "desc": "(Lnet/minecraftforge/registries/IForgeRegistryInternal;Lnet/minecraftforge/registries/RegistryManager;)V",
+          "note": "for each block in number order, for each of its states: blockstateMap.add(state), state.initCache(); block.getLootTable(); then DebugLevelSource.initValidStates()",
+          "sha256": "733794773339d9c8e675b20d9b5dc4dca34fd22739d08372bfc7efca0f67b5a3"
+        },
+        {
+          "class": "net/minecraft/core/IdMapper",
+          "method": "m_122667_",
+          "desc": "(Ljava/lang/Object;)V",
+          "note": "add: addMapping(value, nextId)",
+          "sha256": "7cc7583ca8ddfd722ddb999da746ed6d5391f7bfe6257eb0a89fb12364d765a9"
+        },
+        {
+          "class": "net/minecraft/core/IdMapper",
+          "method": "m_122664_",
+          "desc": "(Ljava/lang/Object;I)V",
+          "note": "addMapping: value -> number, number -> value, next number",
+          "sha256": "550829bbca048f6b29c9b27729e25a978079e9952450670698376543f2aca393"
+        }
+      ],
+      "cancel": [],
+      "conversion": "@Inject HEAD into ClearableObjectIntIdentityMap.clear, an override of IdMapper.add in that class, accessors for IdMapper's containers, @WrapMethod around BlockCallbacks.onBake; helper bons.furious.patch.forge_state_ids.StateIdBake",
+      "license": "Minecraft Forge (LGPL-2.1): no Forge code is carried; our own code only"
+    }
+  }
+}

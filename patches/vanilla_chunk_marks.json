@@ -1,0 +1,67 @@
+{
+  "group": "vanilla_chunk_marks",
+  "keys": {
+    "vanilla_chunk_load_marks_once": {
+      "mod": "minecraft",
+      "scripts": [],
+      "since": "1.1.3",
+      "mixins": [
+        "bons.furious.mixin.vanilla_chunk_marks.ClientPacketListenerMarksMixin"
+      ],
+      "guard": [
+        {
+          "class": "net/minecraft/client/multiplayer/ClientPacketListener",
+          "method": "m_205571_",
+          "desc": "(IILnet/minecraft/network/protocol/game/ClientboundLightUpdatePacketData;)V",
+          "note": "the queued part of handleLevelChunkWithLight: applyLightData, then enableChunkLight when the chunk is present",
+          "sha256": "0976ec3d75bfee71c418bb7a84178da8471b9167cbb18c5c00c55a9f28279e13"
+        },
+        {
+          "class": "net/minecraft/client/multiplayer/ClientPacketListener",
+          "method": "m_194248_",
+          "desc": "(IILnet/minecraft/network/protocol/game/ClientboundLightUpdatePacketData;)V",
+          "note": "applyLightData: readSectionList for sky and block light",
+          "sha256": "fab4ea6c40f3e7ff368562407746e38dfe9076abcdeac785abd54e17c43e474e"
+        },
+        {
+          "class": "net/minecraft/client/multiplayer/ClientPacketListener",
+          "method": "m_171734_",
+          "desc": "(IILnet/minecraft/world/level/lighting/LevelLightEngine;Lnet/minecraft/world/level/LightLayer;Ljava/util/BitSet;Ljava/util/BitSet;Ljava/util/Iterator;)V",
+          "note": "readSectionList: one mark per section with light data",
+          "sha256": "2009719dfc4ced4140c0388b5a0c47384018d354423b5280485db246a501f5a6"
+        },
+        {
+          "class": "net/minecraft/client/multiplayer/ClientPacketListener",
+          "method": "m_194212_",
+          "desc": "(Lnet/minecraft/world/level/chunk/LevelChunk;II)V",
+          "note": "enableChunkLight: one mark per section of the chunk",
+          "sha256": "f475d4f8b5d63aed9a58f9b9af5cb4d44d1adc2d6a90e9bacc6a402c94bda9dc"
+        },
+        {
+          "class": "net/minecraft/client/multiplayer/ClientLevel",
+          "method": "m_104793_",
+          "desc": "(III)V",
+          "note": "setSectionDirtyWithNeighbors: passes on to the level renderer",
+          "sha256": "4b625f411cf791a71e620630a000bf73c8c7213581c8919cf73311713c9dc4e3"
+        },
+        {
+          "class": "net/minecraft/client/renderer/LevelRenderer",
+          "method": "m_109490_",
+          "desc": "(III)V",
+          "note": "setSectionDirtyWithNeighbors: setSectionDirty for the 27 sections of the box",
+          "sha256": "8d77dc4e802449e2a8cd3c19a0690be0cf1abca5a0f12720528c7aa1ce7e730c"
+        },
+        {
+          "class": "net/minecraft/client/renderer/LevelRenderer",
+          "method": "m_109770_",
+          "desc": "(III)V",
+          "note": "setSectionDirty: the mark of one section, not important",
+          "sha256": "7bbec23f235443f890a6d47ad58b7ac4f51898f46804f7738f123c856910a5b8"
+        }
+      ],
+      "cancel": [],
+      "conversion": "MixinExtras @WrapOperation / @WrapMethod in ClientPacketListener: for an arriving chunk that is present, the light marks are left out and enableChunkLight marks the union of its boxes once. Runtime flag chunkMarks. Helper bons.furious.patch.vanilla_chunk_marks.ChunkMarks.",
+      "license": "Minecraft: no game code is carried"
+    }
+  }
+}

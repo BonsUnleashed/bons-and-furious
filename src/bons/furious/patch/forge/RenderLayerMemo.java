@@ -34,6 +34,8 @@ import org.spongepowered.asm.mixin.transformer.meta.MixinMerged;
  * quality setting. And the memo stays off when ItemBlockRenderTypes carries a mixin this switch does not know (its hook
  * might read other state); the known ones were checked for this pack on 2026-10-01: Oculus and Embeddium hook
  * getRenderLayers as described, Citadel, LionfishAPI, Quark, Vivecraft and Embeddium's model mixin hook other methods.
+ * Our own lionfishapi_fluid_render_event_gate (1.0.49) sits in LionfishAPI's handler inside getRenderLayer(FluidState); it was
+ * missing here until 1.1.4, so the memo was off wherever LionfishAPI is installed.
  */
 public final class RenderLayerMemo {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -42,6 +44,7 @@ public final class RenderLayerMemo {
     private static final AtomicInteger VERSION = new AtomicInteger();
     private static final Set<String> KNOWN = Set.of(
             "bons.furious.mixin.forge.RenderLayerMemoMixin",
+            "bons.furious.mixin.lionfishapi_c49.LionfishFluidEventGateMixin",
             "net.irisshaders.iris.mixin.MixinItemBlockRenderTypes",
             "me.jellysquid.mods.sodium.mixin.features.options.render_layers.RenderLayersMixin",
             "me.jellysquid.mods.sodium.mixin.features.render.model.RenderLayersMixin",

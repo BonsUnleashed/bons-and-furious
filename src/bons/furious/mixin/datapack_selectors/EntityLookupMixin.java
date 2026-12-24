@@ -1,5 +1,6 @@
 package bons.furious.mixin.datapack_selectors;
 
+import bons.furious.patch.datapack_selectors.AbsentTags;
 import bons.furious.patch.datapack_selectors.IndexedLookup;
 import bons.furious.patch.datapack_selectors.SelectorPrefilter;
 import bons.furious.patch.datapack_selectors.SingleTypeTest;
@@ -24,7 +25,8 @@ import org.spongepowered.asm.mixin.Unique;
  * existing index in step by reading byId before and after the vanilla call (see TypeIndex). Since 1.0.36 a SingleTypeTest
  * (vanilla_selector_single_type) is answered from the same index (TypeIndex.forEachSingle), and a TagScanTest
  * (vanilla_selector_tag_index) from its tag lists (TypeIndex.forEachTagged) or, when none can be used, through the inner
- * test's own path. Every other call runs the original method unchanged. No Minecraft code is carried.
+ * test's own path; since 1.1.4 an AbsentTagTest (vanilla_selector_absent_tags) from its lists of entities without a tag
+ * (TypeIndex.forEachWithout). Every other call runs the original method unchanged. No Minecraft code is carried.
  */
 @Mixin(value = EntityLookup.class, remap = false)
 public abstract class EntityLookupMixin implements IndexedLookup {
@@ -41,6 +43,11 @@ public abstract class EntityLookupMixin implements IndexedLookup {
         if (test instanceof TagIndex.TagScanTest tags) {
             if (TagIndex.enabled && this.bons$index().forEachTagged(tags, consumer, this.f_156807_)) return;
             test = tags.inner();
+        }
+        // since 1.1.4 (vanilla_selector_absent_tags, whose EntitySelector mixin alone creates AbsentTagTests)
+        if (test instanceof AbsentTags.AbsentTagTest without) {
+            if (AbsentTags.enabled && SelectorPrefilter.typeIndexEnabled && this.bons$index().forEachWithout(without, consumer, this.f_156807_)) return;
+            test = without.inner();
         }
         if (test instanceof SelectorPrefilter.TypeFirstOption type && SelectorPrefilter.typeIndexEnabled) {
             this.bons$index().forEach(type, consumer);

@@ -1,5 +1,6 @@
 package bons.furious.mixin.datapack_selectors;
 
+import bons.furious.patch.datapack_selectors.AbsentTags;
 import bons.furious.patch.datapack_selectors.TagIndex;
 import bons.furious.patch.datapack_selectors.TagParserState;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
@@ -23,7 +24,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * tag option handler marked the call and the predicate field still held the pure state before it, so any other option's
  * predicate (or any other write of the field) ends the pure prefix. A tag option offered while the field holds the pure
  * state is kept (positive, non-empty only), and getSelector (m_121230_) gives the kept tags to the new selector
- * (TagIndex.attach). Parse-time only; the parser's own fields and its result are unchanged.
+ * (TagIndex.attach). Since 1.1.4 the tags of negated options (tag=!X, not empty) that come while the field holds the pure
+ * state are kept the same way for vanilla_selector_absent_tags (AbsentTags.attach; a selector without that key's mixin
+ * takes none). Parse-time only; the parser's own fields and its result are unchanged.
  */
 @Mixin(value = EntitySelectorParser.class, remap = false)
 public abstract class EntitySelectorParserTagMixin implements TagParserState {
@@ -41,6 +44,8 @@ public abstract class EntitySelectorParserTagMixin implements TagParserState {
     private String bons$tagValue;
     @Unique
     private ArrayList<String> bons$tags;
+    @Unique
+    private ArrayList<String> bons$absentTags;
 
     @Inject(method = "m_121281_", require = 0, at = @At(value = "FIELD", opcode = Opcodes.PUTFIELD, shift = At.Shift.AFTER,
             target = "Lnet/minecraft/commands/arguments/selector/EntitySelectorParser;f_121170_:Ljava/util/function/Predicate;"))
@@ -64,7 +69,7 @@ public abstract class EntitySelectorParserTagMixin implements TagParserState {
 
     @ModifyReturnValue(method = "m_121230_", require = 0, at = @At("RETURN"))
     private EntitySelector bons$attachTags(EntitySelector selector) {
-        return TagIndex.attach(selector, this.bons$tags);
+        return AbsentTags.attach(TagIndex.attach(selector, this.bons$tags), this.bons$absentTags);
     }
 
     @Override
@@ -81,9 +86,14 @@ public abstract class EntitySelectorParserTagMixin implements TagParserState {
     @Override
     public void bons$offerTag() {
         String tag = this.bons$tagValue;
-        if (!this.bons$tagNegated && tag != null && !tag.isEmpty() && this.bons$lastPure != null && this.f_121170_ == this.bons$lastPure) {
-            if (this.bons$tags == null) this.bons$tags = new ArrayList<>(2);
-            if (!this.bons$tags.contains(tag)) this.bons$tags.add(tag);
+        if (tag != null && !tag.isEmpty() && this.bons$lastPure != null && this.f_121170_ == this.bons$lastPure) {
+            if (this.bons$tagNegated) {
+                if (this.bons$absentTags == null) this.bons$absentTags = new ArrayList<>(2);
+                if (!this.bons$absentTags.contains(tag)) this.bons$absentTags.add(tag);
+            } else {
+                if (this.bons$tags == null) this.bons$tags = new ArrayList<>(2);
+                if (!this.bons$tags.contains(tag)) this.bons$tags.add(tag);
+            }
         }
         this.bons$tagValue = null;
     }

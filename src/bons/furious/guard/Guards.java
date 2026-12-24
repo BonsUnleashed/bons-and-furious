@@ -480,13 +480,22 @@ public final class Guards {
         for (String mixin : foreign) {
             boolean hit;
             try {
-                hit = namesLate(MixinService.getService().getBytecodeProvider().getClassNode(mixin.replace('.', '/'), false), m[1], m.length > 3 ? m[3] : null);
+                hit = namesLate(mixinNode(mixin), m[1], m.length > 3 ? m[3] : null);
             } catch (Throwable t) {
                 hit = true;   // not readable: counted as a change, the switch stands down
             }
             if (hit) names.add(mixinName(mixin));
         }
         return names.isEmpty() ? "" : "is changed by another mod's MixinExtras injector (" + String.join(", ", names) + ")";
+    }
+
+    /**
+     * Another mod's mixin class, read the way Mixin reads it. Since 1.1.3: 1.1.2 asked for the untransformed class
+     * (getClassNode(name, false)), which Forge's mod loader always refuses with an exception, so every mixin counted as not
+     * readable and embeddium_draw_batch_cache stood down beside any mod with a mixin in the same class (Oculus).
+     */
+    public static ClassNode mixinNode(String mixin) throws ClassNotFoundException, java.io.IOException {
+        return MixinService.getService().getBytecodeProvider().getClassNode(mixin.replace('/', '.'));
     }
 
     /** True when a MixinExtras injector of the mixin class can aim at the method (by either name). */
@@ -595,7 +604,10 @@ public final class Guards {
                     "net.jadenxgamer.elysium_api.impl.mixin.biome.MultiNoiseBiomeSourceMixin", "elysium$getNoiseBiome"},
             // 1.1.0: alexscaves_rare_biome_dimension_first works inside Alex's Caves' getNoiseBiome handler
             "bons.furious.mixin.alexscaves_dimension_gate.AlexsCavesHandlerGateMixin", new String[] {
-                    "com.github.alexmodguy.alexscaves.mixin.MultiNoiseBiomeSourceMixin", "citadel_getNoiseBiomeCoords"});
+                    "com.github.alexmodguy.alexscaves.mixin.MultiNoiseBiomeSourceMixin", "citadel_getNoiseBiomeCoords"},
+            // 1.1.3: alexscaves_collide_on_demand works inside Alex's Caves' replacement of Entity.collide
+            "bons.furious.mixin.alexscaves_collide.EntityCollideOnDemandMixin", new String[] {
+                    "com.github.alexmodguy.alexscaves.mixin.EntityMixin", "ac_collide"});
 
     /** IMixinConfigPlugin.postApply: one line when a STAND_DOWN injector found the method replaced by another mod. */
     public static void checkStandDown(String mixinClass, ClassNode target) {

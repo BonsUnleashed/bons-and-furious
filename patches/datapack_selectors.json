@@ -382,6 +382,450 @@
       "cancel": [],
       "conversion": "MixinExtras @WrapOperation on Sets.newHashSet() in Entity's constructor (a TrackedTags, a HashSet reporting its changes, in place of a plain empty HashSet; require = 0), @ModifyExpressionValue on the tag option handler's shouldInvertValue and readUnquotedString results and @WrapOperation on its addPredicate call (EntitySelectorOptions m_121529_: tag offered, predicate marked pure), @Inject after parseSelector's write of the predicate field and at addPredicate's HEAD/RETURN plus @ModifyReturnValue on getSelector (parser state: the pure prefix and the usable tags), @WrapOperation (priority 500, innermost) on ServerLevel.getEntities(EntityTypeTest, Predicate, List, int) in EntitySelector.addEntities (the test wrapped in a TagScanTest); vanilla_selector_type_index's EntityLookupMixin answers it from the TypeIndex tag lists. All injectors require = 0 and degrade to the vanilla scan",
       "license": "Minecraft (Mojang): no-copy; the mixins carry only our own logic (helpers bons.furious.patch.datapack_selectors.TagIndex, TrackedTags, TagScanSelector, TagParserState, TypeIndex)"
+    },
+    "vanilla_selector_absent_tags": {
+      "mod": "minecraft",
+      "scripts": [],
+      "since": "1.1.4",
+      "mixins": [
+        "bons.furious.mixin.datapack_selectors.EntitySelectorAbsentTagsMixin"
+      ],
+      "guard": [
+        {
+          "class": "net/minecraft/world/entity/Entity",
+          "method": "m_19880_",
+          "desc": "()Ljava/util/Set;",
+          "sha256": "0a583d37161c8410d3f46db6e1bc6a536ac1ada4f4491ab97a45d8592bc03048"
+        },
+        {
+          "class": "net/minecraft/world/entity/Entity",
+          "method": "m_20049_",
+          "desc": "(Ljava/lang/String;)Z",
+          "sha256": "ca4e9097f6ff01841634804fdc86a69ff3ae234b8430ed4f064295761b662e4e"
+        },
+        {
+          "class": "net/minecraft/world/entity/Entity",
+          "method": "m_20137_",
+          "desc": "(Ljava/lang/String;)Z",
+          "sha256": "17e899aefd77d90438c1ccbf86f8a1f42b0f67ffeeb4682f7693176a0a7e05e4"
+        },
+        {
+          "class": "net/minecraft/world/entity/Entity",
+          "method": "m_6084_",
+          "desc": "()Z",
+          "sha256": "2194b1df405a7e7358f1a2f80942f43d127269680cb11039aa9d66dc829fa62e"
+        },
+        {
+          "class": "net/minecraft/world/entity/Entity",
+          "method": "m_6095_",
+          "desc": "()Lnet/minecraft/world/entity/EntityType;",
+          "sha256": "a6b0d80644427fd9656ff7ecea5059bcc1bd04eef0adb1de6601d9862f028f2b"
+        },
+        {
+          "class": "net/minecraft/world/entity/LivingEntity",
+          "method": "m_6084_",
+          "desc": "()Z",
+          "sha256": "af19779c8d93e0dc30cb84abdbe2cbb33dc35df530aba6310a0effbb290f1699"
+        },
+        {
+          "class": "net/minecraft/world/entity/LivingEntity",
+          "method": "m_21223_",
+          "desc": "()F",
+          "sha256": "6defa0566f6e682048621ceb47bdb88ad77a82f3c0b34693b41f6147b5e0c5a6"
+        },
+        {
+          "class": "net/minecraft/commands/arguments/selector/options/EntitySelectorOptions",
+          "method": "m_121529_",
+          "desc": "(Lnet/minecraft/commands/arguments/selector/EntitySelectorParser;)V",
+          "sha256": "d08470990da7c833345998f2af5aca8d24d39d849767b1ae5799736fd86b9000"
+        },
+        {
+          "class": "net/minecraft/commands/arguments/selector/options/EntitySelectorOptions",
+          "method": "m_175163_",
+          "desc": "(Ljava/lang/String;ZLnet/minecraft/world/entity/Entity;)Z",
+          "sha256": "3b3d02e20d8af31c3e91d31e5f6c3fbbc6fa1a29d40d355aeb39a5f6fdc6aef2"
+        },
+        {
+          "class": "net/minecraft/commands/arguments/selector/EntitySelectorParser",
+          "method": "m_121281_",
+          "desc": "()V",
+          "sha256": "2a85cfe4ca6cac627c63686cf7843b89ea565edf6ea2fdd7d06c3e010d18169f"
+        },
+        {
+          "class": "net/minecraft/commands/arguments/selector/EntitySelectorParser",
+          "method": "m_121272_",
+          "desc": "(Ljava/util/function/Predicate;)V",
+          "sha256": "f28a9e46615f2060c806ee4eea74ea2e7d0512d40b108ca0cefac9d7779c3dcd"
+        },
+        {
+          "class": "net/minecraft/commands/arguments/selector/EntitySelectorParser",
+          "method": "m_121229_",
+          "desc": "()V",
+          "sha256": "da5254ead4899e8db8918dd9342cce957684949401632afb922753eeb20ac492"
+        },
+        {
+          "class": "net/minecraft/commands/arguments/selector/EntitySelectorParser",
+          "method": "m_121230_",
+          "desc": "()Lnet/minecraft/commands/arguments/selector/EntitySelector;",
+          "sha256": "126d3f1f9aec2171abc27cf723618f2e8f3d4cc4b3fc498d5f54ecb096da04c5"
+        },
+        {
+          "class": "net/minecraft/commands/arguments/selector/EntitySelector",
+          "method": "m_121154_",
+          "desc": "(Ljava/util/List;Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/phys/Vec3;Ljava/util/function/Predicate;)V",
+          "sha256": "f2997d1f9802cff94639e3c4eba0966ea44b98672b387403673bae851bc234c0"
+        },
+        {
+          "class": "net/minecraft/commands/arguments/selector/EntitySelector",
+          "method": "m_121144_",
+          "desc": "(Lnet/minecraft/world/phys/Vec3;)Ljava/util/function/Predicate;",
+          "sha256": "099cdffd3b3201233837798ee2b9e18068a3a4ccf19ed99b3702aeabde49f393"
+        },
+        {
+          "class": "net/minecraft/server/level/ServerLevel",
+          "method": "m_261178_",
+          "desc": "(Lnet/minecraft/world/level/entity/EntityTypeTest;Ljava/util/function/Predicate;Ljava/util/List;I)V",
+          "sha256": "0e6f9fa0a2d46da9150f2026062f90e08be6fbda121d3fe1839af1efd7017ff5"
+        },
+        {
+          "class": "net/minecraft/world/level/entity/LevelEntityGetterAdapter",
+          "method": "m_142690_",
+          "desc": "(Lnet/minecraft/world/level/entity/EntityTypeTest;Lnet/minecraft/util/AbortableIterationConsumer;)V",
+          "sha256": "9dae490fd03023a39437a570d3ceec39330e76ae74be6b9b5e198f8f359fb2d8"
+        },
+        {
+          "class": "net/minecraft/world/level/entity/EntityLookup",
+          "method": "<init>",
+          "desc": "()V",
+          "sha256": "2f3769e88e4d7050a1464710904d76144dfb6ebee924b76332c800187c0fd4a0"
+        },
+        {
+          "class": "net/minecraft/world/level/entity/EntityLookup",
+          "method": "m_260822_",
+          "desc": "(Lnet/minecraft/world/level/entity/EntityTypeTest;Lnet/minecraft/util/AbortableIterationConsumer;)V",
+          "sha256": "ba63429637a5e1d3bd07d1274083eea47af2f4a01221d28970b3b554abf68cca"
+        },
+        {
+          "class": "net/minecraft/world/level/entity/EntityLookup",
+          "method": "m_156814_",
+          "desc": "(Lnet/minecraft/world/level/entity/EntityAccess;)V",
+          "sha256": "55294288c8c74f668751b70ad730c5fa56ab360a78eefdf3f913c97c3d90e3f1"
+        },
+        {
+          "class": "net/minecraft/world/level/entity/EntityLookup",
+          "method": "m_156822_",
+          "desc": "(Lnet/minecraft/world/level/entity/EntityAccess;)V",
+          "sha256": "9319cb41032d0995646641cf4d0bfaf72827ff1c677e320a643da9c47c247fac"
+        },
+        {
+          "class": "net/minecraft/commands/arguments/selector/options/EntitySelectorOptions",
+          "method": "m_121533_",
+          "desc": "(Lnet/minecraft/commands/arguments/selector/EntitySelectorParser;)V",
+          "sha256": "89b29b090f780fa725f5e3904369ebea635dd143980c5da8c7a4d13ed601adb2"
+        },
+        {
+          "class": "net/minecraft/commands/arguments/selector/options/EntitySelectorOptions",
+          "method": "m_205688_",
+          "desc": "(Lnet/minecraft/tags/TagKey;ZLnet/minecraft/world/entity/Entity;)Z",
+          "sha256": "321a0137d5cbcebe4ed101db2f94bfefc84a46d33130a24488a6b5096ee9e85b"
+        },
+        {
+          "class": "net/minecraft/commands/arguments/selector/options/EntitySelectorOptions",
+          "method": "m_175148_",
+          "desc": "(Lnet/minecraft/world/entity/EntityType;ZLnet/minecraft/world/entity/Entity;)Z",
+          "sha256": "fe1fff9f58ec075dbca2b4d3912414a3fdd666b79ce95425c660e961d87c5a5b"
+        },
+        {
+          "class": "net/minecraft/commands/arguments/selector/EntitySelectorParser",
+          "method": "m_121317_",
+          "desc": "()V",
+          "sha256": "a387cf16a87d58f067e8cf6fb5a9f38ef1fa1f1e87a25f2a5749dcf7c909db34"
+        },
+        {
+          "class": "net/minecraft/commands/arguments/selector/EntitySelector",
+          "method": "<init>",
+          "desc": "(IZZLjava/util/function/Predicate;Lnet/minecraft/advancements/critereon/MinMaxBounds$Doubles;Ljava/util/function/Function;Lnet/minecraft/world/phys/AABB;Ljava/util/function/BiConsumer;ZLjava/lang/String;Ljava/util/UUID;Lnet/minecraft/world/entity/EntityType;Z)V",
+          "sha256": "8cf5843b25fca72f03cd214e6ec0f3b806226d9bdefb559f13407abb7bb7f610"
+        },
+        {
+          "class": "net/minecraft/commands/arguments/selector/EntitySelector",
+          "method": "m_245733_",
+          "desc": "(Lnet/minecraft/commands/CommandSourceStack;)Ljava/util/List;",
+          "sha256": "3a55b4319d50b6df740e043537277136b341b3f31a02084fd139301b9fcdb3b6"
+        },
+        {
+          "class": "net/minecraft/world/entity/Entity",
+          "method": "m_213877_",
+          "desc": "()Z",
+          "sha256": "3ec5735127f5800d2e27231671acc1324f7a4f743023c7c986b3558ca847ca6a"
+        },
+        {
+          "class": "net/minecraft/world/entity/EntityType",
+          "method": "m_204039_",
+          "desc": "(Lnet/minecraft/tags/TagKey;)Z",
+          "sha256": "e79156c4143e96e87c903817e379f7758e016822d4d7aea324992fabb3224775"
+        },
+        {
+          "class": "net/minecraft/world/entity/EntityType",
+          "method": "m_141992_",
+          "desc": "(Lnet/minecraft/world/entity/Entity;)Lnet/minecraft/world/entity/Entity;",
+          "sha256": "f3058153d4eb9c62dd71f91697539a1df62f821eef087628fae46dd47a03fc03"
+        }
+      ],
+      "cancel": [],
+      "conversion": "MixinExtras @WrapOperation (priority 450, inside the type, single-type and tag scans) on the whole-level ServerLevel.getEntities call (m_261178_) in EntitySelector.addEntities (m_121154_): when the selector has tag=!x options that vanilla_selector_tag_index found usable and the test is one of our type scans, it is wrapped in an AbsentTagTest, which EntityLookupMixin answers from the TypeIndex: each type's list keeps, per tag asked for, its entities without that tag (kept in step by TrackedTags' reports), merged with the always-visited entities in byId order; require = 0, degrades to the type scan",
+      "license": "Minecraft (Mojang): no-copy; the mixin carries only our own logic (helpers bons.furious.patch.datapack_selectors.AbsentTags, AbsentTagSelector, TypeIndex)"
+    },
+    "vanilla_selector_score_gate": {
+      "mod": "minecraft",
+      "scripts": [],
+      "since": "1.1.3",
+      "mixins": [
+        "bons.furious.mixin.datapack_selectors.EntityLookupWatchMixin",
+        "bons.furious.mixin.datapack_selectors.EntitySelectorParserScoresMixin",
+        "bons.furious.mixin.datapack_selectors.EntitySelectorScoreGateMixin",
+        "bons.furious.mixin.datapack_selectors.EntitySelectorScoresOptionMixin",
+        "bons.furious.mixin.datapack_selectors.ObjectiveScoresMixin",
+        "bons.furious.mixin.datapack_selectors.ScoreMadeMixin"
+      ],
+      "guard": [
+        {
+          "class": "net/minecraft/commands/arguments/selector/options/EntitySelectorOptions",
+          "method": "m_121521_",
+          "desc": "(Lnet/minecraft/commands/arguments/selector/EntitySelectorParser;)V",
+          "note": "the scores option handler: one Maps.newHashMap(), filled with name -> range, one addPredicate call when it is not empty",
+          "sha256": "977f452cbf7688ec89153a57840a72c3fa6a9b5cdead99fb4357d6feb970f9ce"
+        },
+        {
+          "class": "net/minecraft/commands/arguments/selector/options/EntitySelectorOptions",
+          "method": "m_175199_",
+          "desc": "(Ljava/util/Map;Lnet/minecraft/world/entity/Entity;)Z",
+          "note": "its predicate: false when an objective does not exist, the holder has no score in it or the score is out of range",
+          "sha256": "5351dd0f05fe0423856794981192ae8304939d3eccdeb713bde8121c5252bb32"
+        },
+        {
+          "class": "net/minecraft/commands/arguments/selector/options/EntitySelectorOptions",
+          "method": "m_121533_",
+          "desc": "(Lnet/minecraft/commands/arguments/selector/EntitySelectorParser;)V",
+          "sha256": "89b29b090f780fa725f5e3904369ebea635dd143980c5da8c7a4d13ed601adb2"
+        },
+        {
+          "class": "net/minecraft/commands/arguments/selector/options/EntitySelectorOptions",
+          "method": "m_205688_",
+          "desc": "(Lnet/minecraft/tags/TagKey;ZLnet/minecraft/world/entity/Entity;)Z",
+          "sha256": "321a0137d5cbcebe4ed101db2f94bfefc84a46d33130a24488a6b5096ee9e85b"
+        },
+        {
+          "class": "net/minecraft/commands/arguments/selector/options/EntitySelectorOptions",
+          "method": "m_175148_",
+          "desc": "(Lnet/minecraft/world/entity/EntityType;ZLnet/minecraft/world/entity/Entity;)Z",
+          "sha256": "fe1fff9f58ec075dbca2b4d3912414a3fdd666b79ce95425c660e961d87c5a5b"
+        },
+        {
+          "class": "net/minecraft/commands/arguments/selector/options/EntitySelectorOptions",
+          "method": "m_121529_",
+          "desc": "(Lnet/minecraft/commands/arguments/selector/EntitySelectorParser;)V",
+          "sha256": "d08470990da7c833345998f2af5aca8d24d39d849767b1ae5799736fd86b9000"
+        },
+        {
+          "class": "net/minecraft/commands/arguments/selector/options/EntitySelectorOptions",
+          "method": "m_175163_",
+          "desc": "(Ljava/lang/String;ZLnet/minecraft/world/entity/Entity;)Z",
+          "sha256": "3b3d02e20d8af31c3e91d31e5f6c3fbbc6fa1a29d40d355aeb39a5f6fdc6aef2"
+        },
+        {
+          "class": "net/minecraft/commands/arguments/selector/EntitySelectorParser",
+          "method": "m_121281_",
+          "desc": "()V",
+          "sha256": "2a85cfe4ca6cac627c63686cf7843b89ea565edf6ea2fdd7d06c3e010d18169f"
+        },
+        {
+          "class": "net/minecraft/commands/arguments/selector/EntitySelectorParser",
+          "method": "m_121317_",
+          "desc": "()V",
+          "sha256": "a387cf16a87d58f067e8cf6fb5a9f38ef1fa1f1e87a25f2a5749dcf7c909db34"
+        },
+        {
+          "class": "net/minecraft/commands/arguments/selector/EntitySelectorParser",
+          "method": "m_121272_",
+          "desc": "(Ljava/util/function/Predicate;)V",
+          "sha256": "f28a9e46615f2060c806ee4eea74ea2e7d0512d40b108ca0cefac9d7779c3dcd"
+        },
+        {
+          "class": "net/minecraft/commands/arguments/selector/EntitySelectorParser",
+          "method": "m_121229_",
+          "desc": "()V",
+          "sha256": "da5254ead4899e8db8918dd9342cce957684949401632afb922753eeb20ac492"
+        },
+        {
+          "class": "net/minecraft/commands/arguments/selector/EntitySelectorParser",
+          "method": "m_121230_",
+          "desc": "()Lnet/minecraft/commands/arguments/selector/EntitySelector;",
+          "sha256": "126d3f1f9aec2171abc27cf723618f2e8f3d4cc4b3fc498d5f54ecb096da04c5"
+        },
+        {
+          "class": "net/minecraft/commands/arguments/selector/EntitySelector",
+          "method": "m_245733_",
+          "desc": "(Lnet/minecraft/commands/CommandSourceStack;)Ljava/util/List;",
+          "note": "addEntities' only caller; one call walks one level or all of them",
+          "sha256": "3a55b4319d50b6df740e043537277136b341b3f31a02084fd139301b9fcdb3b6"
+        },
+        {
+          "class": "net/minecraft/commands/arguments/selector/EntitySelector",
+          "method": "m_121154_",
+          "desc": "(Ljava/util/List;Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/phys/Vec3;Ljava/util/function/Predicate;)V",
+          "sha256": "f2997d1f9802cff94639e3c4eba0966ea44b98672b387403673bae851bc234c0"
+        },
+        {
+          "class": "net/minecraft/commands/arguments/selector/EntitySelector",
+          "method": "m_121144_",
+          "desc": "(Lnet/minecraft/world/phys/Vec3;)Ljava/util/function/Predicate;",
+          "sha256": "099cdffd3b3201233837798ee2b9e18068a3a4ccf19ed99b3702aeabde49f393"
+        },
+        {
+          "class": "net/minecraft/server/level/ServerLevel",
+          "method": "m_261178_",
+          "desc": "(Lnet/minecraft/world/level/entity/EntityTypeTest;Ljava/util/function/Predicate;Ljava/util/List;I)V",
+          "sha256": "0e6f9fa0a2d46da9150f2026062f90e08be6fbda121d3fe1839af1efd7017ff5"
+        },
+        {
+          "class": "net/minecraft/world/level/entity/LevelEntityGetterAdapter",
+          "method": "m_142690_",
+          "desc": "(Lnet/minecraft/world/level/entity/EntityTypeTest;Lnet/minecraft/util/AbortableIterationConsumer;)V",
+          "sha256": "9dae490fd03023a39437a570d3ceec39330e76ae74be6b9b5e198f8f359fb2d8"
+        },
+        {
+          "class": "net/minecraft/world/level/entity/EntityLookup",
+          "method": "m_260822_",
+          "desc": "(Lnet/minecraft/world/level/entity/EntityTypeTest;Lnet/minecraft/util/AbortableIterationConsumer;)V",
+          "sha256": "ba63429637a5e1d3bd07d1274083eea47af2f4a01221d28970b3b554abf68cca"
+        },
+        {
+          "class": "net/minecraft/world/level/entity/EntityLookup",
+          "method": "m_156814_",
+          "desc": "(Lnet/minecraft/world/level/entity/EntityAccess;)V",
+          "note": "every entity that enters a level passes here (NameWatch)",
+          "sha256": "55294288c8c74f668751b70ad730c5fa56ab360a78eefdf3f913c97c3d90e3f1"
+        },
+        {
+          "class": "net/minecraft/world/scores/Scoreboard",
+          "method": "m_83477_",
+          "desc": "(Ljava/lang/String;)Lnet/minecraft/world/scores/Objective;",
+          "sha256": "7c58b3c0f3ae3781a6a769e384690b3d1617cb033aeda9aff4632d87524e6824"
+        },
+        {
+          "class": "net/minecraft/world/scores/Scoreboard",
+          "method": "m_83461_",
+          "desc": "(Ljava/lang/String;Lnet/minecraft/world/scores/Objective;)Z",
+          "sha256": "759fc32ea6dc403db2e4072b025d9ca7b9c25cc4a987e917db49eb3e9151174f"
+        },
+        {
+          "class": "net/minecraft/world/scores/Scoreboard",
+          "method": "m_83471_",
+          "desc": "(Ljava/lang/String;Lnet/minecraft/world/scores/Objective;)Lnet/minecraft/world/scores/Score;",
+          "sha256": "00f48de5eb526d26bf09dde994ebfa6d5526a18de9d441f5d9feb4d51a4bd120"
+        },
+        {
+          "class": "net/minecraft/world/scores/Scoreboard",
+          "method": "m_83485_",
+          "desc": "(Ljava/lang/String;Lnet/minecraft/world/scores/Objective;)Lnet/minecraft/world/scores/Score;",
+          "note": "the only place vanilla constructs a Score",
+          "sha256": "7203d0eeab31bf075465d4047e57b64e275ec12143cb618638a6ad556235a3ae"
+        },
+        {
+          "class": "net/minecraft/world/scores/Scoreboard",
+          "method": "m_83498_",
+          "desc": "(Lnet/minecraft/world/scores/Objective;)Ljava/util/Collection;",
+          "sha256": "fd571a846f599408322f951a8f2a8c9dbee1b79b01e8d82367e58153b3d7cca4"
+        },
+        {
+          "class": "net/minecraft/world/scores/Objective",
+          "method": "<init>",
+          "desc": "(Lnet/minecraft/world/scores/Scoreboard;Ljava/lang/String;Lnet/minecraft/world/scores/criteria/ObjectiveCriteria;Lnet/minecraft/network/chat/Component;Lnet/minecraft/world/scores/criteria/ObjectiveCriteria$RenderType;)V",
+          "sha256": "d5fbb9aa85d8ca6cca341c4ac860beffdb356ebf6c5704fbf9387d56918e0f32"
+        },
+        {
+          "class": "net/minecraft/world/scores/Score",
+          "method": "<init>",
+          "desc": "(Lnet/minecraft/world/scores/Scoreboard;Lnet/minecraft/world/scores/Objective;Ljava/lang/String;)V",
+          "sha256": "2c8945fd8b891eac1c575ed52d61d6b59983633c450424445fdc34a7cb01d8c3"
+        },
+        {
+          "class": "net/minecraft/world/scores/Score",
+          "method": "m_83400_",
+          "desc": "()I",
+          "sha256": "53b3acd557d6d328ec1f04fb0c3afd9f1cc676cc03401309c8d8d78a460289c4"
+        },
+        {
+          "class": "net/minecraft/world/scores/Score",
+          "method": "m_83405_",
+          "desc": "()Ljava/lang/String;",
+          "sha256": "ccee09512beb7320d5fd64696738e07f30cc6df6e9dc3402e0d2d4a1374c6be1"
+        },
+        {
+          "class": "net/minecraft/advancements/critereon/MinMaxBounds$Ints",
+          "method": "m_55390_",
+          "desc": "(I)Z",
+          "sha256": "0f5fc54f282789144d0dfb5a9e61d055dc57aff322700ec6ba8711870d859c6f"
+        },
+        {
+          "class": "net/minecraft/world/entity/Entity",
+          "method": "m_6084_",
+          "desc": "()Z",
+          "sha256": "2194b1df405a7e7358f1a2f80942f43d127269680cb11039aa9d66dc829fa62e"
+        },
+        {
+          "class": "net/minecraft/world/entity/Entity",
+          "method": "m_213877_",
+          "desc": "()Z",
+          "sha256": "3ec5735127f5800d2e27231671acc1324f7a4f743023c7c986b3558ca847ca6a"
+        },
+        {
+          "class": "net/minecraft/world/entity/Entity",
+          "method": "m_6095_",
+          "desc": "()Lnet/minecraft/world/entity/EntityType;",
+          "sha256": "a6b0d80644427fd9656ff7ecea5059bcc1bd04eef0adb1de6601d9862f028f2b"
+        },
+        {
+          "class": "net/minecraft/world/entity/Entity",
+          "method": "m_19880_",
+          "desc": "()Ljava/util/Set;",
+          "sha256": "0a583d37161c8410d3f46db6e1bc6a536ac1ada4f4491ab97a45d8592bc03048"
+        },
+        {
+          "class": "net/minecraft/world/entity/Entity",
+          "method": "m_6302_",
+          "desc": "()Ljava/lang/String;",
+          "sha256": "4080595033dd281e83e802e1b9c32eb5f87800c86284d817446ec1bb07a6e4f9"
+        },
+        {
+          "class": "net/minecraft/world/entity/LivingEntity",
+          "method": "m_6084_",
+          "desc": "()Z",
+          "sha256": "af19779c8d93e0dc30cb84abdbe2cbb33dc35df530aba6310a0effbb290f1699"
+        },
+        {
+          "class": "net/minecraft/world/entity/LivingEntity",
+          "method": "m_21223_",
+          "desc": "()F",
+          "sha256": "6defa0566f6e682048621ceb47bdb88ad77a82f3c0b34693b41f6147b5e0c5a6"
+        },
+        {
+          "class": "net/minecraft/world/entity/player/Player",
+          "method": "m_6302_",
+          "desc": "()Ljava/lang/String;",
+          "sha256": "85c146ff2dae06fbfda2b7e2a3b7d61c286a1cd70afc7132023279ab4514f7ef"
+        },
+        {
+          "class": "net/minecraft/world/entity/player/Player",
+          "method": "m_36316_",
+          "desc": "()Lcom/mojang/authlib/GameProfile;",
+          "sha256": "496cacbf86981f2324d5068497cc0c61f8e8c0c0898d3fe0d824529dffa69f81"
+        }
+      ],
+      "cancel": [],
+      "conversion": "MixinExtras @ModifyExpressionValue on the scores option handler's Maps.newHashMap() (EntitySelectorOptions m_121521_: the map noted on the parser, returned unchanged), @WrapOperation on its addPredicate call (map offered) and on those of the type and tag handlers (m_121533_, m_121529_: prefix moved on), @Inject after parseSelector's write of the predicate field and @ModifyReturnValue on getSelector (parser state), @WrapOperation (priority 400, innermost) on ServerLevel.getEntities(EntityTypeTest, Predicate, List, int) in EntitySelector.addEntities (a type test that accepts only the always-visited classes when no holder has a score in range), @ModifyVariable at HEAD and @ModifyReturnValue on findEntitiesRaw (one answer per call), @Inject at RETURN of Score's constructor and a duck field on Objective (the objective's score list), @ModifyVariable at HEAD of EntityLookup.add (stands down for entities with their own getTags or getScoreboardName). All injectors require = 0 and degrade to the vanilla scan",
+      "license": "Minecraft (Mojang): no-copy; the mixins carry only our own logic (helpers bons.furious.patch.datapack_selectors.ScoreGate, ScoreList, NameWatch, GatedSelector, TrackedObjective, ScoreParserState). Idea text only: Equivium's README (LGPL-3.0; selectors with scores= answered from the scoreboard)"
     }
   }
 }

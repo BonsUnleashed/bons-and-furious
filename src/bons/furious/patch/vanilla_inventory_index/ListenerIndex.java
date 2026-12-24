@@ -51,9 +51,10 @@ import org.slf4j.Logger;
  * every write of a trigger's listener map goes through addPlayerListener / removePlayerListener /
  * removePlayerListeners (census: no other class names the map field f_66232_), and each bumps the trigger's version. A
  * change during the walk throws ConcurrentModificationException from next(), as the HashSet iterator would. The switch
- * stands down (INFO once) if any other mixin than this switch's own, BCLib's ItemPredicateBuilderMixin (handled above)
- * and Tinkers' Jewelry's MixinItemPredicate (enchantment checks, reached only after the item test) has members merged
- * into ItemPredicate, InventoryChangeTrigger, its TriggerInstance or SimpleCriterionTrigger.
+ * stands down (INFO once) if any other mixin than this switch's own, BCLib's ItemPredicateBuilderMixin (handled above) or
+ * ItemPredicateAccessor (a getter for the item set, in BCLib 20) and Tinkers' Jewelry's MixinItemPredicate (enchantment
+ * checks, reached only after the item test) has members merged into ItemPredicate, InventoryChangeTrigger, its
+ * TriggerInstance or SimpleCriterionTrigger.
  *
  * -Dbons_and_furious.inventoryTriggerIndex=false switches it off at run time.
  * -Dbons_and_furious.inventoryTriggerIndex.shadow=true (verification runs only): the original full iterator is used, and
@@ -69,7 +70,7 @@ public final class ListenerIndex {
     public static final AtomicLong BUILDS = new AtomicLong(), WALKS = new AtomicLong(), SKIPPED = new AtomicLong();
     static final String OWN_MIXINS = "bons.furious.mixin.vanilla_inventory_index.";
     static final Set<String> VETTED = Set.of("org.betterx.bclib.mixin.common.shears.ItemPredicateBuilderMixin",
-            "dev.ferriarnus.tinkersjewelry.mixin.MixinItemPredicate");
+            "org.betterx.bclib.mixin.common.shears.ItemPredicateAccessor", "dev.ferriarnus.tinkersjewelry.mixin.MixinItemPredicate");
     private static volatile Boolean standDown;
     private static volatile boolean announced;
     private static final ThreadLocal<Context> CURRENT = new ThreadLocal<>();

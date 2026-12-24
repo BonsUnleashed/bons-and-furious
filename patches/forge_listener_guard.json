@@ -163,6 +163,141 @@
       "cancel": [],
       "conversion": "MixinExtras @WrapOperation (priority 1500, require = 0) of the single IEventBus.post call in ForgeEventFactory.onPre/PostClientTick, onPlayerPre/PostTick, onPre/PostServerTick, onPre/PostLevelTick, onRenderTickStart/End, ForgeHooks.onLivingTick and ForgeHooksClient.dispatchRenderStage(Stage, ...) (its RenderType overload calls that one): for MinecraftForge.EVENT_BUS the post is replayed as eventbus 6.2.33's EventBus.post loop (helper bons.furious.patch.forge_listener_guard.GuardedDispatch) that leaves out a listener only when its proven early return holds (GuardTable, PrologueAnalyser, ListenerTargets, EventFacts, Profiles, AuditTrail); BusShape fingerprints the eventbus and LogicalSide methods at run time (boot-layer library classes the guard table cannot read); the group's config plugin ListenerGuardPlugin (the standard plugin plus one look at the merged class) makes a site stand down when another mod's mixin selects that method, replaces it or changes its post call; PrologueProbe = shadow verification; ListenerCensus = the read-only live listener census other switches ask by method handle",
       "license": "Forge (LGPL-2.1): no Forge code is carried; eventbus 6.2.33 (LGPL-2.1): GuardedDispatch.dispatch is a modified copy of EventBus.post (the same loop plus the skip test); Minecraft (Mojang): no code; listener classes of other mods are only read, never copied (shadow probes are built at run time from the installed class files and never stored)"
+    },
+    "forge_event_direct_calls": {
+      "mod": "forge",
+      "scripts": [],
+      "since": "1.1.4",
+      "mixins": [
+        "bons.furious.mixin.forge_listener_guard.ForgeGuiDirectMixin",
+        "bons.furious.mixin.forge_listener_guard.ForgeHooksClientDirectMixin",
+        "bons.furious.mixin.forge_listener_guard.ForgeHooksDirectMixin",
+        "bons.furious.mixin.forge_listener_guard.ForgeEventFactoryDirectMixin"
+      ],
+      "guard": [
+        {
+          "class": "net/minecraftforge/client/gui/overlay/ForgeGui",
+          "method": "pre",
+          "desc": "(Lnet/minecraftforge/client/gui/overlay/NamedGuiOverlay;Lnet/minecraft/client/gui/GuiGraphics;)Z",
+          "note": "the event before every HUD element",
+          "sha256": "beb15356451e831848cdf806e14c1210bd60ea20f14280f7d13992fdd709c1c2"
+        },
+        {
+          "class": "net/minecraftforge/client/gui/overlay/ForgeGui",
+          "method": "post",
+          "desc": "(Lnet/minecraftforge/client/gui/overlay/NamedGuiOverlay;Lnet/minecraft/client/gui/GuiGraphics;)V",
+          "note": "the event after every HUD element",
+          "sha256": "8cf481f45119740badfd9315916949a7ae0870dd9683f17dd09d3cf1793dd649"
+        },
+        {
+          "class": "net/minecraftforge/client/gui/overlay/ForgeGui",
+          "method": "m_280421_",
+          "desc": "(Lnet/minecraft/client/gui/GuiGraphics;F)V",
+          "note": "RenderGuiEvent.Pre and .Post, two post calls",
+          "sha256": "6eedaf28748902cd322fe704c4edd059b40d9a55a443ecc77c6c422324d733b2"
+        },
+        {
+          "class": "net/minecraftforge/client/gui/overlay/ForgeGui",
+          "method": "renderHUDText",
+          "desc": "(IILnet/minecraft/client/gui/GuiGraphics;)V",
+          "note": "CustomizeGuiOverlayEvent.DebugText",
+          "sha256": "c16cff3c8e37d661ac7c4a1441c20e614c6afa8b056f98d2923b9e199b00fc04"
+        },
+        {
+          "class": "net/minecraftforge/client/ForgeHooksClient",
+          "method": "onCameraSetup",
+          "desc": "(Lnet/minecraft/client/renderer/GameRenderer;Lnet/minecraft/client/Camera;F)Lnet/minecraftforge/client/event/ViewportEvent$ComputeCameraAngles;",
+          "sha256": "8de7d56883675c8a8b42bee70f177ca9cfd58ce95926044428a46951cc4be99a"
+        },
+        {
+          "class": "net/minecraftforge/client/ForgeHooksClient",
+          "method": "onFogRender",
+          "desc": "(Lnet/minecraft/client/renderer/FogRenderer$FogMode;Lnet/minecraft/world/level/material/FogType;Lnet/minecraft/client/Camera;FFFFLcom/mojang/blaze3d/shaders/FogShape;)V",
+          "sha256": "2f3caafd3bdabfb3196c46f7fdf0d7f4b01ccb465514631963ed4dd9c98ac13b"
+        },
+        {
+          "class": "net/minecraftforge/client/ForgeHooksClient",
+          "method": "getFogColor",
+          "desc": "(Lnet/minecraft/client/Camera;FLnet/minecraft/client/multiplayer/ClientLevel;IFFFF)Lorg/joml/Vector3f;",
+          "sha256": "4e316a2e7d3d76b46e08a518a5eeaea7dd8e0716c1fe66907d6224bd2644d80c"
+        },
+        {
+          "class": "net/minecraftforge/client/ForgeHooksClient",
+          "method": "getFieldOfView",
+          "desc": "(Lnet/minecraft/client/renderer/GameRenderer;Lnet/minecraft/client/Camera;DDZ)D",
+          "sha256": "664cab4b3b9b18beba6be8e0c5b0a3ce4a7bee37a77a1814ce03405ce41b350b"
+        },
+        {
+          "class": "net/minecraftforge/client/ForgeHooksClient",
+          "method": "getFieldOfViewModifier",
+          "desc": "(Lnet/minecraft/world/entity/player/Player;F)F",
+          "sha256": "b6003664702209704fdd7a04432af9804f37fb7ccc52fa9869183e7c8def72c5"
+        },
+        {
+          "class": "net/minecraftforge/client/ForgeHooksClient",
+          "method": "onMovementInputUpdate",
+          "desc": "(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/client/player/Input;)V",
+          "sha256": "67f7878cf5e50a2af5eeccc95b435cae171eb9c53afb88750f37d17eca01eb5d"
+        },
+        {
+          "class": "net/minecraftforge/client/ForgeHooksClient",
+          "method": "renderSpecificFirstPersonHand",
+          "desc": "(Lnet/minecraft/world/InteractionHand;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;IFFFFLnet/minecraft/world/item/ItemStack;)Z",
+          "sha256": "feffa9148cbd1107bf8d32d357cd56b7cce6252a5c3a985a78d82276c5d040ff"
+        },
+        {
+          "class": "net/minecraftforge/common/ForgeHooks",
+          "method": "onLivingAttack",
+          "desc": "(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/damagesource/DamageSource;F)Z",
+          "sha256": "0ec614f49ce6505ce7c2d9ef9895be5051b81e76a53a759cd92cfe9280550d7e"
+        },
+        {
+          "class": "net/minecraftforge/common/ForgeHooks",
+          "method": "onLivingBreathe",
+          "desc": "(Lnet/minecraft/world/entity/LivingEntity;II)V",
+          "note": "LivingBreatheEvent; its second post (LivingDrownEvent) stays with Forge",
+          "sha256": "642404564d0ad876798624f42aefafdc81538ea836d17d88d600465af7d0bdf7"
+        },
+        {
+          "class": "net/minecraftforge/common/ForgeHooks",
+          "method": "onLivingChangeTarget",
+          "desc": "(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraftforge/event/entity/living/LivingChangeTargetEvent$ILivingTargetType;)Lnet/minecraftforge/event/entity/living/LivingChangeTargetEvent;",
+          "sha256": "a4564f88088e8c4c0b136cde9c21af6644595aa1e452f213beea9b2b8aa887f1"
+        },
+        {
+          "class": "net/minecraftforge/common/ForgeHooks",
+          "method": "onLivingJump",
+          "desc": "(Lnet/minecraft/world/entity/LivingEntity;)V",
+          "sha256": "a73f6d18c53ea34d9467f0648bb7a3adf5d29a12ec81caf54bdbc31ccf1ce71d"
+        },
+        {
+          "class": "net/minecraftforge/common/ForgeHooks",
+          "method": "onVanillaGameEvent",
+          "desc": "(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/level/gameevent/GameEvent;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/level/gameevent/GameEvent$Context;)Z",
+          "sha256": "ca6f97a44d2851d93bf977d61325742b7a719918141713e11f2669f635bc8079"
+        },
+        {
+          "class": "net/minecraftforge/event/ForgeEventFactory",
+          "method": "canEntityDespawn",
+          "desc": "(Lnet/minecraft/world/entity/Mob;Lnet/minecraft/world/level/ServerLevelAccessor;)Lnet/minecraftforge/eventbus/api/Event$Result;",
+          "sha256": "03feb369cc7c9c535513e1cc82113a27198d401879d3faf296ae3043909bb14b"
+        },
+        {
+          "class": "net/minecraftforge/event/ForgeEventFactory",
+          "method": "gatherCapabilities",
+          "desc": "(Lnet/minecraftforge/event/AttachCapabilitiesEvent;Lnet/minecraftforge/common/capabilities/ICapabilityProvider;)Lnet/minecraftforge/common/capabilities/CapabilityDispatcher;",
+          "sha256": "42e735d8e894802cf9005481770a5b195269db08e2033eb2a26ec990b29a2939"
+        },
+        {
+          "class": "net/minecraftforge/event/ForgeEventFactory",
+          "method": "onStartEntityTracking",
+          "desc": "(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/entity/player/Player;)V",
+          "sha256": "33f937a11352c463ba3c35f26b99ed4b4c175c0409713d8a95e7db24f7f5ad19"
+        }
+      ],
+      "cancel": [],
+      "conversion": "MixinExtras @WrapOperation (priority 1500, require = 0) of the IEventBus.post calls in ForgeGui.pre / post / render (m_280421_) / renderHUDText, ForgeHooksClient.onCameraSetup / onFogRender / getFogColor / getFieldOfView / getFieldOfViewModifier / onMovementInputUpdate / renderSpecificFirstPersonHand, ForgeHooks.onLivingAttack / onLivingBreathe / onLivingChangeTarget / onLivingJump / onVanillaGameEvent and ForgeEventFactory.canEntityDespawn / gatherCapabilities / onStartEntityTracking: for MinecraftForge.EVENT_BUS the listener array is run by a hidden class generated for that array (helpers DirectPost, DirectCalls: one direct call per listener with ASMEventHandler's own tests, the bus's exception handler, the event's result); the twelve post sites of forge_listener_prologue_guard use the same code through GuardedDispatch when both switches are on. BusShape fingerprints the eventbus methods this replays at run time",
+      "license": "Forge (LGPL-2.1): no Forge code is carried; eventbus 6.2.33 (LGPL-2.1): the generated code repeats what EventBus.post and ASMEventHandler.invoke do per listener; Minecraft (Mojang): no code; listener classes of other mods are only called"
     }
   }
 }

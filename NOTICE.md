@@ -309,3 +309,12 @@ Minecraft, Immersive Engineering and Distant Horizons, all credited above.
 Targets added in 1.1.2: Scorched Guns (ribs; "GNU GPLv3" in its mods.toml).
 The switch that changes it carries none of its code, only our own injection;
 the exact JAR digest is in upstream-credits.json.
+
+Targets added in 1.1.4: YUNG's Cave Biomes (YUNGNICKYOUNG, HellionGames,
+Sully, LudoCrypt, Jasmine, K.jpg, Neko, Frenderman, Refresh Studios, All
+Rights Reserved) and Sapience (the_infamous_1, MIT). The switches that change
+them carry none of their code, only our own injections; the exact JAR digests
+are in upstream-credits.json. The other 1.1.4 switches change Minecraft,
+Forge, Distant Horizons, Oculus, Flywheel, Alex's Caves, Lithostitched,
+Monster Expansion and Sound Physics Remastered, all credited in
+upstream-credits.json (Minecraft and Forge are external dependencies).

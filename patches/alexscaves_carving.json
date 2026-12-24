@@ -1,0 +1,67 @@
+{
+  "group": "alexscaves_carving",
+  "keys": {
+    "alexscaves_cave_noise_memo": {
+      "mod": "alexscaves",
+      "scripts": [],
+      "since": "1.1.3",
+      "mixins": [
+        "bons.furious.mixin.alexscaves_carving.ACMathNoiseMixin"
+      ],
+      "guard": [
+        {
+          "class": "com/github/alexmodguy/alexscaves/server/misc/ACMath",
+          "method": "sampleNoise2D",
+          "desc": "(IIF)F",
+          "note": "(float) noise((x + rate) / rate, (z + rate) / rate): the answer depends on x, z and rate only",
+          "sha256": "009ad7c8937423c2460fad0602d9683b9e1679f0175cbb705714ae45b8ff6706"
+        },
+        {
+          "class": "com/github/alexmodguy/alexscaves/server/misc/ACMath",
+          "method": "sampleNoise3D",
+          "desc": "(IIIF)F",
+          "note": "(float) noise((x + rate) / rate, (y + rate) / rate, (z + rate) / rate): the answer depends on x, y, z and rate only",
+          "sha256": "e9d2c07cb89a0b0b6191a39dd8cd15c743ccee3f3bfd59943e83b524eddc6714"
+        },
+        {
+          "class": "com/github/alexmodguy/alexscaves/server/misc/ACSimplexNoise",
+          "method": "*",
+          "desc": "",
+          "note": "pure functions over fixed tables written only in the class initializer",
+          "sha256": "dedaf8de9b73edc485959a7363b0d4f0f7993d2bfafa54685e95f42e78f094d2"
+        }
+      ],
+      "cancel": [],
+      "conversion": "@Redirect of the one ACSimplexNoise.noise call in ACMath.sampleNoise2D(int, int, float) and in sampleNoise3D(int, int, int, float) to bons.furious.patch.alexscaves_carving.ColumnNoise, a per-thread table of the last answer per column and noise; anything not remembered is computed by the original function",
+      "license": "Alex's Caves (LGPL-3.0): no Alex's Caves code is carried; our own injectors and table only. Idea text only: Alex's Caves Optimization's store page"
+    },
+    "alexscaves_cave_biome_writes_once": {
+      "mod": "alexscaves",
+      "scripts": [],
+      "since": "1.1.3",
+      "mixins": [
+        "bons.furious.mixin.alexscaves_carving.CaveBiomeSectionsMixin",
+        "bons.furious.mixin.alexscaves_carving.TrenchBiomesOnceMixin"
+      ],
+      "guard": [
+        {
+          "class": "com/github/alexmodguy/alexscaves/server/level/structure/piece/AbstractCaveGenerationStructurePiece",
+          "method": "replaceBiomes",
+          "desc": "(Lnet/minecraft/world/level/WorldGenLevel;Lnet/minecraft/resources/ResourceKey;I)V",
+          "note": "from sea level minus the argument down in steps of 8: skip an index outside the sections; recreate the section's biome container, write one biome into its 64 cells, store it; a second pass over the same section gives an equal container",
+          "sha256": "992ab22b33fb5fa3b772c32213d850fb3523f9bbad9ae3b721316dca536b5bc7"
+        },
+        {
+          "class": "com/github/alexmodguy/alexscaves/server/level/structure/piece/OceanTrenchStructurePiece",
+          "method": "m_213694_",
+          "desc": "(Lnet/minecraft/world/level/WorldGenLevel;Lnet/minecraft/world/level/StructureManager;Lnet/minecraft/world/level/chunk/ChunkGenerator;Lnet/minecraft/util/RandomSource;Lnet/minecraft/world/level/levelgen/structure/BoundingBox;Lnet/minecraft/world/level/ChunkPos;Lnet/minecraft/core/BlockPos;)V",
+          "note": "replaceBiomes(level, ABYSSAL_CHASM, 16) at the end of every x row once a block was dug; same arguments each time; no biome below sea level minus 16 is read in between",
+          "sha256": "c23efc768fd28d588970be59d0b4baa038508bf89b86983c56fc3b9e113d3d61"
+        }
+      ],
+      "cancel": [],
+      "conversion": "@WrapOperation (MixinExtras) of the replaceBiomes call in OceanTrenchStructurePiece.postProcess: the first call of a run goes ahead, later ones are left out; @ModifyExpressionValue of ChunkAccess.getSectionIndex in replaceBiomes: the index just handled reads as -1, which the original skips; helper bons.furious.patch.alexscaves_carving.CaveBiomes (counters and verify mode)",
+      "license": "Alex's Caves (LGPL-3.0): no Alex's Caves code is carried; our own injectors only. Idea text only: Alex's Caves Optimization's store page"
+    }
+  }
+}

@@ -71,6 +71,11 @@ public final class DrawBatchCache {
         }
     }
 
+    static {
+        if (SHADOW) Runtime.getRuntime().addShutdownHook(new Thread(() -> System.out.println("Bons and Furious embeddium_draw_batch_cache: "
+                + "remembered commands compared " + SHADOW_CHECKS.get() + ", that differ " + SHADOW_MISMATCHES.get()), "Bons and Furious draw batch summary"));
+    }
+
     private DrawBatchCache() {
     }
 

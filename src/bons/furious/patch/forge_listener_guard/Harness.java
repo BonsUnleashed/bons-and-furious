@@ -131,6 +131,29 @@ public final class Harness {
         BusShape.harnessAccept = accept;
     }
 
+    /** forge_event_direct_calls: forget every array, switch it on or off, write an array's code after `posts` posts. */
+    public static void direct(boolean on, int posts) {
+        DirectPost.harnessReset(on, posts);
+    }
+
+    /** forge_event_direct_calls: whether the site runs its own code for this array. */
+    public static boolean directRuns(int site, net.minecraftforge.eventbus.api.IEventListener[] listeners) {
+        return DirectPost.direct(site, listeners);
+    }
+
+    /** forge_event_direct_calls: how often code was written for the site (-1 = failed), and whether it still holds an array's state. */
+    public static int directBuilds(int site) {
+        return DirectPost.builds(site);
+    }
+
+    public static boolean directHolds(int site) {
+        return DirectPost.holds(site);
+    }
+
+    public static void directPurge() {
+        DirectPost.purge();
+    }
+
     /** Site flags after ListenerGuardPlugin.inspect (harness: hooked / foreign per site). */
     public static boolean hooked(int site) {
         return Sites.HOOKED[site];

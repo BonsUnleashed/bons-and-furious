@@ -1,0 +1,40 @@
+{
+  "group": "alexscaves_collide",
+  "keys": {
+    "alexscaves_collide_on_demand": {
+      "mod": "alexscaves",
+      "scripts": [],
+      "since": "1.1.3",
+      "mixins": [
+        "bons.furious.mixin.alexscaves_collide.EntityCollideOnDemandMixin",
+        "bons.furious.mixin.alexscaves_collide.MovingBlockSeenMixin"
+      ],
+      "guard": [
+        {
+          "class": "com/github/alexmodguy/alexscaves/mixin/EntityMixin",
+          "method": "ac_collide",
+          "desc": "(Lnet/minecraft/world/phys/Vec3;Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable;)V",
+          "note": "the handler: if getY() > level.getMinBuildHeight() - 200: list = level.getEntityCollisions(this, box.expandTowards(delta)) + MagnetUtil.getMovingBlockCollisions(this, box), else List.of(); then vanilla's Entity.collide on that list; always cancels. The two hooks answer the height test and hand out the list on demand",
+          "sha256": "aedc3a2ec2020c73c7469d9853db80b983cb9407a9ea1aaa54a0bb9b97b5e261"
+        },
+        {
+          "class": "com/github/alexmodguy/alexscaves/server/entity/util/MagnetUtil",
+          "method": "getMovingBlockCollisions",
+          "desc": "(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/phys/AABB;)Ljava/util/List;",
+          "note": "empty for a zero-size box; getEntitiesOfClass(AbstractMovingBlockEntity, box.inflate(1.0E-7), movesEntities); the shapes of those except the mover; List.of() when none: without any such entity the answer is empty",
+          "sha256": "dbe1e072e2654eba1b2d5c3cf51c09de943b02c8ac3bbab3cb18d827f870bcdc"
+        },
+        {
+          "class": "com/github/alexmodguy/alexscaves/server/entity/item/AbstractMovingBlockEntity",
+          "method": "<init>",
+          "desc": "(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V",
+          "note": "the only constructor: every moving block entity passes it",
+          "sha256": "92f1d246c46aa5d356293f7247e5f33f2ec5ce29cf6e4d0b4ec9e5071547fc48"
+        }
+      ],
+      "cancel": [],
+      "conversion": "MixinSquared @TargetHandler @WrapOperation x2 in Alex's Caves' EntityMixin.ac_collide (merged into Entity.collide): the getMinBuildHeight call of its height test and the List.of() of its else branch; an @Inject at the end of AbstractMovingBlockEntity's constructor; helper bons.furious.patch.alexscaves_collide.OnDemandShapes",
+      "license": "Alex's Caves (LGPL-3.0): no Alex's Caves code is carried; our own list and hooks only"
+    }
+  }
+}

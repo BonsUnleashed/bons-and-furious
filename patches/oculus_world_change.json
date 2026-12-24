@@ -1,0 +1,578 @@
+{
+  "group": "oculus_world_change",
+  "keys": {
+    "oculus_shader_text_saved": {
+      "mod": "oculus",
+      "scripts": [],
+      "since": "1.1.4",
+      "mixins": [
+        "bons.furious.mixin.oculus_world_change.SavedPatchMixin",
+        "bons.furious.mixin.oculus_world_change.SavedSourceMixin"
+      ],
+      "guard": [
+        {
+          "class": "net/irisshaders/iris/pipeline/transform/TransformPatcher",
+          "method": "transform",
+          "desc": "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lnet/irisshaders/iris/pipeline/transform/parameter/Parameters;)Ljava/util/Map;",
+          "note": "all sources null: null; Oculus' cache by CacheKey, else print type from the debug option and transformInternal on an EnumMap of the five sources; the result goes into the cache",
+          "sha256": "b897376d0c2af63a4facd26a5411b797f010b77d6925a07871d255ab0f279a28"
+        },
+        {
+          "class": "net/irisshaders/iris/pipeline/transform/TransformPatcher",
+          "method": "transformCompute",
+          "desc": "(Ljava/lang/String;Ljava/lang/String;Lnet/irisshaders/iris/pipeline/transform/parameter/Parameters;)Ljava/util/Map;",
+          "note": "the same for one compute source",
+          "sha256": "6b9a7722c8fcd29ee20fbab2f6feafdb5aaaa6412aa6e49053f01877d0ce50de"
+        },
+        {
+          "class": "net/irisshaders/iris/pipeline/transform/TransformPatcher",
+          "method": "transformInternal",
+          "desc": "(Ljava/lang/String;Ljava/util/Map;Lnet/irisshaders/iris/pipeline/transform/parameter/Parameters;)Ljava/util/Map;",
+          "note": "the transformer's answer; a source it cannot take ends in ShaderCompileException, which is never kept",
+          "sha256": "49308ded420df8ae821bc2ea41d29798eddf4f1565b69859985a42780960c441"
+        },
+        {
+          "class": "net/irisshaders/iris/pipeline/transform/TransformPatcher",
+          "method": "<clinit>",
+          "desc": "()V",
+          "note": "cache = LRUCache(400); one static transformer whose transformation reads the parameters, WorldRenderingSettings.shouldUseSeparateAo and the debug option",
+          "sha256": "e391d0beb867fdaacc5c0b0952e534d6daba4dedaca6141c8aad50c8dddbc09a"
+        },
+        {
+          "class": "net/irisshaders/iris/pipeline/transform/parameter/VanillaParameters",
+          "method": "<init>",
+          "desc": "(Lnet/irisshaders/iris/pipeline/transform/Patch;Lit/unimi/dsi/fastutil/objects/Object2ObjectMap;Lnet/irisshaders/iris/gl/blending/AlphaTest;ZZLnet/irisshaders/iris/gl/state/ShaderAttributeInputs;ZZ)V",
+          "note": "alpha test, lines, chunk offset, inputs, geometry, tesselation: all in the key",
+          "sha256": "74f8098ee7e6772d9722b132dfcdbb6637905b495f5feaa1734c22724d61d924"
+        },
+        {
+          "class": "net/irisshaders/iris/pipeline/transform/parameter/SodiumParameters",
+          "method": "<init>",
+          "desc": "(Lnet/irisshaders/iris/pipeline/transform/Patch;Lit/unimi/dsi/fastutil/objects/Object2ObjectMap;Lnet/irisshaders/iris/gl/blending/AlphaTest;Lnet/irisshaders/iris/gl/state/ShaderAttributeInputs;)V",
+          "note": "inputs, alpha test: in the key",
+          "sha256": "63a2ab799f3826c3b70962a7326c81ff98ca1923849e59c1257b9b9237bd5ad2"
+        },
+        {
+          "class": "net/irisshaders/iris/pipeline/transform/transformer/SodiumTransformer",
+          "method": "*",
+          "desc": "",
+          "note": "the reader of shouldUseSeparateAo, which Oculus' own cache key does not hold",
+          "sha256": "b5b219a3313fb9bf39a8edd4e974a377520778c5762a2641b60d1123a53f1c0c"
+        },
+        {
+          "class": "net/irisshaders/iris/pipeline/transform/transformer/TextureTransformer",
+          "method": "*",
+          "desc": "",
+          "note": "goes through the texture names in the map's own order",
+          "sha256": "36ebc926ec6aa651fa243306545b31f3e9a0b6a6a1eaa77f46c57d7095d74968"
+        },
+        {
+          "class": "net/irisshaders/iris/gl/blending/AlphaTest",
+          "method": "toExpression",
+          "desc": "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;",
+          "note": "asks for the object AlphaTests.VERTEX_ALPHA",
+          "sha256": "c125b4c034d8c2c5637d60b2d13c7ad97a8f798f7021de48cfd0a9756d82f1fc"
+        },
+        {
+          "class": "net/irisshaders/iris/shaderpack/preprocessor/JcppProcessor",
+          "method": "glslPreprocessSource",
+          "desc": "(Ljava/lang/String;Ljava/lang/Iterable;)Ljava/lang/String;",
+          "note": "a new preprocessor for every source: definitions, then the source; nothing else is read",
+          "sha256": "19e34d341b1d34162a2b20a1ac85559f1b3a9273ee77c54596828ba17a986e0a"
+        },
+        {
+          "class": "bons/spaceprogram/compat/mixin/client/OculusPatchCacheMixin",
+          "method": "bsp_compat$storeKey",
+          "desc": "(Ljava/util/Map;Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;",
+          "note": "audited: stores under a repaired key; the text stays the same",
+          "audit": true,
+          "sha256": "36763be05c9511f296ace43db44197d2ad9b3676ca910c6cac650cc6c6f7275d"
+        },
+        {
+          "class": "bons/spaceprogram/compat/mixin/client/OculusPatchCacheMixin",
+          "method": "bsp_compat$foundKey",
+          "desc": "(Ljava/util/Map;Ljava/lang/Object;)Ljava/lang/Object;",
+          "note": "audited: counts, then Map.get",
+          "audit": true,
+          "sha256": "2fc92c1b9060c8c77c89fa5d630f81f9583e912b2c15212fb0b0cf6df176000a"
+        },
+        {
+          "class": "bons/spaceprogram/compat/client/ShaderPatchCache",
+          "method": "store",
+          "desc": "(Ljava/lang/Object;)Ljava/lang/Object;",
+          "note": "audited: clears Parameters.type in the stored key",
+          "audit": true,
+          "sha256": "d471ae349cad4736fdedd62a045a0d36fff3034aa903fe081c66ab34aded0318"
+        },
+        {
+          "class": "org/vivecraft/mod_compat_vr/iris/mixin/JcppProcessorVRMixin",
+          "method": "vivecraft$patchShader0",
+          "desc": "(Ljava/lang/String;)Ljava/lang/String;",
+          "note": "audited: changes the source only while VRState.VR_INITIALIZED; nothing is kept then",
+          "audit": true,
+          "sha256": "84a5e49fc290ebc808d1acd38598fb4bec2b1d0f84324b6c875b68ef21136c38"
+        }
+      ],
+      "cancel": [],
+      "conversion": "@WrapMethod (MixinExtras) around TransformPatcher.transform and transformCompute and around JcppProcessor.glslPreprocessSource: helper bons.furious.patch.oculus_world_change.ShaderTexts answers with a kept result of the same inputs (400 patched programs in memory, everything in one file under the SHA-256 of all inputs and of the jars that hold the code); anything else runs the original and is kept. Oculus' own cache is emptied before the original runs, because its key lacks two inputs. No file is used with an Oculus jar that has not been read, while another mod changes the patcher or the preprocessor, or while Vivecraft runs a headset",
+      "license": "Oculus (LGPL-3.0): no Oculus code is carried; our own logic only"
+    },
+    "oculus_custom_textures_kept": {
+      "mod": "oculus",
+      "scripts": [],
+      "since": "1.1.4",
+      "mixins": [
+        "bons.furious.mixin.oculus_world_change.KeptTexturesMixin",
+        "bons.furious.mixin.oculus_world_change.UnpackedAheadMixin",
+        "bons.furious.mixin.oculus_world_change.PackLoadedMixin",
+        "bons.furious.mixin.oculus_world_change.PipelineStandsMixin"
+      ],
+      "guard": [
+        {
+          "class": "net/irisshaders/iris/pipeline/CustomTextureManager",
+          "method": "createCustomTexture",
+          "desc": "(Lnet/irisshaders/iris/shaderpack/texture/CustomTextureData;)Lnet/irisshaders/iris/gl/texture/TextureAccess;",
+          "note": "a PNG: a new NativeImageBackedCustomTexture into ownedTextures; the other kinds stay as they are",
+          "sha256": "468b6923adde28593b2c1c9d05b8aebd5de4ec9012b29387a0a96b26364e4e5f"
+        },
+        {
+          "class": "net/irisshaders/iris/pipeline/CustomTextureManager",
+          "method": "destroy",
+          "desc": "()V",
+          "note": "closes ownedTextures and ownedRawTextures",
+          "sha256": "8ce33442d87621f1419dda9d805545814ba1194959121525a8e7e179cbdf9bb7"
+        },
+        {
+          "class": "net/irisshaders/iris/pipeline/CustomTextureManager",
+          "method": "<init>",
+          "desc": "(Lnet/irisshaders/iris/shaderpack/properties/PackDirectives;Ljava/util/EnumMap;Lit/unimi/dsi/fastutil/objects/Object2ObjectMap;Ljava/util/Optional;)V",
+          "note": "one texture per sampler name and stage, all PNG textures of the pack for every pipeline",
+          "sha256": "602d7164866c4e6a5724730a4ed3c991ed4d3769fe7ea7e8fbc5c8c31f30f610"
+        },
+        {
+          "class": "net/irisshaders/iris/targets/backed/NativeImageBackedCustomTexture",
+          "method": "<init>",
+          "desc": "(Lnet/irisshaders/iris/shaderpack/texture/CustomTextureData$PngData;)V",
+          "note": "unpacks, uploads and sets the two filter and the two wrap parameters by the flags; nothing else touches the texture later",
+          "sha256": "611c6fbb06cb50770ce30e2e1da109d003c268376b36d650f8ec8d329f5371e8"
+        },
+        {
+          "class": "net/irisshaders/iris/targets/backed/NativeImageBackedCustomTexture",
+          "method": "create",
+          "desc": "([B)Lcom/mojang/blaze3d/platform/NativeImage;",
+          "note": "NativeImage.read of the bytes",
+          "sha256": "8959af07796a5c7fe52be353c25378dbec6333507f1e48de09d0374c4f98d017"
+        },
+        {
+          "class": "net/irisshaders/iris/targets/backed/NativeImageBackedCustomTexture",
+          "method": "m_117985_",
+          "desc": "()V",
+          "note": "upload: the only reader of the unpacked picture, called by the constructor",
+          "sha256": "258da587c7bdf8adb909a5bc7a9f7c11a44ba3f6009de85d56a293f3d07b7061"
+        },
+        {
+          "class": "net/minecraft/client/renderer/texture/DynamicTexture",
+          "method": "<init>",
+          "desc": "(Lcom/mojang/blaze3d/platform/NativeImage;)V",
+          "note": "makes the texture and uploads",
+          "sha256": "4ce7522a052e44e5a5033cd71fede9cb987f2eca2282cf96b68f808e439e8fc6"
+        },
+        {
+          "class": "net/minecraft/client/renderer/texture/DynamicTexture",
+          "method": "close",
+          "desc": "()V",
+          "note": "with a picture object (freed or not): closes it, releases the texture id, forgets the picture",
+          "sha256": "22e3374d013cb3b09b103d925770173e8ba1044f7393b07ec69c75592916e454"
+        },
+        {
+          "class": "com/mojang/blaze3d/platform/NativeImage",
+          "method": "close",
+          "desc": "()V",
+          "note": "frees once; a second call does nothing",
+          "sha256": "e145c5d4fc232fa1c4e61f94644c75bede34d5d8dcd7f6c9bd08ae785d4e99f6"
+        },
+        {
+          "class": "net/irisshaders/iris/pipeline/PipelineManager",
+          "method": "preparePipeline",
+          "desc": "(Lnet/irisshaders/iris/shaderpack/materialmap/NamespacedId;)Lnet/irisshaders/iris/pipeline/WorldRenderingPipeline;",
+          "note": "a new pipeline when the dimension has none, else the one it has",
+          "sha256": "306be352a736bb930f4845d817cb1c8c82f41c60df95d7961fe8dbdea52b53ab"
+        },
+        {
+          "class": "net/irisshaders/iris/pipeline/PipelineManager",
+          "method": "destroyPipeline",
+          "desc": "()V",
+          "note": "destroys every pipeline at a change of world, on reload and when shaders are switched",
+          "sha256": "41afee105cb46f676604d1386a3bab68ed710cb53cf5da436a26c147829bd624"
+        },
+        {
+          "class": "net/irisshaders/iris/pipeline/IrisRenderingPipeline",
+          "method": "destroy",
+          "desc": "()V",
+          "note": "calls CustomTextureManager.destroy",
+          "sha256": "feab7c9b19676f469eed5ac798a3008bb4ae63564548466b311f943e73fd167b"
+        },
+        {
+          "class": "net/irisshaders/iris/shaderpack/ShaderPack",
+          "method": "<init>",
+          "desc": "(Ljava/nio/file/Path;Ljava/util/Map;Lcom/google/common/collect/ImmutableList;)V",
+          "note": "reads the texture files into the two maps and the noise texture; at the end they are complete",
+          "sha256": "a65852737026fc912418568f9745eb765a348c3f4c057b5f86a138cb3783309b"
+        }
+      ],
+      "cancel": [],
+      "conversion": "@WrapOperation (MixinExtras) of the new NativeImageBackedCustomTexture in CustomTextureManager.createCustomTexture and @Inject HEAD in destroy: helper bons.furious.patch.oculus_world_change.KeptTextures hands on a texture with the same bytes and flags and releases what no pipeline uses once the next pipeline stands (@ModifyReturnValue in PipelineManager.preparePipeline); @Inject RETURN in ShaderPack's constructor unpacks the pictures in the background, @Inject HEAD in NativeImageBackedCustomTexture.create takes them",
+      "license": "Oculus (LGPL-3.0): no Oculus code is carried; our own logic only"
+    },
+    "oculus_block_ids_kept": {
+      "mod": "oculus",
+      "scripts": [],
+      "since": "1.1.4",
+      "mixins": [
+        "bons.furious.mixin.oculus_world_change.BlockIdsMixin"
+      ],
+      "guard": [
+        {
+          "class": "net/irisshaders/iris/shaderpack/materialmap/BlockMaterialMapping",
+          "method": "createBlockStateIdMap",
+          "desc": "(Lit/unimi/dsi/fastutil/ints/Int2ObjectMap;)Lit/unimi/dsi/fastutil/objects/Object2IntMap;",
+          "note": "a new map from the pack's entries",
+          "sha256": "6bd6bf398ff4aabfb2e68cb7c8041eb8d7d3f2fe25ee628d8d5ca36e28fe98c0"
+        },
+        {
+          "class": "net/irisshaders/iris/shaderpack/materialmap/BlockMaterialMapping",
+          "method": "addBlockStates",
+          "desc": "(Lnet/irisshaders/iris/shaderpack/materialmap/BlockEntry;Lit/unimi/dsi/fastutil/objects/Object2IntMap;I)V",
+          "note": "reads the block registry and the block's states and properties; the first number given to a state stays",
+          "sha256": "05b6df03d5d14c33675e4f8d0addf7170ec9776fec258ba2700a6eb4d9a3f92a"
+        },
+        {
+          "class": "net/irisshaders/iris/shaderpack/materialmap/BlockMaterialMapping",
+          "method": "checkState",
+          "desc": "(Lnet/minecraft/world/level/block/state/BlockState;Ljava/util/Map;)Z",
+          "note": "compares property names of a state",
+          "sha256": "8f8db3d16c45b6119e43196a4b7dc19fa0c05e8ccfc8e3ac87965d2c06f9510e"
+        },
+        {
+          "class": "net/irisshaders/iris/shaderpack/materialmap/WorldRenderingSettings",
+          "method": "setBlockStateIds",
+          "desc": "(Lit/unimi/dsi/fastutil/objects/Object2IntMap;)V",
+          "note": "an equal map changes nothing; another one asks for a reload of all chunks",
+          "sha256": "88087e645164561ee3599b6ac34207d6223e73475cf476310ec65aa54ff03a2a"
+        },
+        {
+          "class": "net/irisshaders/iris/shaderpack/IdMap",
+          "method": "<init>",
+          "desc": "(Ljava/nio/file/Path;Lnet/irisshaders/iris/shaderpack/option/ShaderPackOptions;Ljava/lang/Iterable;)V",
+          "note": "the entries are read here, once per loaded shader pack",
+          "sha256": "7fcc84ff3ae346983c4fe586ac81c65497a782999bfc472fe480a7422edf3c56"
+        },
+        {
+          "class": "net/irisshaders/iris/shaderpack/IdMap",
+          "method": "getBlockProperties",
+          "desc": "()Lit/unimi/dsi/fastutil/ints/Int2ObjectMap;",
+          "note": "the list itself",
+          "sha256": "692c72df2d9e41377c35c92394613306dc3f3ac1be6d6e8e2d3d859485211fb2"
+        }
+      ],
+      "cancel": [],
+      "conversion": "@WrapOperation (MixinExtras) of BlockMaterialMapping.createBlockStateIdMap in IrisRenderingPipeline's constructor: helper bons.furious.patch.oculus_world_change.BlockIds gives the map again while the same list of the loaded shader pack asks",
+      "license": "Oculus (LGPL-3.0): no Oculus code is carried; our own logic only"
+    },
+    "oculus_parser_memory_freed": {
+      "mod": "oculus",
+      "scripts": [],
+      "since": "1.1.4",
+      "mixins": [
+        "bons.furious.mixin.oculus_world_change.ParserForgetsMixin",
+        "bons.furious.mixin.oculus_world_change.ParserLentMixin"
+      ],
+      "guard": [
+        {
+          "class": "net/irisshaders/iris/pipeline/PipelineManager",
+          "method": "preparePipeline",
+          "desc": "(Lnet/irisshaders/iris/shaderpack/materialmap/NamespacedId;)Lnet/irisshaders/iris/pipeline/WorldRenderingPipeline;",
+          "note": "a new pipeline when the dimension has none: every program is patched inside the factory's call",
+          "sha256": "306be352a736bb930f4845d817cb1c8c82f41c60df95d7961fe8dbdea52b53ab"
+        },
+        {
+          "class": "net/irisshaders/iris/pipeline/transform/TransformPatcher",
+          "method": "<clinit>",
+          "desc": "()V",
+          "note": "the one transformer (an ASTParser) every program goes through; its limit of 400 sources is never changed",
+          "sha256": "e391d0beb867fdaacc5c0b0952e534d6daba4dedaca6141c8aad50c8dddbc09a"
+        },
+        {
+          "class": "io/github/douira/glsl_transformer/ast/transform/ASTParser",
+          "method": "<init>",
+          "desc": "()V",
+          "note": "the parser is a CachingParser with its own limit",
+          "sha256": "bc3d324db038486d5957715c34ed271a8ef91875265d3b61aeddf5a15ad28fad"
+        },
+        {
+          "class": "io/github/douira/glsl_transformer/ast/transform/ASTParser",
+          "method": "setParseCacheSizeAndClear",
+          "desc": "(I)V",
+          "note": "the parser library's own way to empty it: only for a CachingParser",
+          "sha256": "9b3bb6f58385ddfbbc6e2696d3d8f750b445860b647fdfbc533a551818bc4a60"
+        },
+        {
+          "class": "io/github/douira/glsl_transformer/ast/transform/ASTParser",
+          "method": "parseNode",
+          "desc": "(Lio/github/douira/glsl_transformer/ast/query/Root;Lio/github/douira/glsl_transformer/parser/ParseShape;Ljava/lang/String;)Lio/github/douira/glsl_transformer/ast/node/abstract_node/ASTNode;",
+          "note": "a whole program is built from the parsed source every time; only small pieces have a cache of their own",
+          "sha256": "6b2ae4a33a12819aab0bf8bb41ac62c41c13402d60b2b5aa4a77fb53b763942b"
+        },
+        {
+          "class": "io/github/douira/glsl_transformer/parser/CachingParser",
+          "method": "<init>",
+          "desc": "()V",
+          "note": "an empty cache with the default limit",
+          "sha256": "2dffa29d5ee1d10803814cb25900d926dd85d6cc4dbafeb8a1504e47ddaf9079"
+        },
+        {
+          "class": "io/github/douira/glsl_transformer/parser/CachingParser",
+          "method": "setParseCacheSizeAndClear",
+          "desc": "(I)V",
+          "note": "an empty cache with this limit",
+          "sha256": "4078c580a07a300f205f9346d560795d2195db066911f92f8783d2f608f91cdf"
+        },
+        {
+          "class": "io/github/douira/glsl_transformer/parser/CachingParser",
+          "method": "parse",
+          "desc": "(Ljava/lang/String;Loculus/org/antlr/v4/runtime/ParserRuleContext;Lio/github/douira/glsl_transformer/parser/ParseShape;)Loculus/org/antlr/v4/runtime/ParserRuleContext;",
+          "note": "source and rule are the key; what is not there is parsed: the same tree and tokens",
+          "sha256": "29571fc2e6c6e0eefd9abeec14f636f954a5a99783968c175d30cf41de2dae93"
+        },
+        {
+          "class": "io/github/douira/glsl_transformer/ast/data/TypedTreeCache",
+          "method": "<init>",
+          "desc": "()V",
+          "note": "the default limit: 400",
+          "sha256": "f089d155a12a327ba6cd0a057e1e825ee493e9a209966ef5e0d1e8502daf608c"
+        }
+      ],
+      "cancel": [],
+      "conversion": "@ModifyReturnValue (MixinExtras) in PipelineManager.preparePipeline: once after Oculus' parser has read sources whose finished programs oculus_shader_text_saved keeps, helper bons.furious.patch.oculus_world_change.ParserMemory calls the parser library's setParseCacheSizeAndClear with its default limit; @Inject TAIL in TransformPatcher's static initializer hands over the parser",
+      "license": "Oculus (LGPL-3.0), glsl-transformer: no code of theirs is carried; our own logic only"
+    },
+    "oculus_parallel_program_compile": {
+      "mod": "oculus",
+      "scripts": [],
+      "since": "1.1.4",
+      "mixins": [
+        "bons.furious.mixin.oculus_world_change.ProgramsAheadMixin"
+      ],
+      "guard": [
+        {
+          "class": "net/irisshaders/iris/pipeline/IrisRenderingPipeline",
+          "method": "<init>",
+          "desc": "(Lnet/irisshaders/iris/shaderpack/programs/ProgramSet;)V",
+          "note": "makes the computes of the shadow stage first, then the passes, Distant Horizons' programs and the drawing programs; sets WorldRenderingSettings.setUseSeparateAo from the pack's directives on the way",
+          "sha256": "93601f1d39ed734fd5715310df7d9a9f54b7b22de77f49a605f00704e2299f3b"
+        },
+        {
+          "class": "net/irisshaders/iris/pipeline/programs/ShaderCreator",
+          "method": "create",
+          "desc": "(Lnet/irisshaders/iris/pipeline/WorldRenderingPipeline;Ljava/lang/String;Lnet/irisshaders/iris/shaderpack/programs/ProgramSource;Lnet/irisshaders/iris/shaderpack/loading/ProgramId;Lnet/irisshaders/iris/gl/framebuffer/GlFramebuffer;Lnet/irisshaders/iris/gl/framebuffer/GlFramebuffer;Lnet/irisshaders/iris/gl/blending/AlphaTest;Lcom/mojang/blaze3d/vertex/VertexFormat;Lnet/irisshaders/iris/gl/state/ShaderAttributeInputs;Lnet/irisshaders/iris/uniforms/FrameUpdateNotifier;Lnet/irisshaders/iris/pipeline/IrisRenderingPipeline;Ljava/util/function/Supplier;Lnet/irisshaders/iris/gl/state/FogMode;ZZZZLnet/irisshaders/iris/uniforms/custom/CustomUniforms;)Lnet/irisshaders/iris/pipeline/programs/ExtendedShader;",
+          "note": "patchVanilla's arguments: alpha test, lines, inputs",
+          "sha256": "2918087534a6cf83a0f6feac7afe6a3722d565ef2ba93fcfa1c33d8a0b335d55"
+        },
+        {
+          "class": "net/irisshaders/iris/gl/shader/ProgramCreator",
+          "method": "create",
+          "desc": "(Ljava/lang/String;[Lnet/irisshaders/iris/gl/shader/GlShader;)I",
+          "note": "seven attribute places, then the shaders in the given order",
+          "sha256": "3da5820bf5c05e715575099a9bccdeaeeedd6e2088ebc148291164624342c2f9"
+        },
+        {
+          "class": "net/irisshaders/iris/pipeline/SodiumTerrainPipeline",
+          "method": "*",
+          "desc": "",
+          "note": "which program of the pack is used for which part of the terrain, with which alpha test",
+          "sha256": "8c9976f5425b1459c31517e6dbbb84248b174d604dc48e3c7798d274767e2831"
+        },
+        {
+          "class": "net/irisshaders/iris/compat/sodium/impl/shader_overrides/IrisChunkProgramOverrides",
+          "method": "createShader",
+          "desc": "(Lnet/irisshaders/iris/compat/sodium/impl/shader_overrides/IrisTerrainPass;Lnet/irisshaders/iris/pipeline/SodiumTerrainPipeline;Lme/jellysquid/mods/sodium/client/render/chunk/vertex/format/ChunkVertexType;)Lme/jellysquid/mods/sodium/client/gl/shader/GlProgram;",
+          "note": "nine attribute places; geometry, tessellation, vertex, fragment",
+          "sha256": "f4aa682e5de235fec9072b1147debd61bd9780e2d7ccf54dbcf522a42d79e1f1"
+        },
+        {
+          "class": "net/irisshaders/iris/compat/dh/IrisLodRenderProgram",
+          "method": "<init>",
+          "desc": "(Ljava/lang/String;ZZLnet/irisshaders/iris/gl/blending/BlendModeOverride;[Lnet/irisshaders/iris/gl/blending/BufferBlendOverride;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lnet/irisshaders/iris/uniforms/custom/CustomUniforms;Lnet/irisshaders/iris/pipeline/IrisRenderingPipeline;)V",
+          "note": "three attribute places; vertex, tessellation, geometry, fragment",
+          "sha256": "67960972014ec2bdba179b711d3ee216e7a624113b655b454808522ffe0b5de6"
+        },
+        {
+          "class": "net/irisshaders/iris/compat/dh/IrisGenericRenderProgram",
+          "method": "<init>",
+          "desc": "(Ljava/lang/String;ZZLnet/irisshaders/iris/gl/blending/BlendModeOverride;[Lnet/irisshaders/iris/gl/blending/BufferBlendOverride;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lnet/irisshaders/iris/uniforms/custom/CustomUniforms;Lnet/irisshaders/iris/pipeline/IrisRenderingPipeline;)V",
+          "note": "one attribute place; the same order",
+          "sha256": "e9827ccd8fc3edb7b0643d4af87e78170a494ed03c8dafe9f277fafa5a39e9e1"
+        },
+        {
+          "class": "net/irisshaders/iris/shaderpack/programs/ProgramFallbackResolver",
+          "method": "*",
+          "desc": "",
+          "note": "the program itself or the next one the pack has",
+          "sha256": "90a1801488bc0f217fe3b9199958c30057f1ba8eafb80e8ed1d563893fd7089a"
+        },
+        {
+          "class": "net/irisshaders/iris/shaderpack/materialmap/WorldRenderingSettings",
+          "method": "setUseSeparateAo",
+          "desc": "(Z)V",
+          "note": "a new value asks for a reload of all chunks, the same value does nothing",
+          "sha256": "1f58f80104a75cb8832cdea425bf3396fa6a132d783054599a476a19eefbcc34"
+        }
+      ],
+      "cancel": [],
+      "conversion": "@WrapOperation (MixinExtras) of IrisRenderingPipeline.createShadowComputes in its constructor: before the first program that comes from the pack, helper bons.furious.patch.oculus_world_change.ProgramsAhead lists the programs the constructor will make (ProgramList, texts from Oculus' own patcher) and lets up to eight threads, each with a hidden window and a graphics context of its own (WindowsDriver), compile and link those this graphics driver has not had; the results stay in the driver's own cache, Oculus then makes its programs as always. Only on Windows with NVIDIA's driver",
+      "license": "Oculus (LGPL-3.0): no Oculus code is carried; the attribute names and places of its programs are repeated as data"
+    },
+    "colorwheel_parallel_program_compile": {
+      "mod": "colorwheel",
+      "scripts": [],
+      "since": "1.1.4",
+      "mixins": [
+        "bons.furious.mixin.oculus_world_change.MachinePassMixin",
+        "bons.furious.mixin.oculus_world_change.MachinePiecesMixin",
+        "bons.furious.mixin.oculus_world_change.MachineProgramsMixin",
+        "bons.furious.mixin.oculus_world_change.MachineTextMixin"
+      ],
+      "guard": [
+        {
+          "class": "dev/djefrey/colorwheel/compile/core/ClrwlCompilationHarness",
+          "method": "compile",
+          "desc": "(Ljava/lang/Object;)Ldev/engine_room/flywheel/backend/gl/shader/GlProgram;",
+          "note": "a program that is missing: the compiler gets the key, the sources, the cache of shaders and the linker",
+          "sha256": "7d07cb0081796544ac2b00dd4df982ea2455b16fc372540e09b9fe04650bbed5"
+        },
+        {
+          "class": "dev/djefrey/colorwheel/compile/core/ClrwlCompilationHarness",
+          "method": "get",
+          "desc": "(Ljava/lang/Object;)Ldev/engine_room/flywheel/backend/gl/shader/GlProgram;",
+          "note": "computeIfAbsent: nobody may change the map of programs while one is made",
+          "sha256": "e0f5db567f1d15dcc3dd5cb3b965438768fe5528626fed30c352ca6cf657844b"
+        },
+        {
+          "class": "dev/djefrey/colorwheel/compile/core/ClrwlCompilation",
+          "method": "compile",
+          "desc": "(Ldev/djefrey/colorwheel/gl/ClrwlShaderType;Ljava/lang/String;)Ldev/djefrey/colorwheel/compile/core/ClrwlShaderResult;",
+          "note": "the whole text goes to the driver, which is asked at once whether it compiles",
+          "sha256": "9e0fd0b8021b9748ce69a38ab97888855438ce26749f6553e508fd7b9853fed1"
+        },
+        {
+          "class": "dev/djefrey/colorwheel/compile/core/ClrwlShaderCache",
+          "method": "compile",
+          "desc": "(Ldev/engine_room/flywheel/backend/glsl/GlslVersion;Ldev/djefrey/colorwheel/gl/ClrwlShaderType;Ljava/lang/String;Ljava/util/function/Consumer;Ljava/util/List;)Ldev/djefrey/colorwheel/gl/ClrwlGlShader;",
+          "note": "version, kind and name: the first text of a name stands for all",
+          "sha256": "783b41adbfe503ff66172c75b5d3706655b2ffb171c87e1403e1033f5699bc9e"
+        },
+        {
+          "class": "dev/djefrey/colorwheel/compile/core/ClrwlCompile$ProgramStitcher",
+          "method": "compile",
+          "desc": "(Ljava/lang/Object;Ldev/djefrey/colorwheel/compile/core/ClrwlShaderSources;Ldev/djefrey/colorwheel/compile/core/ClrwlShaderCache;Ldev/djefrey/colorwheel/compile/core/ClrwlProgramLinker;)Ldev/engine_room/flywheel/backend/gl/shader/GlProgram;",
+          "note": "the shaders in the order of their kinds, then the linker, then what follows a link",
+          "sha256": "416dcc476bf16b69e87dd3eddca4a4f94829274fbc5a67ebe9009406f837f5e0"
+        },
+        {
+          "class": "dev/djefrey/colorwheel/compile/core/ClrwlCompile$ShaderCompiler",
+          "method": "compile",
+          "desc": "(Ljava/lang/Object;Ldev/djefrey/colorwheel/compile/core/ClrwlShaderCache;Ldev/djefrey/colorwheel/compile/core/ClrwlShaderSources;)Ldev/djefrey/colorwheel/gl/ClrwlGlShader;",
+          "note": "parts and name follow from the key alone",
+          "sha256": "626bd14530146dc72d2833e335e68d8ea57f41133d891a39b499f2a075f07440"
+        },
+        {
+          "class": "dev/djefrey/colorwheel/compile/core/ClrwlProgramLinker",
+          "method": "link",
+          "desc": "(Ljava/lang/Object;Ljava/util/List;Ljava/util/function/Consumer;)Ldev/engine_room/flywheel/backend/gl/shader/GlProgram;",
+          "note": "the one way into the driver",
+          "sha256": "a1fb0097d7c432c5a0bb2cc5b0f93fcee0096cfbab4215ee5f3d91d31e8a9930"
+        },
+        {
+          "class": "dev/djefrey/colorwheel/compile/core/ClrwlProgramLinker",
+          "method": "linkInternal",
+          "desc": "(Ljava/lang/Object;Ljava/util/List;Ljava/util/function/Consumer;)Ldev/djefrey/colorwheel/compile/core/ClrwlLinkResult;",
+          "note": "the shaders attached in the order of the list, the attribute places, the link",
+          "sha256": "c38cdff1091eff97e1767b5127bbe5851b0675e39217fa6898b68f921decd8ee"
+        },
+        {
+          "class": "dev/djefrey/colorwheel/compile/ClrwlProgram",
+          "method": "preLink",
+          "desc": "()V",
+          "note": "ten attribute places; the same names and places",
+          "sha256": "bd90f280a0fadb72e82e22b74e030ce31dfe6771c20acae6ac8782e61e4b489f"
+        },
+        {
+          "class": "dev/engine_room/flywheel/backend/gl/GlCompat",
+          "method": "safeShaderSource",
+          "desc": "(ILjava/lang/CharSequence;)V",
+          "note": "one text that ends with a zero byte",
+          "sha256": "c710e96227467557e2d86ee3abcf289f19d5c1ef1c4d5abb0b0055b9396fc80c"
+        },
+        {
+          "class": "dev/djefrey/colorwheel/compile/ClrwlShaderKey",
+          "method": "fromMaterial",
+          "desc": "(Ldev/engine_room/flywheel/api/instance/InstanceType;Ldev/engine_room/flywheel/api/material/Material;Ldev/engine_room/flywheel/backend/compile/ContextShader;ZLdev/djefrey/colorwheel/compile/ClrwlPrograms$OitMode;)Ldev/djefrey/colorwheel/compile/ClrwlShaderKey;",
+          "note": "what tells one program from another",
+          "sha256": "78c92085186e2bded4a3f30aa4d67925a894ab768968237a70c08a4d6d87e19a"
+        },
+        {
+          "class": "dev/djefrey/colorwheel/indirect/ClrwlIndirectCullingGroup",
+          "method": "sortDraws",
+          "desc": "()V",
+          "note": "translucent and order-independent pieces are drawn apart from all others",
+          "sha256": "25925de1e5470065b2c5186fe732a86ad722c2d7aecf0a6e2b30db38a7d89c87"
+        },
+        {
+          "class": "dev/djefrey/colorwheel/indirect/ClrwlIndirectCullingGroup",
+          "method": "submitSolid",
+          "desc": "(Ldev/djefrey/colorwheel/compile/ClrwlIndirectPrograms$PipelinePrograms;Ldev/djefrey/colorwheel/engine/ClrwlFramebuffers;Z)V",
+          "note": "asks for the program of every solid piece",
+          "sha256": "147738616261c89c5ffba7085017491b4eeeca13b15c6adab38f7b20ec3cacb6"
+        },
+        {
+          "class": "dev/djefrey/colorwheel/indirect/ClrwlIndirectCullingGroup",
+          "method": "drawTranslucent",
+          "desc": "(Ljava/util/List;Ldev/djefrey/colorwheel/compile/ClrwlIndirectPrograms$PipelinePrograms;Ldev/djefrey/colorwheel/engine/ClrwlFramebuffers;Z)V",
+          "note": "asks for the program of every piece in the list",
+          "sha256": "1a9cb9709ee52f12f174d3a5842758d6e1e8d7571d70b10b5216990f5a016784"
+        },
+        {
+          "class": "dev/djefrey/colorwheel/indirect/ClrwlIndirectCullingGroup",
+          "method": "submitOit",
+          "desc": "(Ldev/djefrey/colorwheel/compile/ClrwlPrograms$OitMode;Ldev/djefrey/colorwheel/compile/ClrwlIndirectPrograms$PipelinePrograms;Ldev/djefrey/colorwheel/engine/ClrwlFramebuffers;ZLdev/djefrey/colorwheel/engine/ClrwlRenderingPhase;)V",
+          "note": "asks for the program of every order-independent piece, for one mode",
+          "sha256": "ef73683316a348d43a7bf9a768751a4ae697a71493b3d6d92716d822ac775081"
+        },
+        {
+          "class": "dev/djefrey/colorwheel/indirect/ClrwlIndirectDraw",
+          "method": "isEmbedded",
+          "desc": "()Z",
+          "note": "a piece on a moving contraption",
+          "sha256": "287fba75dde7289ba23d79d137b71ca811d38071e9799d90fb0a207299c2c8fa"
+        },
+        {
+          "class": "dev/djefrey/colorwheel/indirect/ClrwlIndirectDrawManager",
+          "method": "renderSolid",
+          "desc": "(Lnet/irisshaders/iris/pipeline/IrisRenderingPipeline;Z)V",
+          "note": "one pass over the solid pieces of all groups",
+          "sha256": "7e455c6026088bd522e267ba76e8ac09bbf7f5c0b2e93866e6c049c32de5767a"
+        },
+        {
+          "class": "dev/djefrey/colorwheel/indirect/ClrwlIndirectDrawManager",
+          "method": "renderTranslucent",
+          "desc": "(Lnet/irisshaders/iris/pipeline/IrisRenderingPipeline;Z)V",
+          "note": "one pass over all others",
+          "sha256": "54c00915de73bb9b42d0aeb9512843289b13171261646ff685a818811ddde60d"
+        }
+      ],
+      "cancel": [],
+      "conversion": "@Inject at the head of ClrwlCompilationHarness.compile (a program Colorwheel does not have): helper bons.furious.patch.oculus_world_change.ColorwheelPrograms lets Colorwheel's own compiler write the texts of all programs the running pass will need (at the head of ClrwlCompilation.compile a finished text goes to the list instead of the driver, and a linker of our own ends the work there), and ProgramsAhead's helper threads compile those this graphics driver has not had; Colorwheel then makes its programs as always. ClrwlIndirectDrawManager.renderSolid and renderTranslucent tell which pass runs, ClrwlIndirectCullingGroup hands out the materials of its pieces. Only on Windows with NVIDIA's driver",
+      "license": "Colorwheel (LGPLv3): no Colorwheel code is carried; the attribute names and places of its programs are repeated as data"
+    }
+  }
+}

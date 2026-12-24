@@ -78,6 +78,26 @@
       "cancel": [],
       "conversion": "MixinExtras @WrapOperation on ParallelTaskExecutor.execute's taskNotifier.postNotification() (unpark one armed worker; the stock call only while workers wait on the monitor) and on WorkerThread.spinThenWait's taskNotifier.awaitNotification() (arm the worker's slot, re-check queue and running, LockSupport.parkNanos 100 ms, disarm, clear interrupt); @WrapOperation on stopWorkers' notifyAll() (+ unpark every armed worker) and @Inject RETURN (slots freed); @Unique per-executor slots; helper bons.furious.patch.flywheel_workers.FlywheelParking; require = 0",
       "license": "Flywheel is MIT: no Flywheel code is carried; our wrappers only change how its idle workers sleep and are woken"
+    },
+    "flywheel_worker_priority": {
+      "mod": "flywheel",
+      "scripts": [],
+      "since": "1.1.4",
+      "mixins": [
+        "bons.furious.mixin.flywheel_workers.WorkerPriorityMixin"
+      ],
+      "guard": [
+        {
+          "class": "dev/engine_room/flywheel/impl/task/ParallelTaskExecutor",
+          "method": "startWorkers",
+          "desc": "()V",
+          "note": "threadCount workers at priority 3",
+          "sha256": "a129049b3572e210662d13664e6b65c56e9dcd4109ab8787d99112318732ecfe"
+        }
+      ],
+      "cancel": [],
+      "conversion": "MixinExtras-free @ModifyArg on ParallelTaskExecutor.startWorkers' WorkerThread.setPriority(3): priority 7 (-Dbons_and_furious.flywheelWorkerPriority=N); helper bons.furious.patch.flywheel_workers.WorkerPriority; require = 0",
+      "license": "Flywheel is MIT: no Flywheel code is carried; one argument of its own call changes"
     }
   }
 }

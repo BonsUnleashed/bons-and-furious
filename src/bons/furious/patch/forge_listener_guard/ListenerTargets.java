@@ -77,6 +77,26 @@ public final class ListenerTargets {
         return HANDLER != null && SUB_INFO != null && FILTER != null && PENDING != null && CL_CACHE != null && CACHE_GET != null;
     }
 
+    /** forge_event_direct_calls: the generated wrapper a handler calls. */
+    static IEventListener wrapper(ASMEventHandler h) {
+        return HANDLER == null ? null : (IEventListener) HANDLER.get(h);
+    }
+
+    /** forge_event_direct_calls: the annotation a handler asks for receiveCanceled. */
+    static SubscribeEvent annotation(ASMEventHandler h) {
+        return SUB_INFO == null ? null : (SubscribeEvent) SUB_INFO.get(h);
+    }
+
+    /** forge_event_direct_calls: the generic type a handler is limited to (null = none). */
+    static java.lang.reflect.Type filter(ASMEventHandler h) {
+        return (java.lang.reflect.Type) FILTER.get(h);
+    }
+
+    /** True for the handler class eventbus uses for events that cannot be cancelled: its invoke makes no test at all. */
+    static boolean nonCancelable(ASMEventHandler h) {
+        return h.getClass().getName().equals(NON_CANCELABLE) && h.getClass().getSuperclass() == ASMEventHandler.class;
+    }
+
     /** The resolved target, or null with the reason in why[0]. Reads only; loads no class that is not loaded already. */
     public static Target resolve(IEventListener l, IEventListenerFactory factory, String[] why) {
         try {

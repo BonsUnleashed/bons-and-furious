@@ -1,0 +1,33 @@
+{
+  "group": "alexscaves_cell_climate",
+  "keys": {
+    "alexscaves_cell_climate_memo": {
+      "mod": "alexscaves",
+      "scripts": [],
+      "since": "1.1.3",
+      "mixins": [
+        "bons.furious.mixin.alexscaves_cell_climate.CellCentreSampleMixin",
+        "bons.furious.mixin.alexscaves_cell_climate.CheckedSamplerMixin"
+      ],
+      "guard": [
+        {
+          "class": "com/github/alexmodguy/alexscaves/server/config/BiomeGenerationNoiseCondition",
+          "method": "test",
+          "desc": "(IIIFLnet/minecraft/world/level/biome/Climate$Sampler;Lnet/minecraft/resources/ResourceKey;Lcom/github/alexmodguy/alexscaves/server/misc/VoronoiGenerator$VoronoiInfo;)Z",
+          "note": "one climate sample at (floor(centre.x), y, floor(centre.z)); five values of it are range-tested, nothing else is done with it",
+          "sha256": "7956c0267789adeac367b24b927415c61240676db3f4e708bd4416be62554acb"
+        },
+        {
+          "class": "net/minecraft/world/level/biome/Climate$Sampler",
+          "method": "m_183445_",
+          "desc": "(III)Lnet/minecraft/world/level/biome/Climate$TargetPoint;",
+          "note": "the six density functions evaluated at the quart's block position, quantized into a new immutable TargetPoint",
+          "sha256": "ee533c4f9adea70a033a945ca5716952eb4ea7661613b711a5ec785d50f281aa"
+        }
+      ],
+      "cancel": [],
+      "conversion": "@Redirect of the one Climate.Sampler.sample call in BiomeGenerationNoiseCondition.test(int, int, int, float, Sampler, ResourceKey, VoronoiInfo) to bons.furious.patch.alexscaves_cell_climate.CellClimate, a per-thread table of the sampler's answers per point; a duck field on Climate.Sampler holds the result of the one-time purity check (DensityAudit)",
+      "license": "Alex's Caves (LGPL-3.0): no Alex's Caves code is carried; our own injector and table only. Idea text only: Alex's Caves Optimization's store page (cave biome checks cost generation speed in ordinary areas)"
+    }
+  }
+}

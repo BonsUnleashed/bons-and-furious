@@ -8,14 +8,15 @@ import net.minecraft.client.resources.model.BakedModel;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 
 /**
  * fusion_hidden_block_models (Fusion 1.3.14+a, client): a Fusion block-model modifier draws its original model or one
  * default override, plus any of its append models, chosen per block from the neighbours (collectByOffset hands that
  * choice to Fusion's Embeddium renderer, which draws each group through the normal renderModel). It answers "face quads
  * only" when it is exactly BlockModelModifierBakedModel and every model it could choose does (the original, every
- * default override's model, every append list's models): then no choice can produce a quad for the null side. Asked
- * anew every time, so the answer follows its parts. FusionGroups.FACE_LOOP: the groups Fusion's renderer makes are
+ * default override's model, every append list's models): then no choice can produce a quad for the null side. All
+ * lists are complete before the model exists and never change, so HiddenBlocks.culledOnly keeps the answer. FusionGroups.FACE_LOOP: the groups Fusion's renderer makes are
  * drawn by Embeddium's own face loop.
  */
 @Mixin(value = BlockModelModifierBakedModel.class, remap = false)
@@ -39,5 +40,17 @@ public abstract class BlockModelModifierCulledOnlyMixin implements HiddenBlocks.
             }
         }
         return true;
+    }
+
+    @Unique private byte bons$answer;
+
+    @Override
+    public byte bons$answer() {
+        return this.bons$answer;
+    }
+
+    @Override
+    public void bons$answer(byte answer) {
+        this.bons$answer = answer;
     }
 }

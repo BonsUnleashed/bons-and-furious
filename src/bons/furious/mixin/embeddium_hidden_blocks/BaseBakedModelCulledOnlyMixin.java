@@ -5,6 +5,7 @@ import com.supermartijn642.fusion.model.types.base.BaseBakedModel;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 
 /**
  * fusion_hidden_block_models (Fusion 1.3.14+a, client): Fusion's base model (plain and connecting textures) answers
@@ -19,5 +20,17 @@ public abstract class BaseBakedModelCulledOnlyMixin implements HiddenBlocks.Cull
     @Override
     public boolean bons$culledOnly() {
         return (Object) this.getClass() == BaseBakedModel.class && ((QuadsGetInvoker) (Object) this.quads).bons$get(null).isEmpty();
+    }
+
+    @Unique private byte bons$answer;
+
+    @Override
+    public byte bons$answer() {
+        return this.bons$answer;
+    }
+
+    @Override
+    public void bons$answer(byte answer) {
+        this.bons$answer = answer;
     }
 }

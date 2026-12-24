@@ -1,0 +1,39 @@
+{
+  "group": "monsterexpansion_path",
+  "keys": {
+    "monsterexpansion_path_chunk_copy": {
+      "mod": "monsterexpansion",
+      "scripts": [],
+      "since": "1.1.4",
+      "mixins": [
+        "bons.furious.mixin.monsterexpansion_path.PathChunkCopyMixin"
+      ],
+      "guard": [
+        {
+          "class": "net/saksolm/monsterexpansion/entity/ai/control/PathfindingCore$CachedChunk",
+          "method": "snapshotFrom",
+          "desc": "(Lnet/minecraft/world/level/chunk/ChunkAccess;)V",
+          "note": "two height maps, then for each section from getMinBuildHeight to getMaxBuildHeight (read once each, before the loops) Palette.fromState of every block into two bits, order y, z, x; the array is stored only when one answer is not 0",
+          "sha256": "6db4e78de3af202e45b165c8ae66061eeeb85624a5fe88770e3b271432353f49"
+        },
+        {
+          "class": "net/saksolm/monsterexpansion/entity/ai/control/PathfindingCore$CachedChunk",
+          "method": "getBlockType",
+          "desc": "(III)I",
+          "note": "the only reader of the sections: 4 below y -64, 0 from y 320 up, 0 for a section that is not stored",
+          "sha256": "cdcdaec598657eca4bd1a222238c9e97d1f799c4ed11f24a2801ee6bc79fd884"
+        },
+        {
+          "class": "net/saksolm/monsterexpansion/entity/ai/control/PathfindingCore$Palette",
+          "method": "fromState",
+          "desc": "(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)I",
+          "note": "air 0; a fluid other than lava 2; lava, magma, fire, soul fire, berry bush, cactus 3; else 0 or 1 by whether the collision shape at the position is empty",
+          "sha256": "defbb4e39f916163124e164e4f2682a3aa3c5e5cec25fef3304fc433109d0cd5"
+        }
+      ],
+      "cancel": [],
+      "conversion": "@ModifyExpressionValue (MixinExtras) of the one ChunkAccess.getMaxBuildHeight call in PathfindingCore.CachedChunk.snapshotFrom (the section loop gets the lowest section as its end) and an @Inject at its TAIL that fills the sections: helper bons.furious.patch.monsterexpansion_path.PathChunkCopy (same arrays, empty and unreadable sections left out, each block state asked once per chunk; verify mode)",
+      "license": "Monster Expansion: no code of the mod is carried; our own loop only"
+    }
+  }
+}

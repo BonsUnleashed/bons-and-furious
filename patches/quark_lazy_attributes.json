@@ -1,0 +1,25 @@
+{
+  "group": "quark_lazy_attributes",
+  "keys": {
+    "quark_item_attribute_map_lazy": {
+      "mod": "quark",
+      "scripts": [],
+      "since": "1.1.3",
+      "mixins": [
+        "bons.furious.mixin.quark_lazy_attributes.ItemStackLazyAttributesMixin"
+      ],
+      "guard": [
+        {
+          "class": "org/violetmoon/quark/mixin/mixins/ItemStackMixin",
+          "method": "*",
+          "desc": "",
+          "note": "the whole mixin: capturedAttributes is read or written by the constructor, the two quark$ methods, clearCapturedTooltip (sets a new map) and overrideAttributeTooltips (runs after it) only",
+          "sha256": "3a4527c43bfad7890796ede7424350011e7b5b34a9efbd3745ab4932d1307119"
+        }
+      ],
+      "cancel": [],
+      "conversion": "Mixin with priority 1500 on ItemStack, on the members Quark's ItemStackMixin merged: @WrapWithCondition leaves out the constructor's store of a new map; @Inject at the head of quark$getCapturedAttributes and quark$capturePotionAttributes creates it when it is missing. Runtime flag lazyItemAttributes. Helper bons.furious.patch.quark_lazy_attributes.LazyAttributes.",
+      "license": "Quark (its own licence): no Quark code is carried"
+    }
+  }
+}
