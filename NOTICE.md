@@ -115,7 +115,7 @@ SuperMartijn642, Heather White, IMS212, ARR); Celestisynth (AquTheSeal, Meme
 Man, UnanimousVoid, Massachusetts Institute of Technology (MIT)); Item Filters
 (LatvianModder, GNU LGPLv3); L2 Hostility (Love, Cheese and small house plants,
 All rights reserved); LowDragLib (KilaBash, WarmthDawn, GPL-3.0 license); More
-Artifacts (gobies, All Rights Reserved); Punchy (Punchy, ARR); Species (Ninni,
+Artifacts (gobies, All Rights Reserved); Species (Ninni,
 Noon, Bornulhu, FloofHips, GLaDOS edition, ARR); Unique Dungeons
 (beckenrandspringer, MIT). Their exact tested JAR digests are in upstream-
 credits.json. No target JAR or asset is redistributed. Targets under restricted
