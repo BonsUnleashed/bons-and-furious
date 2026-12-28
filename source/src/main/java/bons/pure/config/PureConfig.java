@@ -84,7 +84,8 @@ public final class PureConfig {
     private static final Map<String, String> RETIRED = Map.of(
             "engineering_industry_recipe_index", "moved into the Living Engineering addon itself in 1.0.20",
             "engineering_culture_controls", "moved into the Living Engineering addon itself in 1.0.20",
-            "engineering_vat_growth_reuse", "moved into the Living Engineering addon itself in 1.0.20");
+            "engineering_vat_growth_reuse", "moved into the Living Engineering addon itself in 1.0.20",
+            "punchy_lazy_resource_scans", "removed from the mod in 1.1.2.1");
     /**
      * Since 1.0.49.2: switches whose bundled default went from true to false for safety, with the version and the reason.
      * The file keeps every switch as a written value, so a file made before that version still says "=true" and the

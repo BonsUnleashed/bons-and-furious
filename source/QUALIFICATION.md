@@ -1,4 +1,37 @@
-# 1.1.2+mc1.21.1 (2026-12-11)
+# 1.1.2.1+mc1.21.1 (2026-12-28)
+
+Runtime checks PASS for SHA-256 `6ec480d7a2c1ee5cf05dac375cf7ca34c1be8bff51959b6460ac4fb3746876e3`. A hotfix of 1.1.2+mc1.21.1: one repaired class, one switch removed, no new switch and
+no changed default. 566 controls (562 guarded switches, 4,489 fingerprints, each found unchanged in the 1.21.1 classes).
+
+- `simplyswords_incapacitated_lockfree`: reported on CurseForge on 26 December 2026. Simply Swords asks at every swing, block action and
+  entity interaction whether the player is stunned, and Minecraft runs that question on the network thread first. When the server changed the
+  player's effects at that moment, the check stopped with a ConcurrentModificationException and the player was disconnected. The check
+  now starts again when that happens. After four tries it lets the packet through to the server thread, where Simply Swords asks again.
+- `punchy_lazy_resource_scans` is no longer part of the mod.
+
+The JAR differs from 1.1.2+mc1.21.1 in 7 files (the repaired class, the settings class and file, the guard table, the mod description, the
+credits and the notices) and leaves out the 5 files of the removed switch. The other 2,318 files are the same, byte for byte, so the results of
+1.1.2+mc1.21.1 below still apply to them.
+
+Tested on this JAR, on a dedicated server with NeoForge 21.1.252 and Simply Swords 1.70.2. A second thread stands in for the network
+thread: it asks Simply Swords' question directly and sends real swing packets while the server adds and removes harmless effects.
+
+| | 1.1.2+mc1.21.1 | Simply Swords without this mod | 1.1.2.1+mc1.21.1 |
+| --- | --- | --- | --- |
+| Test connections | 20 | 10 | 20 |
+| Cut off by the exception | 20 | 10 | 0 |
+| Direct questions | 69,173,003 | 8,322,114 | 123,621,196 |
+| Direct questions that ended in the exception | 4,218,426 | 2,106,114 | 0 |
+
+- On the repaired version all 600,000 swing packets arrived. A stunned player sent 600,000 more, and none of them became a swing.
+- With nothing changing, 2,048 questions (every mix of ten effects, before and after a second stunning effect is registered) got the same answers in all runs.
+- With the switch's own comparison on, 46,029,673 answers were compared with the locked check: 0 different.
+- A client with 80 mods (Embeddium without Iris, Simply Swords and the usual client test mods) loads a world, runs 600 ticks while effects come and
+  go, and stops cleanly: 1,534,120,016 comparisons in all, 281,269 of them on this check, 0 mismatches.
+
+These are targeted tests of the two changes, not a new full round and not a long multiplayer session.
+
+# Historical: 1.1.2+mc1.21.1 (2026-12-11)
 
 Runtime checks PASS for SHA-256 `b2ab89c03756e581a807f503bdaf83acbc6d80b070d3dd596704026301a67699`. Bons and Furious 1.1.2 for NeoForge: the 564 controls of 1.1.0+mc1.21.1, the three
 controls of Forge 1.1.1 / 1.1.2 that have a Minecraft 1.21.1 target, the fixes of the bug hunt of 22 November 2026 that apply here,

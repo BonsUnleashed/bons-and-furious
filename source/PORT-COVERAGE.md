@@ -1,8 +1,8 @@
 # Minecraft 1.21.1 port coverage
 
-Version `1.1.2+mc1.21.1`. The controls of 1.1.0+mc1.21.1, the six that Forge 1.1.1 added (Forge 1.1.2 carries them: three ported, two retired on 1.21.1, one without a 1.21.1 target) and the two that Forge 1.1.2 adds (not in this port).
+Version `1.1.2.1+mc1.21.1`. The controls are the same as in 1.1.2+mc1.21.1 without `punchy_lazy_resource_scans`, which was removed from the mod. The controls of 1.1.0+mc1.21.1, the six that Forge 1.1.1 added (Forge 1.1.2 carries them: three ported, two retired on 1.21.1, one without a 1.21.1 target) and the two that Forge 1.1.2 adds (not in this port).
 
-All 909 controls of Bons and Furious 1.1.2 are accounted for: 567 ported, 165 retired because the 1.21.1 target changed or already does the work, 175 whose target mod has no author-published Minecraft 1.21.1 NeoForge build, and 2 new in Forge 1.1.2 that are not in this port. This release keeps every control of the published 1.1.0 NeoForge port and adds 3.
+All 909 controls of Bons and Furious 1.1.2 are accounted for: 566 ported, 165 retired because the 1.21.1 target changed or already does the work, 175 whose target mod has no author-published Minecraft 1.21.1 NeoForge build, 2 new in Forge 1.1.2 that are not in this port, and 1 removed from the mod in 1.1.2.1. 1.1.2+mc1.21.1 kept every control of the published 1.1.0 NeoForge port and added 3; 1.1.2.1+mc1.21.1 adds none.
 
 | Control | Added | Status | Explanation |
 | --- | --- | --- | --- |
@@ -593,7 +593,7 @@ All 909 controls of Bons and Furious 1.1.2 are accounted for: 567 ported, 165 re
 | `projectiledamage_weapon_modifier_unchanged_skip` | 1.0.49 | target unavailable | No author-published Minecraft 1.21.1 NeoForge build was found on Modrinth or CurseForge (checked 2026-11-04 and 2026-11-08; unofficial ports do not count). The Forge implementation remains in the 1.20.1 source. |
 | `puffish_attributes_empty_modifier_fast_path` | 1.0.49 | ported | Adapted to the Minecraft 1.21.1 and NeoForge target, with fingerprints taken from the 1.21.1 classes. See the test results for what was exercised. |
 | `punchy_emf_trace_skip` | 1.0.45 | retired on 1.21.1 | Punchy 2.8g for NeoForge does not contain punchy.client.debug.EmfEtfFreshAnimationsDebug; that diagnostic trace target is absent. |
-| `punchy_lazy_resource_scans` | 1.0.45 | ported | Adapted to the inspected Minecraft 1.21.1 / NeoForge target APIs, with version-specific fingerprints. See QUALIFICATION.md for exercised behavior and limits. |
+| `punchy_lazy_resource_scans` | 1.0.45 | removed in 1.1.2.1 | No longer part of the mod. A config file that still lists it gets one info line in the log. |
 | `radium_c2me_chunk_access` | 1.0.27 or earlier | retired on 1.21.1 | Radium 0.13.1 has no applyC2MECompat blanket disable, and getChunkBlocking already calls holder.scheduleChunkGenerationTask; the old bypass repair and option override are unnecessary. |
 | `radium_c2me_player_chunk_tick` | 1.0.27 or earlier | retired on 1.21.1 | Radium 0.13.1 has neither the applyC2MECompat blanket disable nor the old world.player_chunk_tick mixin. |
 | `radium_entity_touchable_memo` | 1.0.29 | retired on 1.21.1 | Radium 0.13.1 (BlockStateFlags$5 -> ReflectionUtil.isBlockStateEntityTouchable) already caches the answer per block class; the per-state reflective walk is gone. |
@@ -643,7 +643,7 @@ All 909 controls of Bons and Furious 1.1.2 are accounted for: 567 ported, 165 re
 | `simplyswords_config_reread_interval` | 1.0.49 | retired on 1.21.1 | Simply Swords 1.70.2-1.21.1 net.sweenus.simplyswords.config.Config is only seven static Fzzy Config objects (ConfigApiJava.registerAndLoadConfig) and an empty init(); safeValueFetch, getFloat and the four per-type maps the switch skips re-reading into are gone, so no config read touches the disk any more. |
 | `simplyswords_config_unchanged_reuse` | 1.0.30 | retired on 1.21.1 | Simply Swords 1.70.2 loads its config once through Fzzy Config; the per-read json5 parse the switch skipped is gone. |
 | `simplyswords_footfalls_unheld_skip` | 1.0.49 | retired on 1.21.1 | 1.21.1 HelperMethods.createFootfalls(Entity, ItemStack, Level, ParticleOptions x3, boolean, boolean) tests Config.general.enableWeaponFootfalls, a plain boolean field of the Fzzy Config GeneralConfig object, instead of Config.getBoolean (which re-read general.json5 from disk on Forge 1.56.0); the unheld path now costs... |
-| `simplyswords_incapacitated_lockfree` | 1.0.49 | ported | Adapted to the Minecraft 1.21.1 and NeoForge target, with fingerprints taken from the 1.21.1 classes. See the test results for what was exercised. |
+| `simplyswords_incapacitated_lockfree` | 1.0.49 | ported | Adapted to the Minecraft 1.21.1 and NeoForge target, with fingerprints taken from the 1.21.1 classes. See the test results for what was exercised. 1.1.2.1 fixes a disconnect when a player's effects change during the check. |
 | `simplyswords_loot_hook_config_scope` | 1.1.0 | retired on 1.21.1 | Simply Swords 1.70.2 reads its loot settings from LootConfig, a config object it loads once, in every loot table hook, so the per-hook config file reads this switch scopes do not happen on 1.21.1 (it also builds on simplyswords_config_unchanged_reuse, retired on 1.21.1 for the same reason). |
 | `simplyswords_loot_table_name_first` | 1.0.50 | retired on 1.21.1 | Simply Swords 1.70.2 keeps its loot settings in a config object it loads once, so the config file reads this switch removes do not happen on 1.21.1. |
 | `simplyswords_pity_loot_deque_keep` | 1.0.49 | ported | Adapted to the Minecraft 1.21.1 and NeoForge target, with fingerprints taken from the 1.21.1 classes. See the test results for what was exercised. |

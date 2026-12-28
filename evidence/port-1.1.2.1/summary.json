@@ -1,0 +1,127 @@
+{
+  "version": "1.1.2.1+mc1.21.1",
+  "sha256": "6ec480d7a2c1ee5cf05dac375cf7ca34c1be8bff51959b6460ac4fb3746876e3",
+  "hotfix_of": "1.1.2+mc1.21.1",
+  "repaired_switch": "simplyswords_incapacitated_lockfree",
+  "removed_switch": "punchy_lazy_resource_scans",
+  "controls": 566,
+  "guard_entries_checked": 4489,
+  "jar_against_previous": {
+    "entries": 2325,
+    "changed": [
+      "META-INF/neoforge.mods.toml",
+      "NOTICE.md",
+      "bons/furious/patch/simplyswords_coo49/IncapacitatedSnapshot.class",
+      "bons/pure/config/PureConfig.class",
+      "bons_and_furious.default.properties",
+      "bons_and_furious.guards.tsv",
+      "upstream-credits.json"
+    ],
+    "added": [],
+    "removed": [
+      "META-INF/licenses/1.21.1/punchy-2.8g-neoforge-1.21.1/LICENSE_Punchy",
+      "bons/furious/mixin/punchy/GeoRegistryLazyScanMixin.class",
+      "bons/furious/patch/punchy/EmfTraceSkip.class",
+      "bons/furious/patch/punchy/LazyGeoScans.class",
+      "bons_and_furious.punchy.mixins.json"
+    ]
+  },
+  "simply_swords_race": {
+    "public": {
+      "fixed_questions": 2048,
+      "wrong_answers": 0,
+      "answers": "8c825000/1280",
+      "asked": 69173003,
+      "exceptions": 4218426,
+      "connections": 20,
+      "disconnected": 20,
+      "packets": 28,
+      "swings_wanted": 18,
+      "swings": 0,
+      "stunned_packets": 10,
+      "stunned_swings": 0,
+      "effect_changes": 34402364,
+      "plain_walks": 69173031,
+      "plain_walks_failed": 2500660,
+      "shadow_checks": "0",
+      "shadow_mismatches": "0",
+      "first_exception": "java.util.ConcurrentModificationException"
+    },
+    "fixed": {
+      "fixed_questions": 2048,
+      "wrong_answers": 0,
+      "answers": "8c825000/1280",
+      "asked": 123621196,
+      "exceptions": 0,
+      "connections": 20,
+      "disconnected": 0,
+      "packets": 1200000,
+      "swings_wanted": 600000,
+      "swings": 600000,
+      "stunned_packets": 600000,
+      "stunned_swings": 0,
+      "effect_changes": 150743384,
+      "plain_walks": 124821196,
+      "plain_walks_failed": 6319426,
+      "shadow_checks": "0",
+      "shadow_mismatches": "0",
+      "first_exception": null
+    },
+    "alone": {
+      "fixed_questions": 2048,
+      "wrong_answers": 0,
+      "answers": "8c825000/1280",
+      "asked": 8322114,
+      "exceptions": 2106114,
+      "connections": 10,
+      "disconnected": 10,
+      "packets": 10,
+      "swings_wanted": 5,
+      "swings": 0,
+      "stunned_packets": 5,
+      "stunned_swings": 0,
+      "effect_changes": 18194700,
+      "plain_walks": 8322124,
+      "plain_walks_failed": 843306,
+      "shadow_checks": "absent",
+      "shadow_mismatches": "absent",
+      "first_exception": "java.util.ConcurrentModificationException"
+    },
+    "shadow": {
+      "fixed_questions": 2048,
+      "wrong_answers": 0,
+      "answers": "8c825000/1280",
+      "asked": 45127624,
+      "exceptions": 0,
+      "connections": 10,
+      "disconnected": 0,
+      "packets": 600000,
+      "swings_wanted": 300000,
+      "swings": 300000,
+      "stunned_packets": 300000,
+      "stunned_swings": 0,
+      "effect_changes": 67957933,
+      "plain_walks": 45727624,
+      "plain_walks_failed": 2346494,
+      "shadow_checks": "46029673",
+      "shadow_mismatches": "0",
+      "first_exception": null
+    }
+  },
+  "client": {
+    "world_ticks": 600,
+    "mods": 80,
+    "controls_checked": 562,
+    "comparisons": 1534120016,
+    "mismatches": 0,
+    "simplyswords_check": {
+      "shadow": true,
+      "checks": 281269,
+      "mismatches": 0
+    }
+  },
+  "limitations": [
+    "Targeted tests of the two changes; every other result is that of 1.1.2+mc1.21.1, whose other files are unchanged.",
+    "The race was made by a test thread in place of the network thread, not by a remote player."
+  ]
+}

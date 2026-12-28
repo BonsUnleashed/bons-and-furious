@@ -1,6 +1,8 @@
 package bons.furious.patch.simplyswords_coo49;
 
+import java.util.ConcurrentModificationException;
 import java.util.HashSet;
+import java.util.NoSuchElementException;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicLong;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -29,6 +31,13 @@ import org.apache.logging.log4j.Logger;
  * registry lookups, same answer). Exact: the copy always equals the set after the latest completed register, and a read
  * racing a register sees the set before or after it, as with the lock. The copy starts empty, as the set does (the mixin
  * applies when the class loads, before register can run).
+ * The effects are the entity's live map, and one caller does not own it: Simply Swords also asks at the head of three packet
+ * handlers (swing, player action, entity interaction). Minecraft enters those on the network thread first and only then
+ * hands the packet to the server thread, so the server thread can change the player's effects during the walk. Until 1.1.4
+ * (1.1.2 for Minecraft 1.21.1) the ConcurrentModificationException of that moment disconnected the player. Simply Swords' own
+ * walk has the same race: its lock does not cover the entity's map. Now a walk that meets such a change starts again, TRIES
+ * walks in all, and then the answer is false: the handler runs once more on the server thread and asks again there. All three
+ * ways to an answer (lock-free, flag off, shadow mode) take this walk; shadow mode compares nothing when a walk gave up.
  * With the runtime flag off (-Dbons_and_furious.simplyswordsIncapacitatedLockfree=false) the check runs under the class
  * monitor against the registry's own set, as before. Shadow mode (.shadow=true) runs that locked check next to every
  * lock-free answer and logs up to 20 mismatches. Simply Swords' licence (Timefall Development License) is not ours: no
@@ -41,6 +50,8 @@ public final class IncapacitatedSnapshot {
     public static final AtomicLong SHADOW_CHECKS = new AtomicLong();
     public static final AtomicLong SHADOW_MISMATCHES = new AtomicLong();
     private static final Set<ResourceLocation> EMPTY = Set.of();
+    /** Walks over one entity's effects before the check gives up on a map that changes under every one of them. */
+    private static final int TRIES = 4;
     /** The registry's set after the latest completed register (never null; HashSet.contains(null) is false like the original's). */
     private static volatile Set<ResourceLocation> snapshot = EMPTY;
     private static volatile boolean announced;
@@ -57,34 +68,42 @@ public final class IncapacitatedSnapshot {
     public static boolean isIncapacitated(LivingEntity entity, Set<ResourceLocation> effects) {
         if (!enabled) {
             synchronized (IncapacitatingStatusEffectRegistry.class) {
-                return check(entity, effects);
+                return check(entity, effects) == Boolean.TRUE;
             }
         }
         Set<ResourceLocation> ids = snapshot;
-        boolean answer = entity != null && !ids.isEmpty() && anyRegistered(entity, ids);
+        Boolean answer = check(entity, ids);
         if (SHADOW) shadow(entity, effects, answer);
         else if (!announced && !ids.isEmpty()) announce();
-        return answer;
+        return answer == Boolean.TRUE;
     }
 
-    private static boolean check(LivingEntity entity, Set<ResourceLocation> effects) {
-        return entity != null && !effects.isEmpty() && anyRegistered(entity, effects);
+    /** TRUE or FALSE; null when the effects changed under every walk. */
+    private static Boolean check(LivingEntity entity, Set<ResourceLocation> effects) {
+        return entity == null || effects.isEmpty() ? Boolean.FALSE : anyRegistered(entity, effects);
     }
 
-    private static boolean anyRegistered(LivingEntity entity, Set<ResourceLocation> ids) {
-        for (MobEffectInstance instance : entity.getActiveEffects()) {
-            if (ids.contains(BuiltInRegistries.MOB_EFFECT.getKey(instance.getEffect().value()))) return true;
+    private static Boolean anyRegistered(LivingEntity entity, Set<ResourceLocation> ids) {
+        for (int i = 0; i < TRIES; ++i) {
+            try {
+                for (MobEffectInstance instance : entity.getActiveEffects()) {
+                    if (ids.contains(BuiltInRegistries.MOB_EFFECT.getKey(instance.getEffect().value()))) return Boolean.TRUE;
+                }
+                return Boolean.FALSE;
+            } catch (ConcurrentModificationException | NoSuchElementException | IndexOutOfBoundsException | NullPointerException changed) {
+                // another thread changed the effects during this walk (vanilla's HashMap throws the first; a map another mod puts there may throw the others)
+            }
         }
-        return false;
+        return null;
     }
 
-    private static void shadow(LivingEntity entity, Set<ResourceLocation> effects, boolean answer) {
-        boolean original;
+    private static void shadow(LivingEntity entity, Set<ResourceLocation> effects, Boolean answer) {
+        Boolean original;
         synchronized (IncapacitatingStatusEffectRegistry.class) {
             original = check(entity, effects);
         }
         SHADOW_CHECKS.incrementAndGet();
-        if (original != answer) {
+        if (original != null && answer != null && original != answer) {
             long n = SHADOW_MISMATCHES.incrementAndGet();
             if (n <= 20) LOGGER.warn("Bons and Furious: simplyswords_incapacitated_lockfree shadow mismatch #{}: {} answered {}, the locked check {}",
                     n, entity, answer, original);
