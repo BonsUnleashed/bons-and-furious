@@ -1,0 +1,46 @@
+{
+  "group": "valkyrien_state_share",
+  "keys": {
+    "valkyrien_block_state_sharing": {
+      "mod": "valkyrienskies",
+      "scripts": [],
+      "since": "1.1.6",
+      "mixins": [
+        "bons.furious.mixin.valkyrien_state_share.ShareBlockStatesMixin"
+      ],
+      "guard": [
+        {
+          "class": "org/valkyrienskies/mod/common/config/MassDatapackResolver",
+          "method": "registerAllBlockStates",
+          "desc": "(Ljava/lang/Iterable;)V",
+          "note": "two Map.put calls store the description of each block state; nothing else is stored",
+          "sha256": "dde327ea1f495f2a659701b41b3d2369abdb347b332de052bd28faabb735a0d3"
+        },
+        {
+          "class": "org/valkyrienskies/core/internal/physics/blockstates/VsiBlockState",
+          "method": "equals",
+          "desc": "(Ljava/lang/Object;)Z",
+          "note": "compares solidState and liquidState, the only fields",
+          "sha256": "0efe32855d9b7cdab678972e7d2446df3c88f329710aa7c4a8334bc2f15d4cb9"
+        },
+        {
+          "class": "org/valkyrienskies/core/impl/api_impl/physics/blockstates/SolidStateImpl",
+          "method": "equals",
+          "desc": "(Ljava/lang/Object;)Z",
+          "note": "compares elasticity, friction, hardness and shape, the only fields",
+          "sha256": "d3ee99e2134eb3f5f9a6eee0664dfc670b14a8f77c226b244ae54133a645c2a3"
+        },
+        {
+          "class": "org/valkyrienskies/core/impl/api_impl/physics/blockstates/LiquidStateImpl",
+          "method": "equals",
+          "desc": "(Ljava/lang/Object;)Z",
+          "note": "compares shape, density, dragCoefficient and velocity, the only fields",
+          "sha256": "e1053eb7b35d34bdd8a76d5af164ef1cfc261d047b215ac7aafb1e1ea0a57bfe"
+        }
+      ],
+      "cancel": [],
+      "conversion": "MixinExtras @WrapMethod + @WrapOperation on the two Map.put calls of MassDatapackResolver.registerAllBlockStates: a VsiBlockState is replaced by the first equal one of the same run. Runtime flag valkyrienBlockStateSharing. Helper bons.furious.patch.valkyrien_state_share.StateShare.",
+      "license": "Valkyrien Skies (Apache-2.0 mod, its core is closed): no code is carried"
+    }
+  }
+}

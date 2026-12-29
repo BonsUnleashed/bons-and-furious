@@ -1,0 +1,25 @@
+{
+  "group": "climate_parameter_share",
+  "keys": {
+    "vanilla_climate_parameter_sharing": {
+      "mod": "minecraft",
+      "scripts": [],
+      "since": "1.1.6",
+      "mixins": [
+        "bons.furious.mixin.climate_parameter_share.ClimateNodeMixin"
+      ],
+      "guard": [
+        {
+          "class": "net/minecraft/world/level/biome/Climate$RTree$Node",
+          "method": "<init>",
+          "desc": "(Ljava/util/List;)V",
+          "note": "parameterSpace = the list as an array",
+          "sha256": "b08f8bb728eb01e1341b983161d795dc2606bd26c640bde45004a95f9cacdec4"
+        }
+      ],
+      "cancel": [],
+      "conversion": "@Inject at RETURN of Climate$RTree$Node.<init>: the elements of parameterSpace are replaced by the first equal ones. Runtime flag vanillaClimateParameterSharing. Helper bons.furious.patch.climate_parameter_share.ParameterShare.",
+      "license": "LGPL-3.0; no code is carried"
+    }
+  }
+}

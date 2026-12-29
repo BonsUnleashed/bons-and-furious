@@ -1,0 +1,90 @@
+{
+  "group": "modernfix_location_release",
+  "keys": {
+    "modernfix_bake_location_release": {
+      "mod": "modernfix",
+      "scripts": [],
+      "since": "1.1.6",
+      "mixins": [
+        "bons.furious.mixin.modernfix_location_release.BakeHelperMixin",
+        "bons.furious.mixin.modernfix_location_release.EmulatedRegistryMixin",
+        "bons.furious.mixin.modernfix_location_release.BakeEventsMixin"
+      ],
+      "guard": [
+        {
+          "class": "org/embeddedt/modernfix/forge/dynresources/ModelBakeEventHelper",
+          "method": "<init>",
+          "desc": "(Ljava/util/Map;)V",
+          "note": "fills topLevelModelLocations from the block and item registries and modelRegistry.keySet(); reads the map through keySet() only",
+          "sha256": "bd6cfec4939c22e88b0a02c35d47594cc379e6e31b4bb81e83152a6b79ed9052"
+        },
+        {
+          "class": "org/embeddedt/modernfix/forge/dynresources/ModelBakeEventHelper",
+          "method": "wrapRegistry",
+          "desc": "(Ljava/lang/String;)Ljava/util/Map;",
+          "note": "gives the list, or a filter of it by modIdsToInclude, to the map it returns",
+          "sha256": "9176de07ba0e7cb50aeaa8b2c3015f9e3890cf7b63d577c785cfb0efc194c4ae"
+        },
+        {
+          "class": "org/embeddedt/modernfix/forge/dynresources/ModelLocationBuilder",
+          "method": "generateForBlock",
+          "desc": "(Ljava/util/Set;Lnet/minecraft/world/level/block/Block;Lnet/minecraft/resources/ResourceLocation;)V",
+          "note": "adds the names of one block to the list; called again, in the remembered order, when the list is made again",
+          "sha256": "0cc34df3bd66ec8a69cb8b95c707445d62173af1091047f382f787420bb376d1"
+        },
+        {
+          "class": "org/embeddedt/modernfix/forge/dynresources/ModelBakeEventHelper$EmulatedModelRegistry",
+          "method": "get",
+          "desc": "(Ljava/lang/Object;)Lnet/minecraft/client/resources/model/BakedModel;",
+          "note": "does not read the list",
+          "sha256": "8004ff41db68fc076ccd0702c77cc043b08999f95f37dbf56aa1c50324a517d9"
+        },
+        {
+          "class": "org/embeddedt/modernfix/forge/dynresources/ModelBakeEventHelper$EmulatedModelRegistry",
+          "method": "keySet",
+          "desc": "()Ljava/util/Set;",
+          "note": "reads the list",
+          "sha256": "7ab6be189ef7678a6ee69e06d7aa95a29368db87ef85b4136a3c1509bb476a76"
+        },
+        {
+          "class": "org/embeddedt/modernfix/forge/dynresources/ModelBakeEventHelper$EmulatedModelRegistry",
+          "method": "containsKey",
+          "desc": "(Ljava/lang/Object;)Z",
+          "note": "reads the list",
+          "sha256": "48e7d1e195d0a94b154d13adb87f1a844faf0eb6f65967b9dd496f96524d51ac"
+        },
+        {
+          "class": "org/embeddedt/modernfix/forge/dynresources/ModelBakeEventHelper$EmulatedModelRegistry",
+          "method": "entrySet",
+          "desc": "()Ljava/util/Set;",
+          "note": "reads the list",
+          "sha256": "4beb01451388217bfbc1a142a89db5c9f8c9eff08aa97142e1c7b1738ba568a0"
+        },
+        {
+          "class": "org/embeddedt/modernfix/forge/dynresources/ModelBakeEventHelper$EmulatedModelRegistry",
+          "method": "replaceAll",
+          "desc": "(Ljava/util/function/BiFunction;)V",
+          "note": "reads the list",
+          "sha256": "3d5fe92b784b50460a01448affa61b266ba191a9084286d1f7383b5fae1e3edb"
+        },
+        {
+          "class": "net/minecraftforge/client/ForgeHooksClient",
+          "method": "onModifyBakingResult",
+          "desc": "(Ljava/util/Map;Lnet/minecraft/client/resources/model/ModelBakery;)V",
+          "note": "posts one event; ModernFix makes the maps inside",
+          "sha256": "5590733bb467c4d212ebf4c8adacd11e063d83d8c8306f39878e42204e83b164"
+        },
+        {
+          "class": "net/minecraftforge/client/ForgeHooksClient",
+          "method": "onModelBake",
+          "desc": "(Lnet/minecraft/client/resources/model/ModelManager;Ljava/util/Map;Lnet/minecraft/client/resources/model/ModelBakery;)V",
+          "note": "posts one event; ModernFix makes the maps inside",
+          "sha256": "d61f16c9506848ea2f6c7aa4af2852c99c65e60f3dd8a48e7c279be551f36132"
+        }
+      ],
+      "cancel": [],
+      "conversion": "Injectors: ModelBakeEventHelper remembers the blocks, item names and model keys in the order it read them and, like its EmulatedModelRegistry maps, drops the location set after ForgeHooksClient.onModifyBakingResult / onModelBake (MixinExtras @WrapMethod); the four readers of the set (@WrapOperation on the field reads) make it again from them, in the same order, with ModernFix's ModelLocationBuilder. Runtime flag modernfixBakeLocationRelease. Helper bons.furious.patch.modernfix_location_release.LocationRelease.",
+      "license": "ModernFix (LGPL-3.0): no ModernFix code is carried"
+    }
+  }
+}

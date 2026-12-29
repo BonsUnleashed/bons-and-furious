@@ -1,0 +1,503 @@
+{
+  "group": "create_part_quads",
+  "keys": {
+    "create_moving_parts_direct": {
+      "mod": "ponder",
+      "scripts": [],
+      "since": "1.1.5",
+      "mixins": [
+        "bons.furious.mixin.create_part_quads.PartBufferMixin",
+        "bons.furious.mixin.create_part_quads.PartsMixin"
+      ],
+      "guard": [
+        {
+          "class": "net/createmod/catnip/render/ShadeSeparatingSuperByteBuffer",
+          "method": "renderInto",
+          "desc": "(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;)V",
+          "note": "the loop over the vertices that PartQuads does whole",
+          "sha256": "a829eb14d6456b7fa354cdddb6d027a34b0ed0c02fb3f9ae4b5c25923c332866"
+        },
+        {
+          "class": "net/createmod/catnip/render/ShadeSeparatingSuperByteBuffer",
+          "method": "reset",
+          "desc": "()Lnet/createmod/catnip/render/SuperByteBuffer;",
+          "note": "what the loop ends with",
+          "sha256": "78b23a20ef00eb2a1645bd6910684d5b89d252f46dd389f65c0b7cec03acd9f4"
+        },
+        {
+          "class": "net/createmod/catnip/render/ShadeSeparatingSuperByteBuffer",
+          "method": "getLight",
+          "desc": "(Lnet/minecraft/world/level/BlockAndTintGetter;Lorg/joml/Vector4f;)I",
+          "note": "light from the level, once per block",
+          "sha256": "881309c0b2352bd24c7ace727e490675b7d69ba4fd3310c0de99d4f4997b10a7"
+        },
+        {
+          "class": "net/createmod/catnip/render/ShadeSeparatingSuperByteBuffer",
+          "method": "isEmpty",
+          "desc": "()Z",
+          "note": "an empty part draws nothing",
+          "sha256": "1f829310045356e3f80e88e33b34381af7a60d8fb84be584414cd4e253274377"
+        },
+        {
+          "class": "net/createmod/catnip/render/SuperByteBuffer",
+          "method": "maxLight",
+          "desc": "(II)I",
+          "note": "the greater of two lights, block and sky apart",
+          "sha256": "a942329885fd02061baa01f66934ffbd88b7048c38117e2ec37d6a849a0c86a5"
+        },
+        {
+          "class": "net/createmod/catnip/render/TemplateMesh",
+          "method": "*",
+          "desc": "",
+          "note": "the nine numbers of a vertex",
+          "sha256": "ce9398cf49887218496fdb2deb8a240671d32f73a66a1403461528250f923e21"
+        },
+        {
+          "class": "net/irisshaders/iris/vertices/ExtendedDataHelper",
+          "method": "computeMidBlock",
+          "desc": "(FFFIII)I",
+          "note": "which the switch calls",
+          "sha256": "5eb474ab797455082a31185d8755699ab35608ef651115ae7af3e963533f67e2"
+        },
+        {
+          "class": "net/irisshaders/iris/vertices/ExtendedDataHelper",
+          "method": "packMidBlock",
+          "desc": "(FFF)I",
+          "note": "what computeMidBlock ends with",
+          "sha256": "4f260775c63bf1a724ea41bc490eb97ece40170e67504623142f35a1ca5d7b00"
+        },
+        {
+          "class": "net/irisshaders/iris/mixin/vertices/MixinBufferBuilder",
+          "method": "beginBlock",
+          "desc": "(SSIII)V",
+          "note": "sets the block marks the switch reads",
+          "sha256": "a2718d89bda1001c3123abe135ab37071720dd577a521ea4e53ea8317cea4bc9"
+        },
+        {
+          "class": "net/irisshaders/iris/mixin/vertices/MixinBufferBuilder",
+          "method": "endBlock",
+          "desc": "()V",
+          "note": "clears the block marks",
+          "sha256": "2cd66878df7c38d7593de98e26aa63fb830a8b4e2e3cdb9167fdfea4284f30e2"
+        },
+        {
+          "class": "net/irisshaders/iris/mixin/vertices/MixinBufferBuilder",
+          "method": "iris$currentBlock",
+          "desc": "()S",
+          "note": "block mark, read by the switch",
+          "sha256": "b5574e476b5378b48f119cd211bd82a8c87b4e95de866343fa778b0871588df2"
+        },
+        {
+          "class": "net/irisshaders/iris/mixin/vertices/MixinBufferBuilder",
+          "method": "iris$currentRenderType",
+          "desc": "()S",
+          "note": "block mark, read by the switch",
+          "sha256": "3c03ebf28952acb3537aa4331265074ae7ed6de8f464e41eb87f5a98e3f4bd33"
+        },
+        {
+          "class": "net/irisshaders/iris/mixin/vertices/MixinBufferBuilder",
+          "method": "iris$currentLocalPosX",
+          "desc": "()I",
+          "note": "block mark, read by the switch",
+          "sha256": "2194951587496eb5b3dc73a4bef50066b7a878b50af1277466d8a2dfcfc60f19"
+        },
+        {
+          "class": "net/irisshaders/iris/mixin/vertices/MixinBufferBuilder",
+          "method": "iris$currentLocalPosY",
+          "desc": "()I",
+          "note": "block mark, read by the switch",
+          "sha256": "ec23379c3238aaf0e92e60abc915cd2e3542f8d3a222b020184262c2cd4d5a54"
+        },
+        {
+          "class": "net/irisshaders/iris/mixin/vertices/MixinBufferBuilder",
+          "method": "iris$currentLocalPosZ",
+          "desc": "()I",
+          "note": "block mark, read by the switch",
+          "sha256": "af0420e243ba087a8e70b38b95220284612f856fe37ed1bf1ec51a0f0e233991"
+        },
+        {
+          "class": "dev/djefrey/colorwheel/mixin/mc/BufferBuilderMixin",
+          "method": "clrwlBeginBlock",
+          "desc": "(SSBZIII)V",
+          "note": "the only place that marks a buffer and says which light its block gives off; the switch reads the three fields",
+          "sha256": "08be2b95eac5f9a58a586f16e4e5be6573ca46a43887070eda90ad636de8c74b"
+        },
+        {
+          "class": "com/mojang/blaze3d/vertex/BufferBuilder",
+          "method": "m_5954_",
+          "desc": "(FFFFFFFFFIIFFF)V",
+          "note": "the 14 values of a vertex and the steps after them",
+          "sha256": "2b06dac76fd6922ae097ae4ad558f4286116fc7f5f36d804c1adc5d27693167e"
+        },
+        {
+          "class": "com/mojang/blaze3d/vertex/BufferBuilder",
+          "method": "m_5832_",
+          "desc": "(IF)V",
+          "note": "putFloat: a plain write at the offset",
+          "sha256": "450f17e4c2fbe50c8848801a9c5c884d48c5aff33eeb5c2960ef241d4e78b2ff"
+        },
+        {
+          "class": "com/mojang/blaze3d/vertex/BufferBuilder",
+          "method": "m_5672_",
+          "desc": "(IB)V",
+          "note": "putByte: a plain write at the offset",
+          "sha256": "a90b7aaa10232a358b87f7877984ea6ae52541121eb495c1c29c5651ebecf431"
+        },
+        {
+          "class": "com/mojang/blaze3d/vertex/BufferBuilder",
+          "method": "m_5586_",
+          "desc": "(IS)V",
+          "note": "putShort: a plain write at the offset",
+          "sha256": "3c5b6879d983d3e1d949dc37027cc1ba51d81bed534ac473135005626d8f89cd"
+        },
+        {
+          "class": "com/mojang/blaze3d/vertex/BufferBuilder",
+          "method": "m_6122_",
+          "desc": "(IIII)Lcom/mojang/blaze3d/vertex/VertexConsumer;",
+          "note": "colour(int x4): the default-colour check, then BufferVertexConsumer's write",
+          "sha256": "af10c01aba7197b7b506d3886ceb2a4ef71b5d0636a0d22481f717d4e204dbba"
+        },
+        {
+          "class": "com/mojang/blaze3d/vertex/BufferBuilder",
+          "method": "m_6297_",
+          "desc": "()Lcom/mojang/blaze3d/vertex/VertexFormatElement;",
+          "note": "the element the next value belongs to",
+          "sha256": "915a796d85f8ecfad41dc6ecf9a3b8d4e6a5c814fe700f9e97030f67acbabc32"
+        },
+        {
+          "class": "com/mojang/blaze3d/vertex/VertexConsumer",
+          "method": "m_5954_",
+          "desc": "(FFFFFFFFFIIFFF)V",
+          "note": "the element path the switch performs itself",
+          "sha256": "3d15130d48f30bba6e0d52b24a0028813c23f0cc1b3e13259f765f72892b9ec1"
+        },
+        {
+          "class": "com/mojang/blaze3d/vertex/VertexConsumer",
+          "method": "m_85950_",
+          "desc": "(FFFF)Lcom/mojang/blaze3d/vertex/VertexConsumer;",
+          "note": "colour(float x4): times 255, cut to int",
+          "sha256": "5ad806f590b4efe9e0a192784ac985c5a10be0fc53d4dcf2fb278618d1cdecc9"
+        },
+        {
+          "class": "com/mojang/blaze3d/vertex/VertexConsumer",
+          "method": "m_86008_",
+          "desc": "(I)Lcom/mojang/blaze3d/vertex/VertexConsumer;",
+          "note": "overlay(int): low and high half",
+          "sha256": "7511a3a73cfe73e699731159be7059b639ed7547f5df8807831db2fb79e37ac6"
+        },
+        {
+          "class": "com/mojang/blaze3d/vertex/VertexConsumer",
+          "method": "m_85969_",
+          "desc": "(I)Lcom/mojang/blaze3d/vertex/VertexConsumer;",
+          "note": "uv2(int): low and high half",
+          "sha256": "6d1e48c80da079d153ced8b0a911f45a3963dea72d70d61362a05c528c40c0bd"
+        },
+        {
+          "class": "com/mojang/blaze3d/vertex/BufferVertexConsumer",
+          "method": "m_5483_",
+          "desc": "(DDD)Lcom/mojang/blaze3d/vertex/VertexConsumer;",
+          "note": "position: three floats",
+          "sha256": "2be3e839f34eb81c4223fe9fe37dc29edb68b2626f24c2b31a2d5a07d0fa19bf"
+        },
+        {
+          "class": "com/mojang/blaze3d/vertex/BufferVertexConsumer",
+          "method": "m_6122_",
+          "desc": "(IIII)Lcom/mojang/blaze3d/vertex/VertexConsumer;",
+          "note": "colour: four bytes",
+          "sha256": "53196b6cc7d2cc25a7bb839ca953688db26cb634693cfb29de05bf8fe6a9d2aa"
+        },
+        {
+          "class": "com/mojang/blaze3d/vertex/BufferVertexConsumer",
+          "method": "m_7421_",
+          "desc": "(FF)Lcom/mojang/blaze3d/vertex/VertexConsumer;",
+          "note": "texture place: two floats",
+          "sha256": "196463715c77f6e349d15565e323cd19aa014eafd8fc2df1ffa9bf73c5b2ef32"
+        },
+        {
+          "class": "com/mojang/blaze3d/vertex/BufferVertexConsumer",
+          "method": "m_7122_",
+          "desc": "(II)Lcom/mojang/blaze3d/vertex/VertexConsumer;",
+          "note": "overlay: two shorts",
+          "sha256": "5920a2321692476cc52159c79627251f1bd5f403473e828f8662acc90181002a"
+        },
+        {
+          "class": "com/mojang/blaze3d/vertex/BufferVertexConsumer",
+          "method": "m_7120_",
+          "desc": "(II)Lcom/mojang/blaze3d/vertex/VertexConsumer;",
+          "note": "light: two shorts",
+          "sha256": "a06327ad2782ea432d043c5a5b214128f6dbc35ee1142acd0d528602745bcb86"
+        },
+        {
+          "class": "com/mojang/blaze3d/vertex/BufferVertexConsumer",
+          "method": "m_85793_",
+          "desc": "(SSI)Lcom/mojang/blaze3d/vertex/VertexConsumer;",
+          "note": "two shorts into the element, if its use and number fit",
+          "sha256": "13a4a3b68dcf2c115c70a2f508a19817fe4c3dca35d4d92b730d818894656b03"
+        },
+        {
+          "class": "com/mojang/blaze3d/vertex/BufferVertexConsumer",
+          "method": "m_5601_",
+          "desc": "(FFF)Lcom/mojang/blaze3d/vertex/VertexConsumer;",
+          "note": "normal: three bytes",
+          "sha256": "bac3b75ab64825cb52422b252695de57359d4c8399bdf4f947ce0104d9f1dd9c"
+        },
+        {
+          "class": "com/mojang/blaze3d/vertex/BufferVertexConsumer",
+          "method": "m_85774_",
+          "desc": "(F)B",
+          "note": "normal as a byte: clamp, times 127, cut",
+          "sha256": "ea3b85f66885a39417f392a81369199fd41d885f3c9ed0c0a1b7bbf293219a64"
+        },
+        {
+          "class": "com/mojang/blaze3d/vertex/DefaultVertexFormat",
+          "method": "<clinit>",
+          "desc": "()V",
+          "note": "the element types the per-step identity checks stand for",
+          "sha256": "5c29b4ce5719f5608939b7136435ddaad0a51fbc6df1287bfc7ddd84ba9501d1"
+        },
+        {
+          "class": "net/irisshaders/iris/vertices/IrisVertexFormats",
+          "method": "<clinit>",
+          "desc": "()V",
+          "note": "Oculus's TERRAIN and ENTITY layouts",
+          "sha256": "941e2d06ca9b16975cf2b930762c366c8297aae8f59825c1e5088ed1b0788912"
+        },
+        {
+          "class": "net/irisshaders/iris/mixin/vertices/MixinBufferBuilder",
+          "method": "m_7120_",
+          "desc": "(II)Lcom/mojang/blaze3d/vertex/VertexConsumer;",
+          "note": "Oculus's uv2(int, int) override in BufferBuilder (calls super): the element path's uv2",
+          "sha256": "4f96adc6b2441543fc7444c7a2bc9c2a075c24b94d866b13efd8dc0fa88841c4"
+        },
+        {
+          "class": "net/irisshaders/iris/mixin/vertices/MixinBufferBuilder",
+          "method": "iris$extendFormat",
+          "desc": "(Lcom/mojang/blaze3d/vertex/VertexFormat;)Lcom/mojang/blaze3d/vertex/VertexFormat;",
+          "note": "which layout a batch gets",
+          "sha256": "e1e41a620f28251ae7f4bbb4ef941b4d4fb3a8f1df62de070496f456d66e55fa"
+        },
+        {
+          "class": "net/irisshaders/iris/mixin/vertices/block_rendering/MixinBufferBuilder_SeparateAo",
+          "method": "vertex",
+          "desc": "(F)F",
+          "note": "SeparateAo's alpha @ModifyVariable at HEAD of m_5954_ (runs before the redirected call)",
+          "sha256": "31b52179e9bcb6884d2b234ef97ca89e9bd525cb25a7de3687665f69e94b3a05"
+        },
+        {
+          "class": "me/jellysquid/mods/sodium/mixin/features/render/immediate/buffer_builder/BufferBuilderMixin",
+          "method": "m_5751_",
+          "desc": "()V",
+          "note": "Embeddium's nextElement overwrite, which the switch calls as the element path does",
+          "sha256": "e3134ca6d0920da5495225ec06158c42b5006fce012151b8a97b66d4c6c5821b"
+        },
+        {
+          "class": "com/mojang/blaze3d/vertex/BufferBuilder",
+          "method": "m_5752_",
+          "desc": "()V",
+          "note": "endVertex: the vertex count, room for the next vertex, the line copy",
+          "sha256": "b84c7728489d73ef909397ceb2f3422279f10eac4ead56b459eee1943fb14e9e"
+        },
+        {
+          "class": "com/mojang/blaze3d/vertex/BufferBuilder",
+          "method": "m_85665_",
+          "desc": "()V",
+          "note": "ensureVertexCapacity: room for one vertex",
+          "sha256": "4b70b3ccf164d9282ad84a06fd2e6ed59ddd62bb21a4472c1fdb9fa354a33999"
+        },
+        {
+          "class": "com/mojang/blaze3d/vertex/BufferBuilder",
+          "method": "m_85722_",
+          "desc": "(I)V",
+          "note": "growth: the same step for a vertex and for a whole cube",
+          "sha256": "e7985d4aa86ec64135972317c2a0e29d09253f1e3d767bd95953240799a36260"
+        },
+        {
+          "class": "com/mojang/blaze3d/vertex/BufferBuilder",
+          "method": "m_85725_",
+          "desc": "(I)I",
+          "note": "the size a buffer grows to",
+          "sha256": "cbcceec39816021cebc7d2c04a35c2cf389c849a2fb6d5646cd5fec4cb27f5fc"
+        },
+        {
+          "class": "net/irisshaders/iris/mixin/vertices/MixinBufferBuilder",
+          "method": "iris$beforeNext",
+          "desc": "(Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V",
+          "note": "ids, empty texture middle and tangent, the count of the quad's vertices",
+          "sha256": "eafc23a5dcf572fbca9b20d65ca0537c56a530ad8cf7f4dc0a9a6f2bee78c055"
+        },
+        {
+          "class": "net/irisshaders/iris/mixin/vertices/MixinBufferBuilder",
+          "method": "fillExtendedData",
+          "desc": "(I)V",
+          "note": "texture middle, face normal and tangent of a finished quad: PartQuads.close",
+          "sha256": "b29292743883cd3c978fbdcb73e68d51fdb9a6777d93d2707fdd50e292d40c19"
+        },
+        {
+          "class": "net/irisshaders/iris/mixin/vertices/MixinBufferBuilder",
+          "method": "putInt",
+          "desc": "(II)V",
+          "note": "a plain write",
+          "sha256": "148a98ab55a8c66a21d34d7d588107add0c482699aa56e94332c96c7fc7f9aab"
+        },
+        {
+          "class": "net/irisshaders/iris/mixin/vertices/MixinBufferBuilder",
+          "method": "iris$onReset",
+          "desc": "(Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V",
+          "note": "clears the vertex count of the quad",
+          "sha256": "d765263e21100b89e7b99646829a1c5cf26746c805863fab33b1e021798c7513"
+        },
+        {
+          "class": "net/irisshaders/iris/mixin/vertices/MixinBufferBuilder",
+          "method": "iris$vertexCount",
+          "desc": "()I",
+          "note": "field reader",
+          "sha256": "3f6146a277443a27d845a7433855d614e5b8547a40a911eb6ef93ef4dffc880d"
+        },
+        {
+          "class": "net/irisshaders/iris/mixin/vertices/MixinBufferBuilder",
+          "method": "iris$extending",
+          "desc": "()Z",
+          "note": "field reader",
+          "sha256": "52efa50c8a068afb940bcbb99140af3feb8f360f3b1904c7b8ef09f307b776e2"
+        },
+        {
+          "class": "net/irisshaders/iris/mixin/vertices/MixinBufferBuilder",
+          "method": "iris$isTerrain",
+          "desc": "()Z",
+          "note": "field reader",
+          "sha256": "7512da60b69386dabed3349099d51198838d6996975ee3114bc5888b93a5f92f"
+        },
+        {
+          "class": "net/irisshaders/iris/mixin/vertices/MixinBufferBuilder",
+          "method": "iris$injectNormalAndUV1",
+          "desc": "()Z",
+          "note": "field reader",
+          "sha256": "ea0f4cb7914062f5db55485879c47b21dec3f681204fd58898895a78ffafa6b1"
+        },
+        {
+          "class": "net/irisshaders/iris/vertices/BufferBuilderPolygonView",
+          "method": "x",
+          "desc": "(I)F",
+          "note": "where Oculus reads a corner of the finished quad",
+          "sha256": "6b8103bc74b5a85af8976459668a96fc2e4e34567e2c20fd6c567a5d54a6e8fe"
+        },
+        {
+          "class": "net/irisshaders/iris/vertices/BufferBuilderPolygonView",
+          "method": "y",
+          "desc": "(I)F",
+          "note": "where Oculus reads a corner of the finished quad",
+          "sha256": "f95d9cf1dc281bdedcac8a8c50d898f8a80144265abce1272388198824566775"
+        },
+        {
+          "class": "net/irisshaders/iris/vertices/BufferBuilderPolygonView",
+          "method": "z",
+          "desc": "(I)F",
+          "note": "where Oculus reads a corner of the finished quad",
+          "sha256": "dca7702837b7e051934449a73cfad0aa1b910ff67fb7dfbf5a3d96067d66d2cc"
+        },
+        {
+          "class": "net/irisshaders/iris/vertices/BufferBuilderPolygonView",
+          "method": "u",
+          "desc": "(I)F",
+          "note": "where Oculus reads a corner of the finished quad",
+          "sha256": "787ac977e543f842f702bd447382ecdaa1f1a4ef8350fad85d0647ad73dee064"
+        },
+        {
+          "class": "net/irisshaders/iris/vertices/BufferBuilderPolygonView",
+          "method": "v",
+          "desc": "(I)F",
+          "note": "where Oculus reads a corner of the finished quad",
+          "sha256": "013615198b933b3e366a57b3b63843a4e3a9687078e68c7e1be5826a434017ca"
+        },
+        {
+          "class": "net/irisshaders/iris/vertices/NormalHelper",
+          "method": "computeFaceNormal",
+          "desc": "(Lorg/joml/Vector3f;Lnet/irisshaders/iris/vertices/views/QuadView;)V",
+          "note": "done by PartQuads.close in the same order",
+          "sha256": "a7351477c4eba9ce3b9541c166ee19ee344c23d23c7db6d7ca274cd927334e68"
+        },
+        {
+          "class": "net/irisshaders/iris/vertices/NormalHelper",
+          "method": "computeTangent",
+          "desc": "(FFFLnet/irisshaders/iris/vertices/views/TriView;)I",
+          "note": "what Oculus calls",
+          "sha256": "02be27eb8c7277f8f1bb55b30efa0ddb7a71139097a0781d26b139e211505042"
+        },
+        {
+          "class": "net/irisshaders/iris/vertices/NormalHelper",
+          "method": "computeTangent",
+          "desc": "(FFFFFFFFFFFFFFFFFF)I",
+          "note": "the same function on plain values, which the switch calls",
+          "sha256": "3744500e52074ee8c1b8c98e7ce8c1b5db22cc081f04676e432bc04f69b547c8"
+        },
+        {
+          "class": "net/irisshaders/iris/vertices/NormalHelper",
+          "method": "rsqrt",
+          "desc": "(F)F",
+          "note": "one over the root, as the tangent uses it",
+          "sha256": "98e12688d5f8c7b6bec8349e3a3a3c625e667052a2807f2d37532145c301b9c3"
+        },
+        {
+          "class": "net/irisshaders/iris/vertices/NormI8",
+          "method": "pack",
+          "desc": "(FFFF)I",
+          "note": "a direction as four bytes",
+          "sha256": "702bfe2575e8dcca5e6ab9107a88434848645337ead85eacdbe790d680670985"
+        },
+        {
+          "class": "net/irisshaders/iris/uniforms/CapturedRenderingState",
+          "method": "getCurrentRenderedEntity",
+          "desc": "()I",
+          "note": "id written into every vertex",
+          "sha256": "d5128da8d6dc270b49d4434dd5dc90508cde3d8076b008431a75cfcbf88550f9"
+        },
+        {
+          "class": "net/irisshaders/iris/uniforms/CapturedRenderingState",
+          "method": "getCurrentRenderedBlockEntity",
+          "desc": "()I",
+          "note": "id written into every vertex",
+          "sha256": "9073b6e3dc739677c34bcb92c66fbdbe579555b4d4b6be038705ba77452b934d"
+        },
+        {
+          "class": "net/irisshaders/iris/uniforms/CapturedRenderingState",
+          "method": "getCurrentRenderedItem",
+          "desc": "()I",
+          "note": "id written into every vertex",
+          "sha256": "7f13695c7989730741d18b878168c0c93b9183c1908aeb1ffe1d35a90bb15666"
+        },
+        {
+          "class": "net/irisshaders/batchedentityrendering/mixin/MixinBufferBuilder_SegmentRendering",
+          "method": "batchedentityrendering$onNext",
+          "desc": "(Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V",
+          "note": "copies the vertex only after splitStrip (the switch stands down then)",
+          "sha256": "bb7c5d33f43b3e6d50ff05f4fc46c7d10af190f2c806e659078d12332800de0f"
+        },
+        {
+          "class": "net/irisshaders/batchedentityrendering/mixin/MixinBufferBuilder_SegmentRendering",
+          "method": "splitStrip",
+          "desc": "()V",
+          "note": "asks for the copy of the last vertex; the switch stands down until it is done",
+          "sha256": "0cb9d9ed6bfc96a178e040fb78d340a2aaede9937ab09d49a7d4644aced4f70f"
+        },
+        {
+          "class": "me/jellysquid/mods/sodium/mixin/features/render/immediate/buffer_builder/BufferBuilderMixin",
+          "method": "onFormatChanged",
+          "desc": "(Lcom/mojang/blaze3d/vertex/VertexFormat;Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V",
+          "note": "Embeddium's cursor table",
+          "sha256": "f40feb8676a6f9991709a2deffb5b45eac0637e980c93807e177dd17b70bf462"
+        },
+        {
+          "class": "dev/djefrey/colorwheel/mixin/mc/BufferBuilderMixin",
+          "method": "injectEmission",
+          "desc": "(Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V",
+          "note": "Colorwheel's endVertex hook: one byte per vertex into the terrain layout of buffers it marked, which the switch writes too",
+          "sha256": "131e6764f45af19b10af2683616871c80a59e553a0edafc1bf765934a9496705",
+          "audit": true
+        }
+      ],
+      "cancel": [],
+      "conversion": "@Inject at the head of ShadeSeparatingSuperByteBuffer.renderInto: while a shader pack is on, the part's vertices are written into Oculus' terrain or entity layout in one go; BufferBuilder gets three methods for that (PartTarget)",
+      "license": "Create / Ponder (MIT), Oculus 1.8.0 (LGPL-3.0), nothing copied but the arithmetic the layout requires; our own classes (bons.furious.patch.create_part_quads)"
+    }
+  }
+}

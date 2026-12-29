@@ -1,0 +1,64 @@
+{
+  "group": "start_class_preload",
+  "keys": {
+    "start_class_preload": {
+      "mod": "minecraft",
+      "kind": "variant",
+      "scripts": [],
+      "since": "1.1.6",
+      "mixins": [
+        "bons.furious.mixin.start_class_preload.SetupOrderClientMixin",
+        "bons.furious.mixin.start_class_preload.SetupOrderServerMixin",
+        "bons.furious.mixin.start_class_preload.StartedClientMixin",
+        "bons.furious.mixin.start_class_preload.StartedServerMixin"
+      ],
+      "guard": [
+        {
+          "class": "net/minecraftforge/client/loading/ClientModLoader",
+          "method": "lambda$begin$1",
+          "desc": "()V",
+          "note": "constructs all mods on ModWorkManager.parallelExecutor()",
+          "sha256": "cb3a71d75bc251d4db6f6eeb9dbd5c2e46c94296b3d1bbae327bc29cb1ae8178"
+        },
+        {
+          "class": "net/minecraftforge/client/loading/ClientModLoader",
+          "method": "startModLoading",
+          "desc": "(Lnet/minecraftforge/fml/ModWorkManager$DrivenExecutor;Ljava/util/concurrent/Executor;)V",
+          "note": "common setup and the steps after it, on the executor it is given",
+          "sha256": "bfbb26b3c146c21c49d7c5d68bde1b27d95b096bc0bb0719b02b18e1c1e1e058"
+        },
+        {
+          "class": "net/minecraftforge/client/loading/ClientModLoader",
+          "method": "finishModLoading",
+          "desc": "(Lnet/minecraftforge/fml/ModWorkManager$DrivenExecutor;Ljava/util/concurrent/Executor;)V",
+          "note": "the last steps, on the executor it is given",
+          "sha256": "bee0c5ec6d18b30e9af01e1fbb06d4282e11af55259af3f59ff37916e3f3e86a"
+        },
+        {
+          "class": "net/minecraftforge/client/loading/ClientModLoader",
+          "method": "onResourceReload",
+          "desc": "(Lnet/minecraft/server/packs/resources/PreparableReloadListener$PreparationBarrier;Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;Lnet/minecraft/util/profiling/ProfilerFiller;Ljava/util/concurrent/Executor;Ljava/util/concurrent/Executor;)Ljava/util/concurrent/CompletableFuture;",
+          "note": "hands over the executor of the resource reload, whatever maxThreads says",
+          "sha256": "18928987962b5da988ed502010e4df32b6ceefec15abc9dd0da0aad94be2b679"
+        },
+        {
+          "class": "net/minecraftforge/server/loading/ServerModLoader",
+          "method": "load",
+          "desc": "()V",
+          "note": "the three calls on a dedicated server",
+          "sha256": "b9d9f7fb0ea74e283cae5c553584f01838863d26060b0db7b0ed7f5f498a25db"
+        },
+        {
+          "class": "net/minecraftforge/server/ServerLifecycleHooks",
+          "method": "handleServerStarted",
+          "desc": "(Lnet/minecraft/server/MinecraftServer;)V",
+          "note": "the server is up",
+          "sha256": "5b6c339b6bb68ffa878c47bb04f5b5399214b123ed92d518a6bc0f0d339d538a"
+        }
+      ],
+      "cancel": [],
+      "conversion": "@Inject HEAD of Minecraft.setOverlay (overlay null) and @Inject RETURN of ServerLifecycleHooks.handleServerStarted: both only end the preload. The work starts in PureMixinPlugin.onLoad (bons.furious.start.StartPreload.begin): a gate in front of Mixin 0.8.5's launch plugin answers for classes Mixin has nothing to do for without its global lock, the classes of a start are recorded, and the next start loads them ahead on up to four threads (Class.forName(name, false, gameLoader)). @ModifyArg / @ModifyVariable on the executor ClientModLoader and ServerModLoader hand to ModLoader: while the switch works the setup steps of the mods run one after another (InOrder); without these the switch stands aside",
+      "license": "Mixin is MIT, ModLauncher LGPL-3.0: used through their classes at run time, no code of either is carried. Idea (load start classes ahead on spare cores): Argentum's public description only"
+    }
+  }
+}

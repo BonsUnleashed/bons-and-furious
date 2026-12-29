@@ -308,3 +308,11 @@ are in upstream-credits.json. The other 1.1.4 switches change Minecraft,
 Forge, Distant Horizons, Oculus, Flywheel, Alex's Caves, Lithostitched,
 Monster Expansion and Sound Physics Remastered, all credited in
 upstream-credits.json (Minecraft and Forge are external dependencies).
+
+Targets added in 1.1.5: Clockwork (potato, priestoffern, mrsterner, fluffy)
+and its library Kelvin (ThePlasticPotato, PriestOfFern), both Apache-2.0, and
+Ponder (simibubi, Pepper, zelophed, MIT). The switches that change them carry
+none of their code, only our own classes and injections; the exact JAR digests
+are in upstream-credits.json. The other 1.1.5 switches change Minecraft,
+Valkyrien Skies and GeckoLib, both credited in upstream-credits.json
+(Minecraft is an external dependency).

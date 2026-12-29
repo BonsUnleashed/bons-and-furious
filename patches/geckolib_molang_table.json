@@ -1,0 +1,53 @@
+{
+  "group": "geckolib_molang_table",
+  "keys": {
+    "geckolib_molang_table_race": {
+      "mod": "geckolib",
+      "scripts": [],
+      "since": "1.1.5",
+      "mixins": [
+        "bons.furious.mixin.geckolib_molang_table.MolangTableMixin"
+      ],
+      "guard": [
+        {
+          "class": "software/bernie/geckolib/core/molang/MolangParser",
+          "method": "<clinit>",
+          "desc": "()V",
+          "note": "VARIABLES = new Object2ObjectOpenHashMap()",
+          "sha256": "d7e2c89efcbec9ea396509f025efa987fdd9faa53ea1cbff428fc990f2ff6673"
+        },
+        {
+          "class": "software/bernie/geckolib/core/molang/MolangParser",
+          "method": "getVariable",
+          "desc": "(Ljava/lang/String;)Lsoftware/bernie/geckolib/core/molang/LazyVariable;",
+          "note": "VARIABLES.computeIfAbsent, called by every thread that parses",
+          "sha256": "121bf254b57740e8ceed760b7ef40966285375e6a1f80a96e0044eb9b12ddbd4"
+        },
+        {
+          "class": "software/bernie/geckolib/core/molang/MolangParser",
+          "method": "register",
+          "desc": "(Lcom/eliotlash/mclib/math/Variable;)V",
+          "note": "VARIABLES.put",
+          "sha256": "884994d172e2f3673e4f6883c081a6624989fe91f652bda696c9d97ef0ff460f"
+        },
+        {
+          "class": "software/bernie/geckolib/core/molang/MolangParser",
+          "method": "parseOneLine",
+          "desc": "(Ljava/lang/String;Lsoftware/bernie/geckolib/core/molang/expressions/MolangCompoundValue;)Lsoftware/bernie/geckolib/core/molang/expressions/MolangValue;",
+          "note": "VARIABLES.containsKey",
+          "sha256": "5fc8a8289dc323ca48bab827ae3d875f42811cf9fe5bf34d20a48eb0bdae0f4d"
+        },
+        {
+          "class": "software/bernie/geckolib/cache/GeckoLibCache",
+          "method": "loadResources",
+          "desc": "(Ljava/util/concurrent/Executor;Lnet/minecraft/server/packs/resources/ResourceManager;Ljava/lang/String;Ljava/util/function/Function;Ljava/util/function/BiConsumer;)Ljava/util/concurrent/CompletableFuture;",
+          "note": "one background task per file",
+          "sha256": "fd2ab8d177eaa4d89ccabe2817cde4412af07d69354a0b83165e969ea0bab0bc"
+        }
+      ],
+      "cancel": [],
+      "conversion": "@Inject after the write of MolangParser.VARIABLES in <clinit>: the table becomes a ConcurrentHashMap with the same content. Runtime flag geckolibMolangTableRace. Helper bons.furious.patch.geckolib_molang_table.VariableTable.",
+      "license": "GeckoLib (MIT): no GeckoLib code is carried"
+    }
+  }
+}

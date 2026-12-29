@@ -1,0 +1,48 @@
+{
+  "group": "biomancy_lazy_mounds",
+  "keys": {
+    "biomancy_lazy_mounds": {
+      "mod": "biomancy",
+      "scripts": [],
+      "since": "1.1.6",
+      "mixins": [
+        "bons.furious.mixin.biomancy_lazy_mounds.MoundInvoker",
+        "bons.furious.mixin.biomancy_lazy_mounds.MoundReadMixin",
+        "bons.furious.mixin.biomancy_lazy_mounds.LazyMoundMixin"
+      ],
+      "guard": [
+        {
+          "class": "com/github/elenterius/biomancy/world/mound/MoundShape$Serializer",
+          "method": "read",
+          "desc": "(Lnet/minecraft/nbt/CompoundTag;)Lcom/github/elenterius/biomancy/world/mound/MoundShape;",
+          "note": "origin and numbers, then MoundGenerator.constructShape",
+          "sha256": "959069ee0e3bf3e583d67076489b6867c3b109eab6d8bf8578964773643e7c23"
+        },
+        {
+          "class": "com/github/elenterius/biomancy/world/mound/MoundShape$Serializer",
+          "method": "write",
+          "desc": "(Lcom/github/elenterius/biomancy/world/mound/MoundShape;)Lnet/minecraft/nbt/CompoundTag;",
+          "note": "writes origin and numbers only",
+          "sha256": "7c1f333846871bd8accb3624269e9aae88b657ec3d462d193b36bf36cbc24165"
+        },
+        {
+          "class": "com/github/elenterius/biomancy/world/mound/MoundGenerator",
+          "method": "genShape",
+          "desc": "(Lnet/minecraft/core/BlockPos;Lcom/github/elenterius/biomancy/world/mound/MoundShape$ProcGenValues;)Lcom/github/elenterius/biomancy/world/mound/MoundShape;",
+          "note": "depends on origin and numbers only: its random source is made from the stored seed",
+          "sha256": "49ac3d56c01e85d93d6ed2a7bd1a89a1389b4fbacb28b67fcb641f3d276d1a90"
+        },
+        {
+          "class": "com/github/elenterius/biomancy/world/mound/MoundShape",
+          "method": "<init>",
+          "desc": "(Lnet/minecraft/core/BlockPos;Ljava/util/List;Ljava/util/List;Lcom/github/elenterius/biomancy/world/mound/MoundShape$ProcGenValues;)V",
+          "note": "two ShapeHierarchy objects, origin, numbers",
+          "sha256": "c8ebb40095bbd5b268e92e59f3370a9a1d8569f93718b6f0b02e0cc1f2fa3200"
+        }
+      ],
+      "cancel": [],
+      "conversion": "MixinExtras @WrapOperation on MoundGenerator.constructShape in MoundShape$Serializer.read (an empty mound through an @Invoker) and on every read of MoundShape.boundingShapes / chamberShapes (computes both first). Runtime flag biomancyLazyMounds. Helper bons.furious.patch.biomancy_lazy_mounds.LazyMounds.",
+      "license": "Biomancy: no Biomancy code is carried"
+    }
+  }
+}

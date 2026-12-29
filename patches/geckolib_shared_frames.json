@@ -1,0 +1,47 @@
+{
+  "group": "geckolib_shared_frames",
+  "keys": {
+    "geckolib_shared_keyframes": {
+      "mod": "geckolib",
+      "scripts": [],
+      "since": "1.1.6",
+      "mixins": [
+        "bons.furious.mixin.geckolib_shared_frames.AnimationsAdapterMixin",
+        "bons.furious.mixin.geckolib_shared_frames.ReloadMixin"
+      ],
+      "guard": [
+        {
+          "class": "software/bernie/geckolib/loading/json/typeadapter/BakedAnimationsAdapter",
+          "method": "buildKeyframeStack",
+          "desc": "(Ljava/util/List;Z)Lsoftware/bernie/geckolib/core/keyframe/KeyframeStack;",
+          "note": "returns fresh lists of Keyframe records that nothing else holds yet",
+          "sha256": "42932c4e3ea5f636bf4c5ed904c7773b826a711064b846f2173e06e7a951aac1"
+        },
+        {
+          "class": "software/bernie/geckolib/loading/json/typeadapter/BakedAnimationsAdapter",
+          "method": "addSplineArgs",
+          "desc": "(Ljava/util/List;)Ljava/util/List;",
+          "note": "replaces frames before the stack is returned",
+          "sha256": "e0ab293ae683f23c4d36b2f97648df8de5b14ad08c7654cb7676aaedf092c002"
+        },
+        {
+          "class": "software/bernie/geckolib/cache/GeckoLibCache",
+          "method": "reload",
+          "desc": "(Lnet/minecraft/server/packs/resources/PreparableReloadListener$PreparationBarrier;Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;Lnet/minecraft/util/profiling/ProfilerFiller;Ljava/util/concurrent/Executor;Ljava/util/concurrent/Executor;)Ljava/util/concurrent/CompletableFuture;",
+          "note": "all animation files are read between its call and the end of the future it returns",
+          "sha256": "7db343ca409441c6e1cae261e2cadea61f3a5b8e58f936494dc388f36e74cf99"
+        },
+        {
+          "class": "software/bernie/geckolib/core/animation/AnimationController",
+          "method": "getAnimationPointAtTick",
+          "desc": "(Ljava/util/List;DZLsoftware/bernie/geckolib/core/object/Axis;)Lsoftware/bernie/geckolib/core/keyframe/AnimationPoint;",
+          "note": "reads the numbers of a frame and asks instanceof Constant; no frame or number is changed",
+          "sha256": "1601e778d81acec850dacec5dc595d28872e424e2470be4ef7f1554cf93f4ac7"
+        }
+      ],
+      "cancel": [],
+      "conversion": "MixinExtras @ModifyReturnValue on BakedAnimationsAdapter.buildKeyframeStack (equal frames and numbers are replaced by the first ones, lists trimmed) and @WrapMethod on GeckoLibCache.reload (life of the table). Runtime flag geckolibSharedKeyframes. Helper bons.furious.patch.geckolib_shared_frames.FrameShare.",
+      "license": "GeckoLib (MIT): no GeckoLib code is carried"
+    }
+  }
+}

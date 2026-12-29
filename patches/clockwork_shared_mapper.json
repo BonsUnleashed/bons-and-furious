@@ -1,0 +1,39 @@
+{
+  "group": "clockwork_shared_mapper",
+  "keys": {
+    "clockwork_shared_json_mapper": {
+      "mod": "vs_clockwork",
+      "scripts": [],
+      "since": "1.1.6",
+      "mixins": [
+        "bons.furious.mixin.clockwork_shared_mapper.DuctMapperMixin"
+      ],
+      "guard": [
+        {
+          "class": "org/valkyrienskies/clockwork/content/logistics/gas/duct/DuctBlockEntity",
+          "method": "<init>",
+          "desc": "(Lnet/minecraft/world/level/block/entity/BlockEntityType;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)V",
+          "note": "objectMapper = registerKotlinModule(new ObjectMapper())",
+          "sha256": "fe4234bec826bd19fc5e04693f5abb16b144cac966b24430a0a988996019613c"
+        },
+        {
+          "class": "org/valkyrienskies/clockwork/content/logistics/gas/duct/DuctBlockEntity",
+          "method": "read",
+          "desc": "(Lnet/minecraft/nbt/CompoundTag;Z)V",
+          "note": "objectMapper.readValue only",
+          "sha256": "04de2110d071772e91ddc3ad10ec33b5c23625841ff266e5d4d660d827a5dd92"
+        },
+        {
+          "class": "org/valkyrienskies/clockwork/content/logistics/gas/duct/DuctBlockEntity",
+          "method": "write",
+          "desc": "(Lnet/minecraft/nbt/CompoundTag;Z)V",
+          "note": "objectMapper.writeValueAsString only",
+          "sha256": "8dcd379144f12a53f6fc6ded2adb57c2a0f7cae34599c06c73d32f8be0f9e201"
+        }
+      ],
+      "cancel": [],
+      "conversion": "MixinExtras @WrapOperation on new ObjectMapper() and ExtensionsKt.registerKotlinModule in DuctBlockEntity.<init>. Runtime flag clockworkSharedJsonMapper. Helper bons.furious.patch.clockwork_shared_mapper.SharedMapper.",
+      "license": "Clockwork: no code is carried"
+    }
+  }
+}

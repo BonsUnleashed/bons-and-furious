@@ -1,0 +1,82 @@
+{
+  "group": "vanilla_light_sections",
+  "keys": {
+    "vanilla_light_section_copies": {
+      "mod": "minecraft",
+      "scripts": [],
+      "since": "1.1.5",
+      "mixins": [
+        "bons.furious.mixin.vanilla_light_sections.SectionMapMixin",
+        "bons.furious.mixin.vanilla_light_sections.TopSectionsMixin"
+      ],
+      "guard": [
+        {
+          "class": "net/minecraft/world/level/lighting/DataLayerStorageMap",
+          "method": "<init>",
+          "desc": "(Lit/unimi/dsi/fastutil/longs/Long2ObjectOpenHashMap;)V",
+          "note": "takes the map over; the table replaces it at the end",
+          "sha256": "b2c4ca68da2c38f8301acb599063d2cad8ec1a262a778140e7ef5cf2c00c1e4b"
+        },
+        {
+          "class": "net/minecraft/world/level/lighting/DataLayerStorageMap",
+          "method": "m_75524_",
+          "desc": "(J)Lnet/minecraft/world/level/chunk/DataLayer;",
+          "note": "copyDataLayer: get and put",
+          "sha256": "89e860e7883ce5131d979b7f48b7c8decc10101ff39ddad37272b62c597cd847"
+        },
+        {
+          "class": "net/minecraft/world/level/lighting/DataLayerStorageMap",
+          "method": "m_75532_",
+          "desc": "(J)Lnet/minecraft/world/level/chunk/DataLayer;",
+          "note": "getLayer: get",
+          "sha256": "2e094d382ff08e888ad49d15cdd06bcf7ac835d2e4e0c81349b027f6eadedf65"
+        },
+        {
+          "class": "net/minecraft/world/level/lighting/DataLayerStorageMap",
+          "method": "m_75535_",
+          "desc": "(J)Lnet/minecraft/world/level/chunk/DataLayer;",
+          "note": "removeLayer: remove",
+          "sha256": "8980ff144d6e303b23f89ae0432a41e51306c893dc5c639ac1ddff5a61be31c7"
+        },
+        {
+          "class": "net/minecraft/world/level/lighting/DataLayerStorageMap",
+          "method": "m_75526_",
+          "desc": "(JLnet/minecraft/world/level/chunk/DataLayer;)V",
+          "note": "setLayer: put",
+          "sha256": "83404a5f4989e68cfbe41b92361535291c2a4d6c83334feed1050d491aa34211"
+        },
+        {
+          "class": "net/minecraft/world/level/lighting/BlockLightSectionStorage$BlockDataLayerStorageMap",
+          "method": "m_5972_",
+          "desc": "()Lnet/minecraft/world/level/lighting/BlockLightSectionStorage$BlockDataLayerStorageMap;",
+          "note": "copy: clone() of the map",
+          "sha256": "c61c28965fb2d11ef047f99ed5a6a1834992f1d4176d4de0762fe1e912d63d93"
+        },
+        {
+          "class": "net/minecraft/world/level/lighting/SkyLightSectionStorage$SkyDataLayerStorageMap",
+          "method": "<init>",
+          "desc": "(Lit/unimi/dsi/fastutil/longs/Long2ObjectOpenHashMap;Lit/unimi/dsi/fastutil/longs/Long2IntOpenHashMap;I)V",
+          "note": "takes the list of highest sections over",
+          "sha256": "2dee750760aab12a810ed31124417ff6a6f766e23786d5636106b11854999067"
+        },
+        {
+          "class": "net/minecraft/world/level/lighting/SkyLightSectionStorage$SkyDataLayerStorageMap",
+          "method": "m_5972_",
+          "desc": "()Lnet/minecraft/world/level/lighting/SkyLightSectionStorage$SkyDataLayerStorageMap;",
+          "note": "copy: clone() of both",
+          "sha256": "18997cee96633c8effb475d1ca26ba4b938118b9b80c2546e829b4fbe45d044b"
+        },
+        {
+          "class": "net/minecraft/world/level/lighting/LayerLightSectionStorage",
+          "method": "m_75790_",
+          "desc": "()V",
+          "note": "swapSectionMap: a copy for the readers after every batch that changed something",
+          "sha256": "edced0cd27e1e1fbbbe8f2db13bbba13eec5e5a271aa35f435f2aa733e50bdc7"
+        }
+      ],
+      "cancel": [],
+      "conversion": "two @Injects at the end of constructors: the map given is replaced by a subclass of its own class whose clone() shares what did not change",
+      "license": "Minecraft (Mojang): no-copy; our own classes (bons.furious.patch.vanilla_light_sections)"
+    }
+  }
+}

@@ -1,0 +1,279 @@
+{
+  "group": "valkyrien_rooms",
+  "keys": {
+    "valkyrien_room_vertices": {
+      "mod": "valkyrienskies",
+      "scripts": [],
+      "since": "1.1.5",
+      "mixins": [
+        "bons.furious.mixin.valkyrien_rooms.VertexMixin",
+        "bons.furious.mixin.valkyrien_rooms.VertexEntryMixin",
+        "bons.furious.mixin.valkyrien_rooms.GraphMixin",
+        "bons.furious.mixin.valkyrien_rooms.RoomListMixin"
+      ],
+      "guard": [
+        {
+          "class": "org/valkyrienskies/core/impl/shadow/DU",
+          "method": "v",
+          "desc": "()V",
+          "note": "the clean-up after every joining or splitting of rooms; its search through all vertices gets one entry or none",
+          "sha256": "462d3fba9596656175c52152803d22c63e92936105f1f4bc94bf380b525b4009"
+        },
+        {
+          "class": "org/valkyrienskies/core/impl/shadow/DA",
+          "method": "e",
+          "desc": "(Lorg/valkyrienskies/core/impl/shadow/DB;)Lorg/valkyrienskies/core/impl/shadow/DG;",
+          "note": "the one place that puts a vertex on the list",
+          "sha256": "6ea4b2f5d462d003e448751ee4f2f38455dd4e6282ffb3629baa9b0889feaa39"
+        },
+        {
+          "class": "org/valkyrienskies/core/impl/shadow/DA",
+          "method": "f",
+          "desc": "(Lorg/valkyrienskies/core/impl/shadow/DB;)V",
+          "note": "the one place that takes a vertex off the list",
+          "sha256": "48461aca943a118355487fec7fa8fe0af4a593ae5285aa4f809783c9d97e595f"
+        },
+        {
+          "class": "org/valkyrienskies/core/impl/shadow/DA",
+          "method": "c",
+          "desc": "()V",
+          "note": "empties the list; nothing calls it",
+          "sha256": "b108c1bb13caa02d65e135a449c44d1119eb1281c35f9d01b7be539e1263d9d4"
+        },
+        {
+          "class": "org/valkyrienskies/core/impl/shadow/DG",
+          "method": "<init>",
+          "desc": "(Lorg/valkyrienskies/core/impl/shadow/DE;)V",
+          "note": "the entry of a vertex; its vertex never changes afterwards",
+          "sha256": "234e17f7d4733b8a6aab7bae658cec173ecbcbca773720550e920aa117eaab64"
+        }
+      ],
+      "cancel": [],
+      "conversion": "the loop over all vertices becomes a look at the vertex itself, which is told when it goes on and off the list",
+      "license": "Valkyrien Skies 2.4.11 / VS core (Apache-2.0); our own classes (bons.furious.patch.valkyrien_rooms)"
+    },
+    "valkyrien_room_sections": {
+      "mod": "valkyrienskies",
+      "scripts": [],
+      "since": "1.1.5",
+      "mixins": [
+        "bons.furious.mixin.valkyrien_rooms.SectionMixin"
+      ],
+      "guard": [
+        {
+          "class": "org/valkyrienskies/core/impl/shadow/DU",
+          "method": "b",
+          "desc": "(IIILjava/lang/Long;)V",
+          "note": "loads a section and cuts it into cubes",
+          "sha256": "6d5ca7886b908026fa75e0b43094c432d6cb38cb0d8568bf5c0e43436ef9429c"
+        },
+        {
+          "class": "org/valkyrienskies/core/impl/shadow/DU",
+          "method": "d",
+          "desc": "(IIILjava/lang/Long;)V",
+          "note": "the same cutting a second time; VS core itself does not call it",
+          "sha256": "62206eb675b93acaabd4793ec93472d9a3465fa54966dd9465f92d17af408b8d"
+        },
+        {
+          "class": "org/valkyrienskies/core/impl/shadow/DU",
+          "method": "a",
+          "desc": "(Lorg/valkyrienskies/core/api/world/connectivity/SparseVoxelPosition;[ILjava/lang/Long;I)Ljava/util/Set;",
+          "note": "one cube: whole, empty or cut into eight",
+          "sha256": "e1669793c4c22bccba254fbd6e1d35bb6c7bd962d3e5208487490afffcb711e1"
+        },
+        {
+          "class": "org/valkyrienskies/core/impl/shadow/DU",
+          "method": "a",
+          "desc": "([IIIIIIII)I",
+          "note": "counts the blocks of one cube, over all 4,096 blocks of the section",
+          "sha256": "c25fe6a45a772e03a4d772d466139ff1cbc142aa69d7640f8d60d1aae729cdf3"
+        },
+        {
+          "class": "org/valkyrienskies/core/impl/shadow/DU",
+          "method": "c",
+          "desc": "(III)V",
+          "note": "unloads a section block by block",
+          "sha256": "572aa29b77d0e5609101df9fab9d51bb1b5841c1567e36c21ef7866e6cd5f3c4"
+        },
+        {
+          "class": "org/valkyrienskies/core/impl/shadow/DU",
+          "method": "b",
+          "desc": "(III)Lorg/valkyrienskies/core/api/world/connectivity/SparseVoxelPosition;",
+          "note": "takes one cube out; the unloading above has the same code inside",
+          "sha256": "73b4913a60c912a9aa33f071999572135d61fefab54ba9ba7c260397a3dcef69"
+        },
+        {
+          "class": "org/valkyrienskies/core/util/datastructures/SparseVoxelOpenHashMap",
+          "method": "findContainingVoxel",
+          "desc": "(III)Lorg/valkyrienskies/core/api/world/connectivity/SparseVoxelPosition;",
+          "note": "which cube a block belongs to: smallest first",
+          "sha256": "10c90b8ff10c6b25ee70edc9d85f5171bce5d70588f7145fe17242cad2c3818c"
+        },
+        {
+          "class": "org/valkyrienskies/core/util/datastructures/SparseVoxelOpenHashMap",
+          "method": "containsKey",
+          "desc": "(III)Z",
+          "note": "the same question",
+          "sha256": "f8091a398ecea52df5ca98da1c4152fa3d9dde3088ff8b2e674a5dfd26f6bc04"
+        },
+        {
+          "class": "org/valkyrienskies/core/api/world/connectivity/SparseVoxelPosition",
+          "method": "equals",
+          "desc": "(Ljava/lang/Object;)Z",
+          "note": "which two cubes are the same",
+          "sha256": "1b71be160d9e9f049ba2500e848ab4de8f2122857d19a97a510ffe1abc1c54a8"
+        },
+        {
+          "class": "org/valkyrienskies/core/api/world/connectivity/SparseVoxelPosition",
+          "method": "hashCode",
+          "desc": "()I",
+          "note": "where a cube is found in the list",
+          "sha256": "e235d12e838f0ab3f04843c32bd95bfc1a35b29132222b03e429a56fa06636bf"
+        },
+        {
+          "class": "org/valkyrienskies/core/api/world/connectivity/SparseVoxelPosition",
+          "method": "modExtent",
+          "desc": "(J)Lorg/valkyrienskies/core/api/world/connectivity/SparseVoxelPosition;",
+          "note": "sets the size of a cube to look for",
+          "sha256": "5d4552103772b53c5f9a2c8d37e9933736c537a2b4dda56fc3a64eadf2a631d5"
+        },
+        {
+          "class": "org/valkyrienskies/core/util/datastructures/SparseVoxelOpenHashMap",
+          "method": "put",
+          "desc": "(Lorg/valkyrienskies/core/api/world/connectivity/SparseVoxelPosition;Ljava/lang/Object;)Ljava/lang/Object;",
+          "note": "keeps the list of cubes by section",
+          "sha256": "1aa5c304bd0ff0edd4131098d14e3517d14b92792c4b7f994daec51cefe25819"
+        },
+        {
+          "class": "org/valkyrienskies/core/util/datastructures/SparseVoxelOpenHashMap",
+          "method": "putCertain",
+          "desc": "(Lorg/valkyrienskies/core/api/world/connectivity/SparseVoxelPosition;Ljava/lang/Object;)Ljava/lang/Object;",
+          "note": "the same",
+          "sha256": "d94d2b62c11dfb591abfed58ff8833408485c3247d294c774851970f658053c1"
+        },
+        {
+          "class": "org/valkyrienskies/core/util/datastructures/SparseVoxelOpenHashMap",
+          "method": "remove",
+          "desc": "(Lorg/valkyrienskies/core/api/world/connectivity/SparseVoxelPosition;)Ljava/lang/Object;",
+          "note": "the same",
+          "sha256": "973f86c6cec1a101f9784c88fb787e9154e23293b28c55812218344a643e5f30"
+        },
+        {
+          "class": "org/valkyrienskies/core/util/datastructures/SparseVoxelOpenHashMap",
+          "method": "removeCertain",
+          "desc": "(Lorg/valkyrienskies/core/api/world/connectivity/SparseVoxelPosition;)Ljava/lang/Object;",
+          "note": "the same",
+          "sha256": "67ded09bdb50433eabe42f9924a9917320cab5d7c4ae031fd419126fb7c8fd07"
+        }
+      ],
+      "cancel": [],
+      "conversion": "counts of all cubes from one pass; the cubes of a section from its own list, in the order of the block-by-block way",
+      "license": "Valkyrien Skies 2.4.11 / VS core (Apache-2.0); our own classes (bons.furious.patch.valkyrien_rooms)"
+    },
+    "valkyrien_room_values": {
+      "mod": "valkyrienskies",
+      "scripts": [],
+      "since": "1.1.5",
+      "mixins": [
+        "bons.furious.mixin.valkyrien_rooms.NodeValuesMixin"
+      ],
+      "guard": [
+        {
+          "class": "org/valkyrienskies/core/impl/shadow/DU$a",
+          "method": "<init>",
+          "desc": "(Lit/unimi/dsi/fastutil/objects/Object2DoubleMap;I)V",
+          "note": "keeps the map it is given",
+          "sha256": "9f1b4cbb54eb307e95193f04e72e5d852eba7868627e0857fba369ecae9c81f2"
+        },
+        {
+          "class": "org/valkyrienskies/core/impl/shadow/DU$a",
+          "method": "a",
+          "desc": "(Lit/unimi/dsi/fastutil/objects/Object2DoubleMap;I)Lorg/valkyrienskies/core/impl/shadow/DU$a;",
+          "note": "makes a new one",
+          "sha256": "6c33c5ff14afbecd26a0d56f080e96eca50da56efb9211a3c96f4a0ad69e7f8f"
+        },
+        {
+          "class": "org/valkyrienskies/core/impl/shadow/DU$a",
+          "method": "a",
+          "desc": "(Ljava/lang/Object;Ljava/lang/Object;)Lorg/valkyrienskies/core/impl/shadow/DU$a;",
+          "note": "the sums of two parts of a tree, replaced",
+          "sha256": "e5190682405570f71e9c2a49dea8ec51a71156e5d2ed990e2d8099f092dced37"
+        },
+        {
+          "class": "org/valkyrienskies/core/impl/shadow/DU$a",
+          "method": "a",
+          "desc": "(Lorg/valkyrienskies/core/api/world/connectivity/DoubleAugmentation;)D",
+          "note": "reads one value",
+          "sha256": "ffa0345b66bb912415d4b6581f5df0ed962b0aa00946369274d7f13c0810676d"
+        },
+        {
+          "class": "org/valkyrienskies/core/impl/shadow/DU$a",
+          "method": "equals",
+          "desc": "(Ljava/lang/Object;)Z",
+          "note": "compares two maps",
+          "sha256": "473074978569c06777fa219ee82f06865ce4c647f89759cffb4740fa90892f3e"
+        },
+        {
+          "class": "org/valkyrienskies/core/impl/shadow/DU",
+          "method": "a",
+          "desc": "(Lorg/valkyrienskies/core/api/world/connectivity/DoubleAugmentation;IIID)V",
+          "note": "writes a value: into a copy",
+          "sha256": "e494044ae657ac4ed3852d6abe1fe5cb2abd0f3370e5a59dee56e5e972cdbc97"
+        },
+        {
+          "class": "org/valkyrienskies/core/impl/shadow/DU",
+          "method": "a",
+          "desc": "(Lorg/valkyrienskies/core/api/world/connectivity/DoubleAugmentation;IIIJD)V",
+          "note": "writes a value: into a copy",
+          "sha256": "7631a41d915e52f3e2e5039cafa4e4cedbeeb614918a4b9d7537fd7e0f0ce452"
+        },
+        {
+          "class": "org/valkyrienskies/core/impl/shadow/DU",
+          "method": "a",
+          "desc": "(Lorg/valkyrienskies/core/api/world/connectivity/DoubleAugmentation;IIILjava/util/function/DoubleUnaryOperator;)V",
+          "note": "changes a value: in a copy",
+          "sha256": "40686c7410311f27083fde7066645d52e817494834408cb172339c26fd426baa"
+        },
+        {
+          "class": "org/valkyrienskies/core/impl/shadow/DU",
+          "method": "b",
+          "desc": "(Lorg/valkyrienskies/core/api/world/connectivity/DoubleAugmentation;III)V",
+          "note": "removes a value: from a copy",
+          "sha256": "c51ba872ffc0b30b28f479c69a884c13371d95e4d4ae81ae8630b155c79eb56e"
+        }
+      ],
+      "cancel": [],
+      "conversion": "the hash map of every tree node becomes a small array with shared names; every sum is computed with the same two numbers in the same order",
+      "license": "Valkyrien Skies 2.4.11 / VS core (Apache-2.0); our own classes (bons.furious.patch.valkyrien_rooms)"
+    },
+    "valkyrien_room_events": {
+      "mod": "valkyrienskies",
+      "scripts": [],
+      "since": "1.1.5",
+      "mixins": [
+        "bons.furious.mixin.valkyrien_rooms.ClientRoomEventsMixin",
+        "bons.furious.mixin.valkyrien_rooms.RoomEventsAccessor",
+        "bons.furious.mixin.valkyrien_rooms.RoomGraphsAccessor"
+      ],
+      "guard": [
+        {
+          "class": "org/valkyrienskies/core/impl/game/ships/ShipObjectClientWorld",
+          "method": "postTick",
+          "desc": "()V",
+          "note": "the client tick of Valkyrien Skies; our hook runs after it",
+          "sha256": "78310ce37ff60430a6c4ec2025e1282520e90ccb0915b6652e1cebf1ecfda3b6"
+        },
+        {
+          "class": "org/valkyrienskies/core/impl/shadow/DU",
+          "method": "a",
+          "desc": "()Lkotlin/Pair;",
+          "note": "reads and empties the notes; only the server calls it",
+          "sha256": "74c6cddbbbe629aafffb10d174a779a4547420851c33eba0f4cb157d83255ef6"
+        }
+      ],
+      "cancel": [],
+      "conversion": "one @Inject at the end of the client tick empties the two sets of notes of every graph of the client",
+      "license": "Valkyrien Skies 2.4.11 / VS core (Apache-2.0); our own classes (bons.furious.patch.valkyrien_rooms)"
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "group": "jei_shared_tags",
+  "keys": {
+    "jei_shared_item_tags": {
+      "mod": "jei",
+      "scripts": [],
+      "since": "1.1.6",
+      "mixins": [
+        "bons.furious.mixin.jei_shared_tags.TypedItemStackTagMixin",
+        "bons.furious.mixin.jei_shared_tags.NormalizedTypedItemStackTagMixin",
+        "bons.furious.mixin.jei_shared_tags.FullTypedItemStackTagMixin"
+      ],
+      "guard": [
+        {
+          "class": "mezz/jei/common/ingredients/itemStacks/TypedItemStack",
+          "method": "create",
+          "desc": "(Lnet/minecraft/world/item/ItemStack;)Lmezz/jei/api/ingredients/ITypedIngredient;",
+          "note": "copyTag of the stack's tag, handed to one of the two constructors only",
+          "sha256": "5f6373ef60c5a86878e15ad9c75899b0a45c372059a53aca2df1843e7efe3398"
+        },
+        {
+          "class": "mezz/jei/common/ingredients/itemStacks/NormalizedTypedItemStack",
+          "method": "<init>",
+          "desc": "(Lnet/minecraft/core/Holder;Lnet/minecraft/nbt/CompoundTag;)V",
+          "note": "tag = copyTag(tag)",
+          "sha256": "cdae4c8853425348a7405f8e6dde562de7df046f42b5628070f81a69fdc3c83a"
+        },
+        {
+          "class": "mezz/jei/common/ingredients/itemStacks/NormalizedTypedItemStack",
+          "method": "createItemStackUncached",
+          "desc": "()Lnet/minecraft/world/item/ItemStack;",
+          "note": "gives a copy of the tag away, never the tag",
+          "sha256": "80c5279e4d674365a737428952063fcc3f25810561ab64d67ae62ba1fb672668"
+        },
+        {
+          "class": "mezz/jei/common/ingredients/itemStacks/FullTypedItemStack",
+          "method": "<init>",
+          "desc": "(Lnet/minecraft/core/Holder;Lnet/minecraft/nbt/CompoundTag;I)V",
+          "note": "tag = copyTag(tag)",
+          "sha256": "5d78cc414e26c344aed79510a88e19ae19a42f900fc6f6a1b07b2e3a7ef809bd"
+        },
+        {
+          "class": "mezz/jei/common/ingredients/itemStacks/FullTypedItemStack",
+          "method": "createItemStackUncached",
+          "desc": "()Lnet/minecraft/world/item/ItemStack;",
+          "note": "gives a copy of the tag away, never the tag",
+          "sha256": "e741e93a9b4ab898425eac8e604a24b49d8db584e9d95c4a9a894e80e635df23"
+        },
+        {
+          "class": "mezz/jei/common/ingredients/itemStacks/FullTypedItemStack",
+          "method": "normalize",
+          "desc": "(Lmezz/jei/api/ingredients/IIngredientHelper;)Lmezz/jei/common/ingredients/itemStacks/TypedItemStack;",
+          "note": "hands the tag to NormalizedTypedItemStack.create only",
+          "sha256": "c16c9757fceae8404ce8398ade94abd7a9cb8d62418207b03a888b2c52c47e3e"
+        }
+      ],
+      "cancel": [],
+      "conversion": "MixinExtras @WrapOperation on the copyTag calls of TypedItemStack.create(ItemStack), NormalizedTypedItemStack.<init> and FullTypedItemStack.<init>: an identical tag that is already stored is used instead of a new copy. Runtime flag jeiSharedItemTags. Helper bons.furious.patch.jei_shared_tags.TagShare.",
+      "license": "JEI (MIT): no JEI code is carried"
+    }
+  }
+}

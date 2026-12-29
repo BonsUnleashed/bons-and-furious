@@ -1,0 +1,130 @@
+{
+  "group": "vanilla_poi_range",
+  "keys": {
+    "vanilla_poi_search_bounds": {
+      "mod": "minecraft",
+      "scripts": [],
+      "since": "1.1.5",
+      "mixins": [
+        "bons.furious.mixin.vanilla_poi_range.PoiSearchBoundsMixin",
+        "bons.furious.mixin.vanilla_poi_range.SectionStorageRead"
+      ],
+      "guard": [
+        {
+          "class": "net/minecraft/world/entity/ai/village/poi/PoiManager",
+          "method": "m_27166_",
+          "desc": "(Ljava/util/function/Predicate;Lnet/minecraft/core/BlockPos;ILnet/minecraft/world/entity/ai/village/poi/PoiManager$Occupancy;)Ljava/util/stream/Stream;",
+          "note": "getInSquare: every chunk of the square through getInChunk, then the x and z filter",
+          "sha256": "b5e69ec3364d4ae83ab48f6fc572c703784dfce7fb43d5dc1a6ee346f320a81f"
+        },
+        {
+          "class": "net/minecraft/world/entity/ai/village/poi/PoiManager",
+          "method": "m_217935_",
+          "desc": "(Ljava/util/function/Predicate;Lnet/minecraft/world/entity/ai/village/poi/PoiManager$Occupancy;Lnet/minecraft/world/level/ChunkPos;)Ljava/util/stream/Stream;",
+          "note": "the function that turns a chunk into its records: getInChunk and nothing else",
+          "sha256": "19ff5cbbc222846152c06d75061cf20fbdd90719ccda98ef3751da8d51fc86f1"
+        },
+        {
+          "class": "net/minecraft/world/entity/ai/village/poi/PoiManager",
+          "method": "m_217968_",
+          "desc": "(Lnet/minecraft/core/BlockPos;ILnet/minecraft/world/entity/ai/village/poi/PoiRecord;)Z",
+          "note": "the filter of getInSquare: x and z at most the distance away",
+          "sha256": "fd84267420129025c259a5e3115f4ba20b90d0c4ec5b86962df43a48895ab65a"
+        },
+        {
+          "class": "net/minecraft/world/entity/ai/village/poi/PoiManager",
+          "method": "m_27181_",
+          "desc": "(Ljava/util/function/Predicate;Lnet/minecraft/core/BlockPos;ILnet/minecraft/world/entity/ai/village/poi/PoiManager$Occupancy;)Ljava/util/stream/Stream;",
+          "note": "getInRange: getInSquare, then the filter of the ball",
+          "sha256": "66b2486ae45ed5f45a5bf121c679b8fa485dba259aad6e0e7e56166f63d13f3c"
+        },
+        {
+          "class": "net/minecraft/world/entity/ai/village/poi/PoiManager",
+          "method": "m_217903_",
+          "desc": "(Lnet/minecraft/core/BlockPos;ILnet/minecraft/world/entity/ai/village/poi/PoiRecord;)Z",
+          "note": "the filter of getInRange: squared distance at most the squared search distance",
+          "sha256": "6286f297ae50af4957983db7f41d4ded8defc4c79bc7e6c6c220e0e79ebec912"
+        },
+        {
+          "class": "net/minecraft/world/entity/ai/village/poi/PoiManager",
+          "method": "m_27117_",
+          "desc": "(Ljava/util/function/Predicate;Lnet/minecraft/world/level/ChunkPos;Lnet/minecraft/world/entity/ai/village/poi/PoiManager$Occupancy;)Ljava/util/stream/Stream;",
+          "note": "getInChunk: getOrLoad of every section from the lowest to the highest, the records of those that exist",
+          "sha256": "2ecfb0276ee640074aca48b1e9c81882cf1bc1b33ecf2f3f2b039c46675b7cf5"
+        },
+        {
+          "class": "net/minecraft/world/entity/ai/village/poi/PoiManager",
+          "method": "m_217919_",
+          "desc": "(Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Holder;)V",
+          "note": "add: a record is filed in the section its position lies in",
+          "sha256": "5198726f99f8cb3b2cb6ac6bb2a7f62086ed3d00fce38a272e32b672d1b5753e"
+        },
+        {
+          "class": "net/minecraft/world/entity/ai/village/poi/PoiSection",
+          "method": "m_27304_",
+          "desc": "(Ljava/util/function/Predicate;Lnet/minecraft/world/entity/ai/village/poi/PoiManager$Occupancy;)Ljava/util/stream/Stream;",
+          "note": "the records of one section; changes nothing",
+          "sha256": "5596a7cd19d3bd15962253d015ab3ba58464c99748394663f99bf952b7ce8b8d"
+        },
+        {
+          "class": "net/minecraft/world/level/chunk/storage/SectionStorage",
+          "method": "m_63823_",
+          "desc": "(J)Ljava/util/Optional;",
+          "note": "getOrLoad: reads the whole column from disk when the section is not in memory",
+          "sha256": "8ff1a8cf1c8039bb9aba2b0fa6fc5f021d406d7e868d7e35eb28b5876709b46f"
+        },
+        {
+          "class": "org/valkyrienskies/mod/mixin/feature/poi/MixinPOIManager",
+          "method": "m_27166_",
+          "desc": "(Ljava/util/function/Predicate;Lnet/minecraft/core/BlockPos;ILnet/minecraft/world/entity/ai/village/poi/PoiManager$Occupancy;)Ljava/util/stream/Stream;",
+          "audit": true,
+          "note": "its getInSquare: the same square, then the columns of every loaded ship in range, through getInChunk",
+          "sha256": "ef9848b398e031b6a30d9ca6239ce234fe2767b7c8ebc4a09d8381bc2acd837f"
+        },
+        {
+          "class": "org/valkyrienskies/mod/mixin/feature/poi/MixinPOIManager",
+          "method": "lambda$getInSquare$0",
+          "desc": "(Ljava/util/function/Predicate;Lnet/minecraft/world/entity/ai/village/poi/PoiManager$Occupancy;Lnet/minecraft/world/level/ChunkPos;)Ljava/util/stream/Stream;",
+          "audit": true,
+          "note": "getInChunk and nothing else",
+          "sha256": "aaa33268dea4e7c4d39b9962da37208feeca8ea7cf36d4bca66b22e33c5f4f1c"
+        },
+        {
+          "class": "org/valkyrienskies/mod/mixin/feature/poi/MixinPOIManager",
+          "method": "lambda$getInSquare$1",
+          "desc": "(Lnet/minecraft/core/BlockPos;ILnet/minecraft/world/entity/ai/village/poi/PoiRecord;)Z",
+          "audit": true,
+          "note": "its filter: x and z of the place in the world",
+          "sha256": "9c7bec4144f8b6d83da1d5413cc70a9514e93b84800c93c4a1032c141eb01842"
+        },
+        {
+          "class": "org/valkyrienskies/mod/mixin/feature/poi/MixinPOIManager",
+          "method": "onGetInRange",
+          "desc": "(Ljava/util/stream/Stream;Ljava/util/function/Predicate;Lcom/llamalad7/mixinextras/injector/wrapoperation/Operation;Lnet/minecraft/core/BlockPos;I)Ljava/util/stream/Stream;",
+          "audit": true,
+          "note": "replaces the filter of the ball by the next line",
+          "sha256": "d9ba00c1c3fbb739d7f8635bb1db435ed70b714ea6799fcaf7bfa9b9c0ab462a"
+        },
+        {
+          "class": "org/valkyrienskies/mod/mixin/feature/poi/MixinPOIManager",
+          "method": "lambda$onGetInRange$2",
+          "desc": "(Lnet/minecraft/core/BlockPos;ILnet/minecraft/world/entity/ai/village/poi/PoiRecord;)Z",
+          "audit": true,
+          "note": "squared distance of the place in the world, at most the squared search distance",
+          "sha256": "1274b843e5365c33cc1eb5af54d9fcd4b7b07dd163529994d1a8bc367aa652e2"
+        },
+        {
+          "class": "org/valkyrienskies/mod/common/world/POIChunkSearcher",
+          "method": "getWorldPos",
+          "desc": "(Lnet/minecraft/world/entity/ai/village/poi/PoiRecord;Lnet/minecraft/world/level/Level;)Lnet/minecraft/world/phys/Vec3;",
+          "audit": true,
+          "note": "VSGameUtils.toWorldCoordinates of the record's position",
+          "sha256": "36abc31634f6e0f7f7b3894026dc1a5ca3721e56a0c0361ed789179b69157405"
+        }
+      ],
+      "cancel": [],
+      "conversion": "two MixinExtras @WrapOperations in PoiManager (the getInSquare call of getInRange, the flatMap call of getInSquare; priority 1500, also over Valkyrien Skies' @Overwrite) + an @Invoker/@Accessor on SectionStorage; not applied while Radium's own mixin.ai.poi is (PoiRangePlugin)",
+      "license": "Minecraft (Mojang): no-copy; our own logic (bons.furious.patch.vanilla_poi_range). Valkyrien Skies 2 (Apache-2.0): called, no code carried"
+    }
+  }
+}

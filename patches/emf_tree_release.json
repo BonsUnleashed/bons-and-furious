@@ -1,0 +1,46 @@
+{
+  "group": "emf_tree_release",
+  "keys": {
+    "emf_expression_tree_release": {
+      "mod": "entity_model_features",
+      "scripts": [],
+      "since": "1.1.6",
+      "mixins": [
+        "bons.furious.mixin.emf_tree_release.CompiledTreeMixin"
+      ],
+      "guard": [
+        {
+          "class": "traben/entity_model_features/models/animation/math/asm/ASMParser",
+          "method": "compileOrNull",
+          "desc": "(Ltraben/entity_model_features/models/animation/math/expression_tree/OldEMFAnimationHandler;Ltraben/entity_model_features/models/animation/math/asm/ASMVariableHandler;)Ltraben/entity_model_features/models/animation/math/asm/ASMParser$ASMExecutor;",
+          "note": "reads oldAnimLines line by line before it returns; the executor keeps the handler for the text of an error only",
+          "sha256": "1a19102d5ca6c15b2e750a3fb0e65f8fe4f3d212ecd46b7dc7cd75003b77be12"
+        },
+        {
+          "class": "traben/entity_model_features/models/animation/math/expression_tree/OldEMFAnimationHandler",
+          "method": "animateInner",
+          "desc": "([Lnet/minecraft/client/model/geom/ModelPart;)V",
+          "note": "the interpreter: reads oldAnimLines, runs only for a model that was not compiled",
+          "sha256": "a53ab170baa9fa9153ae02c9932314ca535c0c1982e74f2352850a252babde9d"
+        },
+        {
+          "class": "traben/entity_model_features/models/animation/math/expression_tree/OldEMFAnimationHandler",
+          "method": "finishAndValidate",
+          "desc": "()Z",
+          "note": "reads oldAnimLines, called only for a model that was not compiled",
+          "sha256": "2c0c491ac9880ad8378c22c2f2516f311c354688510bf6a9333b436fdb88fffd"
+        },
+        {
+          "class": "traben/entity_model_features/models/animation/EMFAnimationHandler",
+          "method": "toString",
+          "desc": "()Ljava/lang/String;",
+          "note": "model name and class name only",
+          "sha256": "8bc6361eaea5230b80b6c1a00e25e524703482ed4ee7b745b27f5f1fc85f85b3"
+        }
+      ],
+      "cancel": [],
+      "conversion": "@Inject at RETURN of ASMParser.compileOrNull: a compiled handler's oldAnimLines is cleared. Runtime flag emfExpressionTreeRelease. Helper bons.furious.patch.emf_tree_release.TreeRelease.",
+      "license": "EMF (LGPL-3.0): no EMF code is carried"
+    }
+  }
+}

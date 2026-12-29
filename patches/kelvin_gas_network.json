@@ -1,0 +1,144 @@
+{
+  "group": "kelvin_gas_network",
+  "keys": {
+    "kelvin_gas_solver": {
+      "mod": "vs_clockwork",
+      "scripts": [],
+      "since": "1.1.5",
+      "mixins": [
+        "bons.furious.mixin.kelvin_gas_network.JacobiSolverMixin"
+      ],
+      "guard": [
+        {
+          "class": "org/valkyrienskies/kelvin/impl/solvers/JacobiSolver",
+          "method": "step",
+          "desc": "(Lorg/valkyrienskies/kelvin/api/DuctNetwork;I)V",
+          "note": "the ten rounds of one tick, replaced by GasSolver",
+          "sha256": "282610b05decb92c36800c5d905dc1979f6327783130e8e90745adf1f506f1c9"
+        },
+        {
+          "class": "org/valkyrienskies/kelvin/impl/solvers/JacobiSolver",
+          "method": "step$addOutWanted",
+          "desc": "(Ljava/util/HashMap;Lorg/valkyrienskies/kelvin/api/DuctNodePos;Lorg/valkyrienskies/kelvin/api/GasType;D)V",
+          "note": "adds a wanted flow to what a node is asked for",
+          "sha256": "6606482a394fb04901c6456ef858f7e69a03b1afed8c51ba63b3416e47530c81"
+        },
+        {
+          "class": "org/valkyrienskies/kelvin/util/GasPhysics",
+          "method": "mixtureCapacity",
+          "desc": "(Ljava/util/Map;)D",
+          "note": "heat capacity of the gases",
+          "sha256": "484affafb012b1d4f0bfdf02586d63ce48f401abd7be6e2d63d104bcacf80dbc"
+        },
+        {
+          "class": "org/valkyrienskies/kelvin/util/GasPhysics",
+          "method": "mixtureR",
+          "desc": "(Ljava/util/Map;)D",
+          "note": "gas constant of the mixture",
+          "sha256": "b2f78a00a003cb2c7532a6f9ad30bcd0d2105d5f0f067a8eea107b4a9a8d16b4"
+        },
+        {
+          "class": "org/valkyrienskies/kelvin/util/GasPhysics",
+          "method": "calcPressureFromGamma",
+          "desc": "(Ljava/util/Map;DD)D",
+          "note": "pressure from mass, volume and temperature",
+          "sha256": "2faf8e162471bf150f8520097c1b23b5451799b66b273f7ea67e36050fe3a483"
+        },
+        {
+          "class": "org/valkyrienskies/kelvin/util/GasPhysics",
+          "method": "gammaMix",
+          "desc": "(Ljava/util/Map;)D",
+          "note": "ratio of the heat capacities",
+          "sha256": "19d0fd4a6c98e230714de120a242e2e1a7cc18318ec2d3fb020a62bd4f0f6bc5"
+        },
+        {
+          "class": "org/valkyrienskies/kelvin/util/GasPhysics",
+          "method": "mdotChoked",
+          "desc": "(Ljava/util/Map;DDDD)D",
+          "note": "the most that passes an opening",
+          "sha256": "66060e07762d5351e66b14e5dd535e6d952e316322df3f031a252be5f5cb4680"
+        },
+        {
+          "class": "org/valkyrienskies/kelvin/util/GasPhysics",
+          "method": "mdotChoked$default",
+          "desc": "(Lorg/valkyrienskies/kelvin/util/GasPhysics;Ljava/util/Map;DDDDILjava/lang/Object;)D",
+          "note": "with the flow coefficient 0.8",
+          "sha256": "b270d0f50c22881d70b90c14a4463ad6e3fede84c9c683058377ab3a0ff3d847"
+        },
+        {
+          "class": "org/valkyrienskies/kelvin/util/GasPhysics",
+          "method": "dynamicViscosityAverage",
+          "desc": "(Ljava/util/HashMap;D)D",
+          "note": "weighted viscosity",
+          "sha256": "d08b4b7911603f522c14e7a836b552b93b1d8f56c9766142c8e900de13dcf18b"
+        },
+        {
+          "class": "org/valkyrienskies/kelvin/util/GasPhysics",
+          "method": "heatConductivityAverage",
+          "desc": "(Ljava/util/HashMap;DD)D",
+          "note": "weighted heat conductivity",
+          "sha256": "3f0d199dc0b2425bcf99e954ed44d8dfa10f32e1fb16c651fcade741547f85be"
+        },
+        {
+          "class": "org/valkyrienskies/kelvin/util/GasPhysics",
+          "method": "calculateFlow",
+          "desc": "(DDDDDDDDD)D",
+          "note": "called, not replaced: no state, no side effects",
+          "sha256": "a65102addd89b3e148b2d0bcfa6119e71376c275f3b46452d3bf3da921df1548"
+        },
+        {
+          "class": "org/valkyrienskies/kelvin/impl/DuctNetworkServer$NodeDelta",
+          "method": "<init>",
+          "desc": "(Ljava/util/HashMap;DILkotlin/jvm/internal/DefaultConstructorMarker;)V",
+          "note": "changes are collected in a new HashMap of the standard size: the order in which they are applied",
+          "sha256": "3b25cd6e18f78f24d98a1f0f3542bfda964f18e60c32154169e9b6229b28c139"
+        },
+        {
+          "class": "org/valkyrienskies/kelvin/impl/DuctNodeInfo",
+          "method": "<init>",
+          "desc": "(Lorg/valkyrienskies/kelvin/api/NodeBehaviorType;DDLjava/util/HashMap;DIDDDDD)V",
+          "note": "the state of a node that has none yet",
+          "sha256": "02e9412e793c9059738b2532cb5b580cfac5399669c1508ca181cf9df99c97f9"
+        },
+        {
+          "class": "org/valkyrienskies/kelvin/impl/DuctNodeInfo",
+          "method": "<init>",
+          "desc": "(Lorg/valkyrienskies/kelvin/api/NodeBehaviorType;DDLjava/util/HashMap;DIDDDDDILkotlin/jvm/internal/DefaultConstructorMarker;)V",
+          "note": "the values it starts with when Kelvin makes it",
+          "sha256": "1468590583002f53c806df2e8654f5fbabb52923a8bb25f1895f8dd3dd3f23eb"
+        }
+      ],
+      "cancel": [],
+      "conversion": "@Inject at the head of JacobiSolver.step, cancelled when GasSolver did the tick; a network it does not model runs through Kelvin's own method",
+      "license": "Kelvin (Apache-2.0): the arithmetic of the solver is Kelvin's, rewritten on arrays (bons.furious.patch.kelvin_gas_network)"
+    },
+    "kelvin_hash_codes": {
+      "mod": "vs_clockwork",
+      "scripts": [],
+      "since": "1.1.5",
+      "mixins": [
+        "bons.furious.mixin.kelvin_gas_network.DuctNodePosHashMixin",
+        "bons.furious.mixin.kelvin_gas_network.GasTypeHashMixin"
+      ],
+      "guard": [
+        {
+          "class": "org/valkyrienskies/kelvin/api/GasType",
+          "method": "hashCode",
+          "desc": "()I",
+          "note": "hash of nine final fields",
+          "sha256": "a02fb0e26e371efe6f2489558e28d7f0bf06cc632a342005d8f55fc67aaec743"
+        },
+        {
+          "class": "org/valkyrienskies/kelvin/api/DuctNodePos",
+          "method": "hashCode",
+          "desc": "()I",
+          "note": "hash of four final fields",
+          "sha256": "ab0ff04775837caa70fdee895f190e330b2385e1f0604ec006fab22395e8b0d4"
+        }
+      ],
+      "cancel": [],
+      "conversion": "@Overwrite of two hashCode methods over final fields: the same number, kept after the first time",
+      "license": "Kelvin (Apache-2.0): the hash of its data classes"
+    }
+  }
+}
