@@ -1,0 +1,25 @@
+{
+  "group": "immersiveengineering_vein_names",
+  "keys": {
+    "immersiveengineering_shared_vein_names": {
+      "mod": "immersiveengineering",
+      "scripts": [],
+      "since": "1.1.6",
+      "mixins": [
+        "bons.furious.mixin.immersiveengineering_vein_names.VeinReadMixin"
+      ],
+      "guard": [
+        {
+          "class": "blusunrize/immersiveengineering/api/excavator/MineralVein",
+          "method": "readFromNBT",
+          "desc": "(Lnet/minecraft/nbt/CompoundTag;)Lblusunrize/immersiveengineering/api/excavator/MineralVein;",
+          "note": "one ResourceLocation.parse(String) per vein, stored in the final field mineralName; a name that cannot be parsed gives null for the vein",
+          "sha256": "5f2a9886d67affaf7c6080d4ea116589dafddbc6efea15bcf6d105f0bb68d45f"
+        }
+      ],
+      "cancel": [],
+      "conversion": "MixinExtras @WrapOperation on ResourceLocation.parse(String) in MineralVein.readFromNBT. Runtime flag immersiveengineeringSharedVeinNames. Helper bons.furious.patch.immersiveengineering_vein_names.VeinNames.",
+      "license": "Immersive Engineering: no code is carried"
+    }
+  }
+}

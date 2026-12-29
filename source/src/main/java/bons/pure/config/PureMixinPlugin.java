@@ -33,6 +33,11 @@ public final class PureMixinPlugin implements IMixinConfigPlugin {
     public void onLoad(String mixinPackage) {
         PureConfig.load();
         Guards.load();
+        try {
+            bons.furious.start.StartPreload.begin();      // start_class_preload: once per game start
+        } catch (LinkageError e) {
+            LOGGER.debug("Bons and Furious: start_class_preload is not available here ({})", e.toString());
+        }
     }
 
     @Override

@@ -1,0 +1,208 @@
+{
+  "group": "distanthorizons_frame",
+  "keys": {
+    "distanthorizons_fog_color_once": {
+      "mod": "distanthorizons",
+      "scripts": [],
+      "since": "1.1.4",
+      "mixins": [
+        "bons.furious.mixin.distanthorizons_frame.FogColorCallMixin",
+        "bons.furious.mixin.distanthorizons_frame.FogColorWatchMixin"
+      ],
+      "guard": [
+        {
+          "class": "com/seibel/distanthorizons/common/wrappers/minecraft/MinecraftRenderWrapper_neoforge",
+          "method": "getFogColor",
+          "desc": "(F)Ljava/awt/Color;",
+          "note": "calls FogRenderer.setupColor with distance 1, then returns RenderSystem's shader fog colour, which setupColor does not set",
+          "sha256": "ce7321ba24d1eb7f84005491d1673a730fc440801098418b3a83da3d793ef7f8"
+        },
+        {
+          "class": "net/minecraft/client/renderer/FogRenderer",
+          "method": "setupColor",
+          "desc": "(Lnet/minecraft/client/Camera;FLnet/minecraft/client/multiplayer/ClientLevel;IF)V",
+          "note": "reads the camera, the level and the clock (the clock only under water); writes the three fog colours, the biome fade state (under water) and the clear colour",
+          "sha256": "598e42adc26b842f33f028341743f3825216ceef077361db5f5a025857889f82"
+        },
+        {
+          "class": "net/neoforged/neoforge/client/ClientHooks",
+          "method": "getFogColor",
+          "desc": "(Lnet/minecraft/client/Camera;FLnet/minecraft/client/multiplayer/ClientLevel;IFFFF)Lorg/joml/Vector3f;",
+          "note": "the fluid around the camera, then ViewportEvent.ComputeFogColor on the game bus",
+          "sha256": "85750e0d0db1ddb625802155aade955ce3f9f35ab7db3b6a3b24539637e03f32"
+        },
+        {
+          "class": "net/irisshaders/iris/mixin/MixinFogRenderer",
+          "method": "render",
+          "desc": "(Lnet/minecraft/client/Camera;FLnet/minecraft/client/multiplayer/ClientLevel;IFLorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V",
+          "note": "audited: stores the colour for the shader pack",
+          "audit": true,
+          "sha256": "d5c9c213cbdcc66abe8cf16d62508b8b217abed94b9664e03fc5a47f40e172dd"
+        },
+        {
+          "class": "org/embeddedt/embeddium/impl/mixin/features/render/world/sky/BackgroundRendererMixin",
+          "method": "redirectSampleColor",
+          "desc": "(Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/util/CubicSampler$Vec3Fetcher;Lnet/minecraft/client/Camera;FLnet/minecraft/client/multiplayer/ClientLevel;IF)Lnet/minecraft/world/phys/Vec3;",
+          "note": "audited: the biome colours around the camera, from its own colour sampler",
+          "audit": true,
+          "sha256": "2425894ecfeef71c19d038e5abea6547e9c7961c697fff1dfbb9322374b6423b"
+        },
+        {
+          "class": "net/caffeinemc/mods/sodium/mixin/features/render/world/sky/FogRendererMixin",
+          "method": "redirectSampleColor",
+          "desc": "(Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/util/CubicSampler$Vec3Fetcher;Lnet/minecraft/client/Camera;FLnet/minecraft/client/multiplayer/ClientLevel;IF)Lnet/minecraft/world/phys/Vec3;",
+          "note": "audited: the biome colours around the camera, from its own colour sampler",
+          "audit": true,
+          "sha256": "e268506ecf494b1e116b38da06feb4f0b24ecaf042e94820dcd44bbebfe1b25b"
+        },
+        {
+          "class": "com/yungnickyoung/minecraft/yungscavebiomes/mixin/lost_caves/client/FogRendererMixin",
+          "method": "yungscavebiomes_setupLostCavesColorFabric",
+          "desc": "(Lnet/minecraft/client/Camera;FLnet/minecraft/client/multiplayer/ClientLevel;IFLorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V",
+          "note": "audited: mixes in sand by the sandstorm's strength, which the switch compares",
+          "audit": true,
+          "sha256": "43b663040e9c4d7f4f28cf0172c6ec98089f5e4698c9a3e9fd2ac5d2f162f6ff"
+        },
+        {
+          "class": "com/yungnickyoung/minecraft/yungscavebiomes/client/render/sandstorm/SandstormFogRenderer",
+          "method": "render",
+          "desc": "(Lnet/minecraft/client/renderer/FogRenderer$FogMode;F)V",
+          "note": "audited: called by setupFog, the only place that moves the sandstorm's strength",
+          "audit": true,
+          "sha256": "f7d68091bfc19b38f8c5dbd96c4ba1231e8568f3949b9aee514f7a27bdf6f241"
+        },
+        {
+          "class": "com/yungnickyoung/minecraft/yungscavebiomes/client/render/sandstorm/SandstormFogRenderer",
+          "method": "getFogLevel",
+          "desc": "()D",
+          "note": "audited: that strength",
+          "audit": true,
+          "sha256": "c879621790d47dc932c293b6235ae17895b4ad70c4a29b47a269e2b1231cfee7"
+        },
+        {
+          "class": "blusunrize/immersiveengineering/client/ClientEventHandler",
+          "method": "onFogColourUpdate",
+          "desc": "(Lnet/neoforged/neoforge/client/event/ViewportEvent$ComputeFogColor;)V",
+          "note": "audited listener of the fog colour event: white under the flashed effect",
+          "audit": true,
+          "sha256": "9345dbf868cee8bb03bc3c79a0368271fbd81dbc476b67a506c3416795c0a096"
+        },
+        {
+          "class": "org/embeddedt/embeddium/impl/mixin/features/render/world/sky/ClientWorldMixin",
+          "method": "redirectSampleColor",
+          "desc": "(Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/util/CubicSampler$Vec3Fetcher;)Lnet/minecraft/world/phys/Vec3;",
+          "note": "audited: the biome sky colours around the camera, from its own colour sampler",
+          "audit": true,
+          "sha256": "26452b8b1ab73af4dfa1c7b50e3433b8b78c6015d1d47dee472441af603aaeb3"
+        },
+        {
+          "class": "org/embeddedt/embeddium/impl/util/color/FastCubicSampler",
+          "method": "sampleColor",
+          "desc": "(Lnet/minecraft/world/phys/Vec3;Lorg/embeddedt/embeddium/impl/util/color/FastCubicSampler$ColorFetcher;Ljava/util/function/Function;)Lnet/minecraft/world/phys/Vec3;",
+          "note": "audited: that sampler: a function of the place and the colours",
+          "audit": true,
+          "sha256": "d05ab6c85dd7ad2b78cea738356f3d862d9f75f62bbe79ef064f6e6939f6ff20"
+        },
+        {
+          "class": "net/caffeinemc/mods/sodium/mixin/features/render/world/sky/ClientLevelMixin",
+          "method": "redirectSampleColor",
+          "desc": "(Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/util/CubicSampler$Vec3Fetcher;)Lnet/minecraft/world/phys/Vec3;",
+          "note": "audited: the biome sky colours around the camera, from its own colour sampler",
+          "audit": true,
+          "sha256": "ee233624a92489a61b824bc8bf660cad3a2c561cba6f5460fbe8e655a9fd1499"
+        },
+        {
+          "class": "net/caffeinemc/mods/sodium/client/util/color/FastCubicSampler",
+          "method": "sampleColor",
+          "desc": "(Lnet/minecraft/world/phys/Vec3;Lnet/caffeinemc/mods/sodium/client/util/color/FastCubicSampler$ColorFetcher;Ljava/util/function/Function;)Lnet/minecraft/world/phys/Vec3;",
+          "note": "audited: that sampler: a function of the place and the colours",
+          "audit": true,
+          "sha256": "a04dd461728e95096ed80ada5c9b4aa22bd5ca16d60cb3a8a5a200bd1c62efe4"
+        },
+        {
+          "class": "net/irisshaders/iris/mixin/MixinGameRenderer_NightVisionCompat",
+          "method": "iris$safecheckNightvisionStrength",
+          "desc": "(Lnet/minecraft/world/entity/LivingEntity;FLorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable;)V",
+          "note": "audited: nothing without the effect",
+          "audit": true,
+          "sha256": "6c3a93d6952aaa3c70c119256dd4abe997ba8ae67a2fcee75e959c1344872a61"
+        },
+        {
+          "class": "net/sweenus/simplyswords/mixin/client/WorldWeatherMixin",
+          "method": "simplyswords$applyLocalStormRain",
+          "desc": "(FLorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable;)V",
+          "note": "audited: at least the strength of the mod's own storm",
+          "audit": true,
+          "sha256": "debab7925e4500d0affa667e3a9a03bdaba1aebe5931a94a64ca7297fb13dde8"
+        },
+        {
+          "class": "net/sweenus/simplyswords/mixin/client/WorldWeatherMixin",
+          "method": "simplyswords$applyLocalStormThunder",
+          "desc": "(FLorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable;)V",
+          "note": "audited: at least the strength of the mod's own storm",
+          "audit": true,
+          "sha256": "debab7925e4500d0affa667e3a9a03bdaba1aebe5931a94a64ca7297fb13dde8"
+        },
+        {
+          "class": "net/sweenus/simplyswords/client/LocalStormVisualManager",
+          "method": "intensity",
+          "desc": "()F",
+          "note": "audited: a number that client ticks move",
+          "audit": true,
+          "sha256": "d07ecd1c4ffb4fb00b17d5f56f70daeeea9e222f05a64cf5010bd2cf052f77ac"
+        }
+      ],
+      "cancel": [],
+      "conversion": "@WrapOperation (MixinExtras) of the FogRenderer.setupColor call in MinecraftRenderWrapper.getFogColor, @Inject HEAD/RETURN and @WrapOperation of clearColor in setupColor: helper bons.furious.patch.distanthorizons_frame.FogColorOnce leaves the call out when the game's last setupColor call was the same one, and sets the clear colour again. Stands aside at run time for a mixin on FogRenderer or a listener of ViewportEvent.ComputeFogColor (read from NeoForge's event bus by FogListeners) that has not been checked",
+      "license": "Distant Horizons (LGPL-3.0): no Distant Horizons code is carried; our own logic only"
+    },
+    "distanthorizons_hidden_clouds": {
+      "mod": "distanthorizons",
+      "scripts": [],
+      "since": "1.1.4",
+      "mixins": [
+        "bons.furious.mixin.distanthorizons_frame.HiddenCloudsMixin"
+      ],
+      "guard": [
+        {
+          "class": "com/seibel/distanthorizons/common/render/openGl/generic/GlGenericObjectRenderer",
+          "method": "render",
+          "desc": "(Lcom/seibel/distanthorizons/core/render/RenderParams;Lcom/seibel/distanthorizons/core/wrapperInterfaces/minecraft/IProfilerWrapper;Z)V",
+          "note": "the loop over all box groups: preRender, active?, the event, then drawing",
+          "sha256": "76f66c75e22dfc2e759fef68abcfab9c8fa783a600e238c6848dea08e459c993"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/render/renderer/RenderableBoxGroup",
+          "method": "preRender",
+          "desc": "(Lcom/seibel/distanthorizons/api/methods/events/sharedParameterObjects/DhApiRenderParam;)V",
+          "note": "runs the group's own callback",
+          "sha256": "f3bff5d4129253e39ebaa4c305b4ab9634d01275a7402fcb2b8e2a3b37a1a1a5"
+        },
+        {
+          "class": "net/irisshaders/iris/compat/dh/LodRendererEvents$5",
+          "method": "beforeRender",
+          "desc": "(Lcom/seibel/distanthorizons/api/methods/events/sharedParameterObjects/DhApiCancelableEventParam;)V",
+          "note": "cancels every \"Clouds\" group while avoidRenderingClouds() says so",
+          "sha256": "83ded5b1be541118fb3dd971f7949cf79f14054df5730503b9894b89a1261db4"
+        },
+        {
+          "class": "net/irisshaders/iris/compat/dh/LodRendererEvents",
+          "method": "getInstance",
+          "desc": "()Lnet/irisshaders/iris/compat/dh/DHCompatInternal;",
+          "note": "the instance that listener asks: the pipeline's, else SHADERLESS",
+          "sha256": "85f185baae3f585308a456438b3f9057d9d426376250f3539afcf7aa91b8998b"
+        },
+        {
+          "class": "net/irisshaders/iris/compat/dh/DHCompatInternal",
+          "method": "avoidRenderingClouds",
+          "desc": "()Z",
+          "note": "reads a field the shader pack's settings gave",
+          "sha256": "8a5e4a70f232898fc562e44ea6a9bb91adbfc0c1da19f6ef94bf3ce02308931b"
+        }
+      ],
+      "cancel": [],
+      "conversion": "@Inject HEAD and @WrapOperation (MixinExtras) of RenderableBoxGroup.preRender in GlGenericObjectRenderer.render: helper bons.furious.patch.distanthorizons_frame.HiddenClouds asks Iris' own question once per pass and sets hidden cloud groups inactive instead of preparing them. Only while Iris' listener is the only one on the event",
+      "license": "Distant Horizons (LGPL-3.0), Iris (LGPL-3.0): none of their code is carried; our own logic only"
+    }
+  }
+}

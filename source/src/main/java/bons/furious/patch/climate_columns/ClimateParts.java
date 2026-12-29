@@ -50,6 +50,10 @@ public final class ClimateParts {
     private static final Object REFUSED = new Object();
     private static final Set<String> LOGGED = ConcurrentHashMap.newKeySet();
 
+    static {
+        bons.pure.terrain.ClimateLinks.part = ClimateParts::compute;      // since 1.1.4
+    }
+
     private ClimateParts() {
     }
 

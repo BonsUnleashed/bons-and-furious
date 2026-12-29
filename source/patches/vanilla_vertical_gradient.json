@@ -1,0 +1,87 @@
+{
+  "group": "vanilla_vertical_gradient",
+  "keys": {
+    "vanilla_vertical_gradient_random": {
+      "mod": "minecraft",
+      "scripts": [],
+      "since": "1.1.3",
+      "mixins": [
+        "bons.furious.mixin.vanilla_vertical_gradient.LegacyFactorySeedAccessor",
+        "bons.furious.mixin.vanilla_vertical_gradient.VerticalGradientConditionMixin",
+        "bons.furious.mixin.vanilla_vertical_gradient.XoroshiroFactorySeedAccessor"
+      ],
+      "guard": [
+        {
+          "class": "net/minecraft/world/level/levelgen/SurfaceRules$VerticalGradientConditionSource$1VerticalGradientCondition",
+          "method": "compute",
+          "desc": "()Z",
+          "note": "compute: true at and below, false at and above, else (double) factory.at(blockX, y, blockZ).nextFloat() < the linear share; the random is used for this one float only",
+          "sha256": "d70c28d5a9d9c5082feff9dc206595b3b9a9925e13451e3246b7a6181fed23a1",
+          "sha256_variants": [
+            "5314413318ea2cd5297b4e1a4a0440c2aad266f286b9f365ea46655cfe4092ab"
+          ],
+          "variant_reason": "NeoForge 21.1.252 production variant: instruction/control-flow equivalence verified; only compiler layout, local slots and named synthetic capture fields differ."
+        },
+        {
+          "class": "net/minecraft/world/level/levelgen/LegacyRandomSource$LegacyPositionalRandomFactory",
+          "method": "at",
+          "desc": "(III)Lnet/minecraft/util/RandomSource;",
+          "note": "new LegacyRandomSource(Mth.getSeed(x, y, z) ^ seed)",
+          "sha256": "c0dff0f6bee072a9dc4a5a500b345345accc13b470bd01e3b494f83f07e53c78"
+        },
+        {
+          "class": "net/minecraft/world/level/levelgen/XoroshiroRandomSource$XoroshiroPositionalRandomFactory",
+          "method": "at",
+          "desc": "(III)Lnet/minecraft/util/RandomSource;",
+          "note": "new XoroshiroRandomSource(Mth.getSeed(x, y, z) ^ seedLo, seedHi)",
+          "sha256": "5a90b64cab721eb20f23c21613ac86c52d11ad577dc1cdd09728e7b46552bb74"
+        },
+        {
+          "class": "net/minecraft/world/level/levelgen/LegacyRandomSource",
+          "method": "setSeed",
+          "desc": "(J)V",
+          "note": "setSeed: (seed ^ 25214903917) & (2^48 - 1)",
+          "sha256": "ec7c8aa4fd8b8644b020f009562d1bbd7f9427da5a7b48ba9a0c226c454e52ff"
+        },
+        {
+          "class": "net/minecraft/world/level/levelgen/LegacyRandomSource",
+          "method": "next",
+          "desc": "(I)I",
+          "note": "next: one step of the 48-bit generator, the top bits",
+          "sha256": "72a2a2e28e33a8a59295e544d7190ab1bf9963cd28154e230c2e2bceb5f9c502"
+        },
+        {
+          "class": "net/minecraft/world/level/levelgen/BitRandomSource",
+          "method": "nextFloat",
+          "desc": "()F",
+          "note": "nextFloat: next(24) * 2^-24",
+          "sha256": "afdf49197667da3997918ef24dbcb1ead4ae9b8c4ae7d232060479a1e582aa9d"
+        },
+        {
+          "class": "net/minecraft/world/level/levelgen/XoroshiroRandomSource",
+          "method": "nextFloat",
+          "desc": "()F",
+          "note": "nextFloat: nextBits(24) * 2^-24",
+          "sha256": "c668516180e27b7410dd13cd266433385d455e1be05aba3e46819813bd170346"
+        },
+        {
+          "class": "net/minecraft/world/level/levelgen/Xoroshiro128PlusPlus",
+          "method": "<init>",
+          "desc": "(JJ)V",
+          "note": "an all-zero seed becomes two constants",
+          "sha256": "6b595c48144101efb24fef768b81f7f227471356059fedad81e1883e8e41f214"
+        },
+        {
+          "class": "net/minecraft/world/level/levelgen/Xoroshiro128PlusPlus",
+          "method": "nextLong",
+          "desc": "()J",
+          "note": "nextLong: rotl(lo + hi, 17) + lo, then the state step",
+          "sha256": "70b654967d844a2bba9f650e345fb97167827ca2084c009561b2a94c1e6f38bf"
+        }
+      ],
+      "cancel": [],
+      "conversion": "MixinExtras @WrapOperation on the at(x, y, z) and nextFloat() calls in SurfaceRules' vertical gradient condition; accessors for the seeds of the two positional factories; helper bons.furious.patch.vanilla_vertical_gradient.PositionalFloat",
+      "license": "Minecraft (Mojang): no-copy; the published generator formulas (java.util.Random's and xoroshiro128++) for one float, our own code"
+    }
+  }
+}

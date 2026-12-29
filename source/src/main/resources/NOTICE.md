@@ -100,3 +100,5 @@ Targets added in 1.0.49+mc1.21.1 include Adams Ars Plus (Adam), All The Leaks (U
 Targets added in 1.0.50+mc1.21.1: ForgeEndertech (EnderLanky, All rights reserved), for forgeendertech_start_config_reads_once, which wraps its configuration loading with our own code only. No ForgeEndertech class or asset is bundled; its exact JAR hash is in upstream-credits.json.
 
 Targets added in 1.1.0+mc1.21.1: Formations (SuperMartijn642, All rights reserved), for formations_structure_biome_first, which wraps its placement search with our own code only. No Formations class or asset is bundled; its exact JAR hash is in upstream-credits.json.
+
+Targets added in 1.1.6+mc1.21.1: YUNG's Cave Biomes (YUNGNICKYOUNG, HellionGames, Sully, LudoCrypt, Jasmine, K.jpg, Neko, Frenderman, Refresh Studios, All Rights Reserved), for yungscavebiomes_frosted_fluid_places, which changes one of its checks with our own code only. No YUNG's Cave Biomes class or asset is bundled; its exact JAR hash is in upstream-credits.json. The other switches of this version change Minecraft, NeoForge and mods that were already listed.

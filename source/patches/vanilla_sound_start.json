@@ -1,0 +1,109 @@
+{
+  "group": "vanilla_sound_start",
+  "keys": {
+    "vanilla_sound_start_no_wait": {
+      "mod": "minecraft",
+      "kind": "variant",
+      "scripts": [],
+      "since": "1.1.4",
+      "mixins": [
+        "bons.furious.mixin.vanilla_sound_start.ChannelAccessMixin",
+        "bons.furious.mixin.vanilla_sound_start.ChannelHandleMixin",
+        "bons.furious.mixin.vanilla_sound_start.CountingPoolMixin",
+        "bons.furious.mixin.vanilla_sound_start.LibraryPoolsMixin",
+        "bons.furious.mixin.vanilla_sound_start.SoundEngineStartMixin"
+      ],
+      "guard": [
+        {
+          "class": "net/minecraft/client/sounds/SoundEngine",
+          "method": "play",
+          "desc": "(Lnet/minecraft/client/resources/sounds/SoundInstance;)V",
+          "note": "createHandle(pool).join(); a handle: put in the maps, execute(set up), execute(attach and play) when the buffer or stream is there; no other use of the handle and nothing after the join that reads the sound thread's state",
+          "sha256": "7d7c9705eaf36b4ca9fbb56794b8b955228382c8fa8322cc461c209de499f64e"
+        },
+        {
+          "class": "net/minecraft/client/sounds/ChannelAccess",
+          "method": "createHandle",
+          "desc": "(Lcom/mojang/blaze3d/audio/Library$Pool;)Ljava/util/concurrent/CompletableFuture;",
+          "note": "a new future; executor.execute(task); returns the future",
+          "sha256": "35142ab36b326b13b3a580d01d8327df03b45500554308227f69ed242fd62a5a"
+        },
+        {
+          "class": "net/minecraft/client/sounds/ChannelAccess",
+          "method": "lambda$createHandle$0",
+          "desc": "(Lcom/mojang/blaze3d/audio/Library$Pool;Ljava/util/concurrent/CompletableFuture;)V",
+          "note": "the task: acquireChannel(pool); a channel: new handle, into the set, complete(handle); none: complete(null)",
+          "sha256": "7c85307251272693f82306304e7d7e26979a002f146c9d46e531a20a52505d84"
+        },
+        {
+          "class": "net/minecraft/client/sounds/ChannelAccess",
+          "method": "clear",
+          "desc": "()V",
+          "note": "releases and forgets every handle; SoundEngine.stopAll calls it after the executor dropped its queue",
+          "sha256": "ea04c60a58552092b2c0dd8cf7621c6eaf8cc257dae4b636a126b6c2db59fb49"
+        },
+        {
+          "class": "net/minecraft/client/sounds/ChannelAccess$ChannelHandle",
+          "method": "*",
+          "desc": "",
+          "note": "execute posts a task that uses the channel only when it is not null at that time; isStopped reads the flag release sets; release gives the channel back",
+          "sha256": "b92f94ed3e8512a16e4c29b4267d735b4f83797bccda46b78342a94f3c3e7443"
+        },
+        {
+          "class": "com/mojang/blaze3d/audio/Library",
+          "method": "acquireChannel",
+          "desc": "(Lcom/mojang/blaze3d/audio/Library$Pool;)Lcom/mojang/blaze3d/audio/Channel;",
+          "note": "the streaming or the static pool's acquire(); the only way channels are taken",
+          "sha256": "a3c553693a9aa400280bd3c4b89ee7afa90a9debb6515eac74cbc467bc6a8df3"
+        },
+        {
+          "class": "com/mojang/blaze3d/audio/Library$CountingChannelPool",
+          "method": "*",
+          "desc": "",
+          "note": "acquire: null when the channels in use reach the limit, else a new channel (null when OpenAL fails); release and cleanup only lower the count",
+          "sha256": "3d48b58dceb1fd2ab4e62a36a1379ab9e6d25b583e177f4cf0e31515d2451b6d"
+        }
+      ],
+      "cancel": [],
+      "conversion": "@WrapOperation of the new CompletableFuture in ChannelAccess.createHandle and of the new ChannelHandle in its task, @WrapOperation of CompletableFuture.join in SoundEngine.play, @WrapOperation of the pool's acquire in Library.acquireChannel (counts what is left), an @Inject at the RETURN of ChannelAccess.clear; helpers bons.furious.patch.vanilla_sound_start.EarlyHandleFuture and SoundRoom; SoundNeighbours lists the mixins read on this path (Immersive Engineering's) and lets the switch stand down with any other mixin in the sound classes. The handling of Sound Physics Remastered and Ribbits of the Forge version is not carried over",
+      "license": "Minecraft 1.21.1: no game code is carried, our own logic only. Idea text only: Lomka (LGPL-3.0), whose store page names the wait; its way (channels taken ahead of time) is not used"
+    },
+    "vanilla_sound_engine_one_thread_at_a_time": {
+      "mod": "minecraft",
+      "kind": "fix",
+      "scripts": [],
+      "since": "1.1.4",
+      "mixins": [
+        "bons.furious.mixin.vanilla_sound_start.SoundEngineTurnsMixin",
+        "bons.furious.mixin.vanilla_sound_start.SoundManagerTurnsMixin",
+        "bons.furious.mixin.vanilla_sound_start.SubtitleOverlayTurnsMixin"
+      ],
+      "guard": [
+        {
+          "class": "net/minecraft/client/sounds/SoundEngine",
+          "method": "*",
+          "desc": "",
+          "note": "the whole class: 14 public methods touch its lists and maps (play, playDelayed, queueTickingSound, tick with tickNonPaused, isActive, stop(sound), stop(name, category), stopAll, updateCategoryVolume, requestPreload, addEventListener, removeEventListener, reload with loadLibrary, destroy), all of them wrapped; no other method that is called from outside touches them (emergencyShutdown only closes the library)",
+          "sha256": "83ce76e5fc103c69d2d9f74c7f7ee4fcb9e06be1c33d32eba30c0ae763a8a147"
+        },
+        {
+          "class": "net/minecraft/client/gui/components/SubtitleOverlay",
+          "method": "*",
+          "desc": "",
+          "note": "the whole class: render copies the audible entries of the list that onPlaySound adds to and drops their old play times (SoundEngine.play calls onPlaySound; mods can call it themselves); nothing else touches the list",
+          "sha256": "8e75a2b3f6fe88039bcce713ee0c3fc34b6dfd29b71d10ed65ecc97268ad4381"
+        },
+        {
+          "class": "net/minecraft/client/sounds/SoundManager",
+          "method": "*",
+          "desc": "",
+          "note": "keeps its one SoundEngine in a final field and passes the calls on",
+          "sha256": "1205366125053df1b7a0d9ed7257d377ebc4a6f6879f7bd78c0728a30e1e51ec"
+        }
+      ],
+      "cancel": [],
+      "conversion": "@WrapMethod around the 14 public methods of SoundEngine that touch its lists: each takes its turn in bons.furious.patch.vanilla_sound_start.EngineTurns (one fair re-entrant lock per engine; at most two waits of 100 ms, once per turn, none on the sound thread) and gives it back in a finally block; the methods themselves are untouched. @WrapMethod around SubtitleOverlay.render (the same turn while subtitles are on) and around SubtitleOverlay.onPlaySound. Interface EngineTurnOwner on SoundEngine and SoundManager: the subtitle display finds the turns there, and vanilla_sound_start_no_wait asks it whether another thread could get between the steps of a start. The turn around FDLib's music system of the Forge version is not carried over",
+      "license": "Minecraft 1.21.1: no game code is carried, our own logic only"
+    }
+  }
+}

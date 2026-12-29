@@ -1,0 +1,131 @@
+{
+  "group": "forge_delegating_index",
+  "keys": {
+    "forge_delegating_resource_index": {
+      "mod": "neoforge",
+      "scripts": [],
+      "since": "1.1.3",
+      "mixins": [
+        "bons.furious.mixin.forge_delegating_index.PackLookupMixin",
+        "bons.furious.mixin.forge_delegating_index.PackRootAccessor"
+      ],
+      "guard": [
+        {
+          "class": "net/minecraft/server/packs/resources/FallbackResourceManager",
+          "method": "getResource",
+          "desc": "(Lnet/minecraft/resources/ResourceLocation;)Ljava/util/Optional;",
+          "note": "the walk from the last pack to the first: PackResources.getResource per pack, the first non-null answer wins, else the pack's filter; one such call",
+          "sha256": "e8815838bc6d53b935d9dccd4ebc3659e8da819a75a4bb079d61d97262f3614c"
+        },
+        {
+          "class": "net/minecraft/server/packs/resources/FallbackResourceManager",
+          "method": "getResourceStack",
+          "desc": "(Lnet/minecraft/resources/ResourceLocation;)Ljava/util/List;",
+          "note": "the same walk, every answer collected; one such call",
+          "sha256": "226f912c8262f54a1d3cbe9d277d3a468472eb5358b42c5c9ea1f2e06b6cee15"
+        },
+        {
+          "class": "net/minecraft/server/packs/resources/FallbackResourceManager",
+          "method": "lambda$createStackMetadataFinder$4",
+          "desc": "(Lnet/minecraft/resources/ResourceLocation;I)Lnet/minecraft/server/packs/resources/ResourceMetadata;",
+          "note": "the same walk for the .mcmeta file of a file that was found; one such call",
+          "sha256": "d4bdf97f7d0f05074f8b4ba43233fb44a6a91891a8301972aa9ccdadf00e6f8a"
+        },
+        {
+          "class": "net/minecraft/server/packs/resources/FallbackResourceManager",
+          "method": "listPacks",
+          "desc": "()Ljava/util/stream/Stream;",
+          "note": "the packs of the manager's entries, in order",
+          "sha256": "fc656f37680913a8a4436dcb01db327e31dc0d1e639cfa9fec8b65a863645573"
+        },
+        {
+          "class": "net/minecraft/server/packs/PathPackResources",
+          "method": "getResource",
+          "desc": "(Lnet/minecraft/server/packs/PackType;Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/server/packs/resources/IoSupplier;",
+          "note": "root / type folder / namespace, then the next line",
+          "sha256": "c14617d1add248064db90ba88945e83d94be8c40768304b28a2a3abe87fb8d14"
+        },
+        {
+          "class": "net/minecraft/server/packs/PathPackResources",
+          "method": "getResource",
+          "desc": "(Lnet/minecraft/resources/ResourceLocation;Ljava/nio/file/Path;)Lnet/minecraft/server/packs/resources/IoSupplier;",
+          "note": "the path split by FileUtil.decomposePath; an invalid path is logged",
+          "sha256": "9750ba6c5f930814cdaf5bde0d635889143912d545032b91c4dafd6674f04db7"
+        },
+        {
+          "class": "net/minecraft/server/packs/PathPackResources",
+          "method": "returnFileIfExists",
+          "desc": "(Ljava/nio/file/Path;)Lnet/minecraft/server/packs/resources/IoSupplier;",
+          "note": "null exactly when Files.exists is false; no other effect",
+          "sha256": "627f81a0eee6b0ba780ab5ce2618544c899ba30e7ec589c108960a9cc9f5c77c",
+          "sha256_variants": [
+            "ea0a9fad28f2b8cf0279b956a0432dc43420915dc0238764f1158709b90c6789"
+          ]
+        },
+        {
+          "class": "net/minecraft/server/packs/PathPackResources",
+          "method": "validatePath",
+          "desc": "(Ljava/nio/file/Path;)Z",
+          "note": "always true",
+          "sha256": "bb6cb39bd65970292ba77535ba98336bc0e4cd9d178de682e23f868fd02d3c89"
+        },
+        {
+          "class": "net/minecraft/server/packs/PathPackResources",
+          "method": "<init>",
+          "desc": "(Lnet/minecraft/server/packs/PackLocationInfo;Ljava/nio/file/Path;)V",
+          "note": "the root is fixed when the pack is made",
+          "sha256": "d57f7ab88c9f0127a7fab9a8442dc234043b5c1260505dfd07fc7519e2de9435"
+        },
+        {
+          "class": "net/minecraft/FileUtil",
+          "method": "decomposePath",
+          "desc": "(Ljava/lang/String;)Lcom/mojang/serialization/DataResult;",
+          "note": "accepts exactly the paths ResourceIndexes.plain accepts",
+          "sha256": "e9dccb20b802bee022d765e68fbdbb7e55cbbbfc83cb19714223e38506f44e95"
+        },
+        {
+          "class": "net/neoforged/neoforge/resource/ResourcePackLoader",
+          "method": "createPackForMod",
+          "desc": "(Lnet/neoforged/neoforgespi/language/IModFileInfo;)Lnet/minecraft/server/packs/repository/Pack$ResourcesSupplier;",
+          "note": "a mod file's pack: PathPackResources over the root path of its jar",
+          "sha256": "9db5b904b36f184f6d263397aa918753525d6e28cc9ca16b84b8917d9a51df9a"
+        },
+        {
+          "class": "org/embeddedt/modernfix/common/mixin/perf/resourcepacks/PathPackResourcesMixin",
+          "method": "*",
+          "desc": "",
+          "note": "audited (ModernFix 5.27.24): only a cache object that is dropped when the pack is made; the lookup is not changed",
+          "audit": true,
+          "sha256": "5680fc09db456d2d951fceced40734dd7e7b4bea1ee04e33972053889bb3efad"
+        },
+        {
+          "class": "org/embeddedt/modernfix/common/mixin/perf/resourcepacks/PathPackResourcesMixin",
+          "method": "cacheResources",
+          "desc": "(Lnet/minecraft/server/packs/PackLocationInfo;Ljava/nio/file/Path;Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V",
+          "note": "audited: drops that object",
+          "audit": true,
+          "sha256": "359a93dc6f9a7d1aec6311996a76dad83e42d021c79f488c0095bff10df23353"
+        },
+        {
+          "class": "net/jadenxgamer/elysium_api/impl/mixin/client/FallbackResourceManagerMixin",
+          "method": "elysium_api$wrapGetResource",
+          "desc": "(Lnet/minecraft/server/packs/PackResources;Lnet/minecraft/server/packs/PackType;Lnet/minecraft/resources/ResourceLocation;Lcom/llamalad7/mixinextras/injector/wrapoperation/Operation;)Lnet/minecraft/server/packs/resources/IoSupplier;",
+          "note": "audited (ElysiumAPI 2.0.1): null for an asset the pack hides, else the pack's own answer",
+          "audit": true,
+          "sha256": "1090d754d0eb1549c7bd04a1780b4bfe1316a14cc54edf91a9dbe020c099be90"
+        },
+        {
+          "class": "net/jadenxgamer/elysium_api/impl/mixin/client/FallbackResourceManagerMixin",
+          "method": "elysium_api$wrapGetResourceForStack",
+          "desc": "(Lnet/minecraft/server/packs/PackResources;Lnet/minecraft/server/packs/PackType;Lnet/minecraft/resources/ResourceLocation;Lcom/llamalad7/mixinextras/injector/wrapoperation/Operation;)Lnet/minecraft/server/packs/resources/IoSupplier;",
+          "note": "audited: the same",
+          "audit": true,
+          "sha256": "1090d754d0eb1549c7bd04a1780b4bfe1316a14cc54edf91a9dbe020c099be90"
+        }
+      ],
+      "cancel": [],
+      "conversion": "Client only (config list \"client\"). MixinExtras @WrapOperation (priority 1500, require = 0, @Share) on the PackResources.getResource call in FallbackResourceManager.getResource, getResourceStack and the .mcmeta search (lambda$createStackMetadataFinder$4): a mod file that does not have the asked file is not asked and counts as null, by an index of that namespace's files and folders read once from the mod files' jars (helper bons.furious.patch.forge_delegating_index.ResourceIndexes). Only for CLIENT_RESOURCES, plain paths and namespaces with at least 8 indexable mod files; packs that are not exactly a PathPackResources over a jar in securejarhandler's union file system without a path filter, and packs whose folder cannot be read, are always asked. @Accessor for PathPackResources.root. Steps aside at run time when an unknown mod's mixin is merged into one of the two classes (MixinCensus). On 1.20.1 the switch shortened the list of Forge's DelegatingPackResources; that class is gone on NeoForge 21.1.",
+      "license": "Minecraft (Mojang) and NeoForge (LGPL-2.1): no code of either is carried; our own logic only"
+    }
+  }
+}

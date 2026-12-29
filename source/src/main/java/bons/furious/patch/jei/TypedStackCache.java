@@ -5,6 +5,7 @@ import com.google.common.cache.CacheLoader;
 import com.google.common.util.concurrent.ExecutionError;
 import com.google.common.util.concurrent.UncheckedExecutionException;
 import com.mojang.logging.LogUtils;
+import java.util.ArrayList;
 import java.util.function.LongSupplier;
 import org.slf4j.Logger;
 
@@ -34,9 +35,12 @@ import org.slf4j.Logger;
  *    thrown raw at the inner call;
  *  - waiting ignores interrupts and re-sets the flag afterwards (Uninterruptibles.getUninterruptibly).
  * So callers get the same object within a second of the last access and a new one after, the same exceptions and the same
- * loader calls. The one difference is memory: Guava drops an expired value lazily on later cache writes; here the last
- * stack stays referenced by its ingredient until that ingredient is next used or collected (JEI's ingredient list: a few MB
- * while JEI keeps it). That is not observable: an expired value is never returned.
+ * loader calls.
+ *
+ * Expired values are let go as Guava does it, on later uses of the cache, but in one pass per second instead of one step per
+ * insert: every instance with a loaded value is on a list, and the first load or hit a second after the last pass walks it and
+ * empties the instances whose second has run out. An expired value is never returned, so this cannot be seen from outside.
+ * (Until 1.1.4 the last stack stayed with its ingredient for good: 700,000 stacks and 460 MB in a large pack.)
  */
 public final class TypedStackCache {
     /** Runtime switch (the config switch acts when classes are transformed). -Dbons_and_furious.jeiTypedStackCache=false also turns it off. */
@@ -49,8 +53,34 @@ public final class TypedStackCache {
     /** Guards the install of a load marker (misses only; hits never lock). */
     private static final Object INSTALL = new Object();
     private static volatile boolean announced;
+    /** Instances with a loaded value, guarded by INSTALL. */
+    private static ArrayList<Holder> loaded = new ArrayList<>();
+    private static volatile boolean waiting;
+    private static volatile long lastSweep;
 
     private TypedStackCache() {
+    }
+
+    /** Empties the instances whose value has expired. Caller holds INSTALL. */
+    private static void sweep(long now) {
+        lastSweep = now;
+        ArrayList<Holder> old = loaded;
+        ArrayList<Holder> live = new ArrayList<>();
+        for (int i = 0, n = old.size(); i < n; i++) {
+            Holder h = old.get(i);
+            Object s = h.bons$cacheState();
+            if (s instanceof Entry e && now - e.access >= EXPIRE_NANOS) h.bons$cacheState(null);
+            else if (s != null) live.add(h);
+        }
+        loaded = live;
+        waiting = !live.isEmpty();
+    }
+
+    /** Instances that still hold a value (harness). */
+    public static int held() {
+        synchronized (INSTALL) {
+            return loaded.size();
+        }
     }
 
     /** Implemented on TypedItemStack by the mixin: the per-instance slot and the uncached loader. */
@@ -76,12 +106,15 @@ public final class TypedStackCache {
     /** A load in progress; waiters block on it. */
     static final class Loading {
         final Thread owner;
+        /** The instance is on the list already, from its expired value. */
+        final boolean listed;
         boolean done;
         Entry entry;
         Throwable failure;
 
-        Loading(Thread owner) {
+        Loading(Thread owner, boolean listed) {
             this.owner = owner;
+            this.listed = listed;
         }
     }
 
@@ -91,6 +124,11 @@ public final class TypedStackCache {
         Object s = key.bons$cacheState();
         if (s instanceof Entry e && now - e.access < EXPIRE_NANOS) {
             e.access = now;
+            if (waiting && now - lastSweep >= EXPIRE_NANOS) {
+                synchronized (INSTALL) {
+                    if (now - lastSweep >= EXPIRE_NANOS) sweep(now);
+                }
+            }
             return e.value;
         }
         if (s instanceof Loading l) return await(key, l);
@@ -108,7 +146,7 @@ public final class TypedStackCache {
                         return e.value;
                     }
                 }
-                mine = new Loading(Thread.currentThread());
+                mine = new Loading(Thread.currentThread(), s instanceof Entry);
                 key.bons$cacheState(mine);
             }
         }
@@ -140,7 +178,17 @@ public final class TypedStackCache {
 
     private static void finish(Holder key, Loading mine, Entry entry, Throwable failure) {
         synchronized (INSTALL) {
+            if (entry != null) {
+                if (!waiting) lastSweep = entry.access;
+                else if (entry.access - lastSweep >= EXPIRE_NANOS) sweep(entry.access);
+                waiting = true;
+            }
             if (key.bons$cacheState() == mine) key.bons$cacheState(entry);
+            if (entry == null) {
+                if (mine.listed) loaded.removeIf(h -> h == key);
+            } else if (!mine.listed) {
+                loaded.add(key);
+            }
         }
         synchronized (mine) {
             mine.entry = entry;

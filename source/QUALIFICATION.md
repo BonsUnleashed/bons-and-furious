@@ -1,4 +1,56 @@
-# 1.1.2.1+mc1.21.1 (2026-12-28)
+# 1.1.6+mc1.21.1 (2026-12-29)
+
+Runtime checks PASS for SHA-256 `2d1865f2f4a23f213ccc3bac2842347f177eb3c25f30e328e18007c67174a447`. 609 controls (605 guarded switches, 4,988 fingerprints, each found
+unchanged in the 1.21.1 classes and in the production files of NeoForge 21.1.252). 43 controls are new against 1.1.2.1+mc1.21.1; no other
+control was added, removed or changed its default.
+
+What the new switches keep or leave out was compared with the game's own answers, 0 different in every case:
+
+- World generation: 3,527,239 biome answers looked up by column, 245,510 places for frosted fluid, and the tries for jigsaw structures that end at the biome (26 of 27 with
+  Lithostitched and YUNG's Cave Biomes).
+- Light: 3,485,383 answers of the light sections. Searches for beds, work places and portals: 7,209 chunk columns.
+- Data packs: 444,090 dimension checks of selectors, of which 91,220 empty dimensions were left out, and 672,061 of 790,077 creatures spared by conditions that are asked first.
+- Starting the game: a second start loaded 20,967 classes ahead with 0 failures, and a third start checked the choice of classes against what the mod loader itself does with them, 0 contradictions. The smaller copies of
+  26,123 sprites, and more than 4 million block state answers of the block model index.
+- Changing worlds with Iris 1.8.12 and a shader pack, from the Overworld to the Nether, the End and back: 979 finished shader texts, 16 kept textures and 5 block number maps.
+- Every helper class of the mod was started once in these tests, so that a class that cannot start is found here and not in a game.
+
+On a server, `vanilla_vertical_gradient_random` steps aside next to SuperChunk, which replaces the same method; `vanilla_chunk_load_marks_once` steps aside next to Bye Pregen.
+
+Dedicated server, NeoForge 21.1.252:
+
+- With nothing but Minecraft, the terrain of the Overworld, the Nether and the End is the same with the new switches on and off.
+- With 183 mods, every check of this mod's own on: 3,104,552 comparisons, 0 mismatches. With 183 mods and every switch that ships off
+  turned on: 4,381,057 comparisons, 0 mismatches.
+- A data pack with 160 creatures and 30 command lines every tick gives the same 25 totals with the four data pack switches on, off, and
+  with every answer compared with the game's own.
+- Next to SuperChunk, SuperChunk with Distant Horizons, C2ME, Immersive Engineering and YUNG's Cave Biomes the server starts, makes its chunks and stops cleanly.
+
+Client, NeoForge 21.1.252:
+
+- Iris with a shader pack and Create, walking through the Overworld, the Nether and the End and back: first start, which writes the saved files: loads a world, runs 1,000 ticks and stops cleanly; 1,986,036,415 comparisons, 0 mismatches.
+- The same walk, second start, which uses the saved shader texts and the saved class list: loads a world, runs 1,000 ticks and stops cleanly; 1,805,574,752 comparisons, 0 mismatches.
+- The same walk, third start, with everything taken from the saved files compared with what the game makes itself: loads a world, runs 1,000 ticks and stops cleanly; 1,602,411,325 comparisons, 0 mismatches.
+- Iris with a shader pack, Distant Horizons and the usual client test mods: loads a world, runs 600 ticks and stops cleanly; 776,264,028 comparisons, 0 mismatches.
+- Embeddium without Iris, every hidden block drawn as shipped and checked: loads a world, runs 600 ticks and stops cleanly; 1,506,792,094 comparisons, 0 mismatches.
+- Embeddium, chunk sections made with the hidden block switch off and on (no difference): loads a world, runs 600 ticks and stops cleanly; 1,554,687,339 comparisons, 0 mismatches.
+- Moonrise with Moonrise Compats and Immersive Optimization: loads a world, runs 600 ticks and stops cleanly; 43,045,593 comparisons, 0 mismatches.
+- JEI without the deferred recipes, leaving and joining the world again: loads a world, runs 600 ticks and stops cleanly; 2,283,004,921 comparisons, 0 mismatches.
+- JEI with the deferred recipes, leaving and joining the world again: loads a world, runs 600 ticks and stops cleanly; 2,252,061,432 comparisons, 0 mismatches.
+- 209 mods at once, almost every one this port has a switch for (Distant Horizons, JEI, Radium, Embeddium and Supplementaries are in the other clients): loads a world, runs 600 ticks and stops cleanly; 82,916,377 comparisons, 0 mismatches.
+- The same mods with every switch off: loads a world, runs 600 ticks and stops cleanly; 0 comparisons, 0 mismatches.
+- The same mods with every switch that ships off turned on: loads a world, runs 600 ticks and stops cleanly; 79,658,323 comparisons, 0 mismatches.
+- Supplementaries on Embeddium: loads a world, runs 600 ticks and stops cleanly; 496,437,764 comparisons, 0 mismatches.
+- Chunks Fade In on Embeddium (two switches step aside there): loads a world, runs 600 ticks and stops cleanly; 55,731,633 comparisons, 0 mismatches.
+- A test mod that changes Embeddium's draw list (the draw list cache steps aside): loads a world, runs 600 ticks and stops cleanly; 1,400,391,437 comparisons, 0 mismatches.
+- A test mod that changes it later, through MixinExtras (the draw list cache steps aside): loads a world, runs 600 ticks and stops cleanly; 1,131,917,679 comparisons, 0 mismatches.
+- JEI shows the same anvil and grindstone recipes with `jei_join_recipe_deferral` on and off, also after leaving and joining the world again.
+
+Static checks: 440 mod files read for patches that cannot run next to this mod, and 90 replaced methods checked for access: nothing found.
+
+These are targeted tests, not a long multiplayer session, and no speed was measured on Minecraft 1.21.1.
+
+# Historical: 1.1.2.1+mc1.21.1 (2026-12-28)
 
 Runtime checks PASS for SHA-256 `6ec480d7a2c1ee5cf05dac375cf7ca34c1be8bff51959b6460ac4fb3746876e3`. A hotfix of 1.1.2+mc1.21.1: one repaired class, one switch removed, no new switch and
 no changed default. 566 controls (562 guarded switches, 4,489 fingerprints, each found unchanged in the 1.21.1 classes).

@@ -7,7 +7,8 @@
         "bons_and_furious-BiomeEnvironment_BiomeArea.js"
       ],
       "mixins": [
-        "bons.furious.mixin.ambientsounds.BiomeAreaMixin"
+        "bons.furious.mixin.ambientsounds.BiomeAreaMixin",
+        "bons.furious.mixin.ambientsounds.HolderReferenceTagsAccessor"
       ],
       "guard": [
         {
@@ -21,6 +22,20 @@
           "method": "lambda$checkBiome$0",
           "desc": "(Lteam/creative/ambientsounds/condition/BiomeCondition;Lnet/minecraft/tags/TagKey;)Z",
           "sha256": "8a7a71e18b8501c37a0784f0cf4b8347bfdae57b599756922697c6eeead38e92"
+        },
+        {
+          "class": "net/minecraft/core/Holder$Reference",
+          "method": "bindTags",
+          "desc": "(Ljava/util/Collection;)V",
+          "note": "tags = Set.copyOf(...), so the same set object always holds the same tags (since Forge 1.1.3)",
+          "sha256": "5b52259281cc5a77063cd859a9c357e868f2a731c8a4eea68ad2257f921ae45b"
+        },
+        {
+          "class": "net/minecraft/core/Holder$Reference",
+          "method": "tags",
+          "desc": "()Ljava/util/stream/Stream;",
+          "note": "streams that same set (since Forge 1.1.3)",
+          "sha256": "5d6f183c5cb8565938ff5d05add2bce842b3a5c0b462b34ebc6bc66c442a8628"
         }
       ],
       "cancel": [],

@@ -1,0 +1,812 @@
+{
+  "group": "distanthorizons_chunk_lod",
+  "keys": {
+    "distanthorizons_light_source_palette": {
+      "mod": "distanthorizons",
+      "scripts": [],
+      "since": "1.1.4",
+      "mixins": [
+        "bons.furious.mixin.distanthorizons_chunk_lod.LightSourceScanMixin"
+      ],
+      "guard": [
+        {
+          "class": "com/seibel/distanthorizons/common/wrappers/chunk/ChunkWrapper_neoforge",
+          "method": "getWorldBlockLightPosList",
+          "desc": "()Ljava/util/ArrayList;",
+          "note": "once per wrapper: the places the chunk names, in that order",
+          "sha256": "cc8c7a1c1c9887105f21c0db2cb70d02214eb254761094db1df2e93f89c8d70a"
+        },
+        {
+          "class": "net/neoforged/neoforge/common/extensions/IBlockExtension",
+          "method": "getLightEmission",
+          "desc": "(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)I",
+          "note": "the state's own light, whatever the place is",
+          "sha256": "da7d7b3219722ac79f4ab9b081c173adacfc908b55dbe4e32194ef47df460402"
+        },
+        {
+          "class": "net/neoforged/neoforge/common/extensions/IBlockExtension",
+          "method": "hasDynamicLightEmission",
+          "desc": "(Lnet/minecraft/world/level/block/state/BlockState;)Z",
+          "note": "no, unless a block says otherwise",
+          "sha256": "a9057d062fb197564c8e845386d2280bde1a1cc2fd7f4098adc42ac45ea65ea5"
+        },
+        {
+          "class": "net/neoforged/neoforge/common/extensions/IBlockStateExtension",
+          "method": "getLightEmission",
+          "desc": "(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)I",
+          "note": "asks the state's block",
+          "sha256": "fcd704e977f316cebe7ba881344679b822ea1659f87be1bb0a58a5b59b14576c"
+        },
+        {
+          "class": "net/neoforged/neoforge/common/extensions/IBlockStateExtension",
+          "method": "hasDynamicLightEmission",
+          "desc": "()Z",
+          "note": "asks the state's block",
+          "sha256": "02c2cd0bb36a7a588faef089a2d1a94b4578ecc430f1228aea7f2bbbdb959881"
+        },
+        {
+          "class": "net/minecraft/world/level/chunk/ChunkAccess",
+          "method": "findBlockLightSources",
+          "desc": "(Ljava/util/function/BiConsumer;)V",
+          "note": "findBlocks with the two questions below",
+          "sha256": "1bf4bf152c98d80770a5042d426b545d6ed6598b014806bfa34562188e7a764b"
+        },
+        {
+          "class": "net/minecraft/world/level/chunk/ChunkAccess",
+          "method": "findBlocks",
+          "desc": "(Ljava/util/function/Predicate;Ljava/util/function/BiPredicate;Ljava/util/function/BiConsumer;)V",
+          "note": "section by section from the bottom; one with no matching state in its palette is left out; then y, z, x, each block asked at its place",
+          "sha256": "2d38ee1dfcf196e23aad76cbfe90472962d4a46f18d141e5a88680827af484db"
+        },
+        {
+          "class": "net/minecraft/world/level/chunk/ChunkAccess",
+          "method": "lambda$findBlockLightSources$2",
+          "desc": "(Lnet/minecraft/world/level/block/state/BlockState;)Z",
+          "note": "the question for a palette: a light that changes, or light in an empty world at the origin",
+          "sha256": "d9b092758f51c0515f7a00020c89f39d3ce07f93f19d9e23ce28212f9e0cd817"
+        },
+        {
+          "class": "net/minecraft/world/level/chunk/ChunkAccess",
+          "method": "lambda$findBlockLightSources$3",
+          "desc": "(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;)Z",
+          "note": "the question for a block: light at its place in this chunk",
+          "sha256": "3af06b9c5ffe6c3bdbb5d742509070cb2f25cd40881a86c278b5ac480dbe6a84"
+        }
+      ],
+      "cancel": [],
+      "conversion": "@WrapOperation (MixinExtras) of the findBlockLightSources call in ChunkWrapper.getWorldBlockLightPosList: helper bons.furious.patch.distanthorizons_chunk_lod.LightSources reads each section's blocks in one go and asks for the light once per block state; blocks with an answer of their own are asked at each place. The first 16 lists of a run and one in 512 after that are compared with the game's own search",
+      "license": "Distant Horizons (LGPL-3.0): no Distant Horizons code is carried; our own logic only"
+    },
+    "distanthorizons_block_light_reach": {
+      "mod": "distanthorizons",
+      "scripts": [],
+      "since": "1.1.4",
+      "mixins": [
+        "bons.furious.mixin.distanthorizons_chunk_lod.BlockLightReachMixin"
+      ],
+      "guard": [
+        {
+          "class": "com/seibel/distanthorizons/core/api/internal/chunkUpdating/ChunkUpdateQueueManager",
+          "method": "processChunkUpdate",
+          "desc": "(Lcom/seibel/distanthorizons/core/api/internal/chunkUpdating/ChunkUpdateData;)V",
+          "note": "the light, the beacon beams, the number, the columns, one after the other on one thread",
+          "sha256": "d93d391c4ee018e0819c1a2d4a36d286d4d05529f2fddba6c6bf568cae645e29"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/api/internal/chunkUpdating/ChunkUpdateQueueManager",
+          "method": "tryGetNeighborChunkListForChunk",
+          "desc": "(Lcom/seibel/distanthorizons/core/wrapperInterfaces/chunk/IChunkWrapper;)Ljava/util/ArrayList;",
+          "note": "the chunk itself and what tryGetChunk gives for the eight around it",
+          "sha256": "25a994fcb5c6af8d5352e047f67d1337834a9a6f362c59d4ce47b777c0f84362"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/api/internal/chunkUpdating/ChunkUpdateQueueManager",
+          "method": "tryGetChunk",
+          "desc": "(Lcom/seibel/distanthorizons/core/pos/DhChunkPos;)Lcom/seibel/distanthorizons/core/wrapperInterfaces/chunk/IChunkWrapper;",
+          "note": "always a new wrapper",
+          "sha256": "e32c48719a0f311ce213f77fb4d0f506350a192b99790acc3d967dd8239dbc81"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/generation/DhLightingEngine",
+          "method": "bakeChunkBlockLighting",
+          "desc": "(Lcom/seibel/distanthorizons/core/wrapperInterfaces/chunk/IChunkWrapper;Ljava/util/ArrayList;I)V",
+          "note": "lightChunk for block light only",
+          "sha256": "44c5e42d2b22625a78c58f6c39e4c0fa18c8c93bee0b94e218447c1b67e18e36"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/generation/DhLightingEngine",
+          "method": "lightChunk",
+          "desc": "(Lcom/seibel/distanthorizons/core/wrapperInterfaces/chunk/IChunkWrapper;Ljava/util/ArrayList;IZZ)I",
+          "note": "every source of the 3 x 3 chunks is queued with its block's light and written into its chunk, the middle chunk is cleared, then the light is spread; errors are logged",
+          "sha256": "68a4416f70aca077fed5edd067d57ebad0ff8e8b5f1c9f86865dffabf16ac8e6"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/generation/DhLightingEngine",
+          "method": "propagateChunkLightPosList",
+          "desc": "(Lcom/seibel/distanthorizons/core/generation/DhLightingEngine$StableLightPosStack;Lcom/seibel/distanthorizons/core/generation/AdjacentChunkHolder;Lcom/seibel/distanthorizons/core/generation/DhLightingEngine$IGetLightFunc;Lcom/seibel/distanthorizons/core/generation/DhLightingEngine$ISetLightFunc;Z)I",
+          "note": "strongest first, six directions, from the lowest section with blocks to the build limit; a block takes max(1, opacity); only brighter values are written",
+          "sha256": "d9216a90d69fb4235759a17d746e149490e1334e18ab747db2f6499172f857c8"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/generation/AdjacentChunkHolder",
+          "method": "add",
+          "desc": "(Lcom/seibel/distanthorizons/core/wrapperInterfaces/chunk/IChunkWrapper;)V",
+          "note": "by chunk position in the 3 x 3",
+          "sha256": "926ef9ac178d5ebe5c5b48bed8bfea3af2097f639f82e06372044723adc27900"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/generation/AdjacentChunkHolder",
+          "method": "getByBlockPos",
+          "desc": "(II)Lcom/seibel/distanthorizons/core/wrapperInterfaces/chunk/IChunkWrapper;",
+          "note": "by block position in the 3 x 3",
+          "sha256": "a03774a69639f43c3d15df2d4c845f92920e3ad7bc7daadc45fabb11749eb30a"
+        },
+        {
+          "class": "com/seibel/distanthorizons/common/wrappers/chunk/ChunkWrapper_neoforge",
+          "method": "getMinNonEmptyHeight",
+          "desc": "()I",
+          "note": "remembered: the bottom of the lowest section with blocks",
+          "sha256": "3295b3c9d7a783ad1d748cb366a103374835ef7c701521b75adcd4b118e8911c"
+        },
+        {
+          "class": "com/seibel/distanthorizons/common/wrappers/chunk/ChunkWrapper_neoforge",
+          "method": "getBlockState",
+          "desc": "(III)Lcom/seibel/distanthorizons/core/wrapperInterfaces/block/IBlockStateWrapper;",
+          "note": "the game's block at the place as a wrapper",
+          "sha256": "72f2c392c6d0250a788d8229eafee923706438d404747590ac0b68e77f70a962"
+        },
+        {
+          "class": "com/seibel/distanthorizons/common/wrappers/chunk/ChunkWrapper_neoforge",
+          "method": "getDhBlockLight",
+          "desc": "(III)I",
+          "note": "from the block light store",
+          "sha256": "b449208a59f10a54a76714d92782d2093a2fd884723d4f63851ffd5b0d7ede56"
+        },
+        {
+          "class": "com/seibel/distanthorizons/common/wrappers/chunk/ChunkWrapper_neoforge",
+          "method": "setDhBlockLight",
+          "desc": "(IIII)V",
+          "note": "into the block light store",
+          "sha256": "decc72694988f63682805d818d24e1d1a4d6aeb3946c241bba661f57eddc5d92"
+        },
+        {
+          "class": "com/seibel/distanthorizons/common/wrappers/chunk/ChunkWrapper_neoforge",
+          "method": "clearDhBlockLighting",
+          "desc": "()V",
+          "note": "the store is emptied",
+          "sha256": "30853e5692d54ba6074c409eeda643dfb0dbd323267824d721a74c14c7920193"
+        },
+        {
+          "class": "com/seibel/distanthorizons/common/wrappers/chunk/ChunkWrapper_neoforge",
+          "method": "getBlockLightStorage",
+          "desc": "()Lcom/seibel/distanthorizons/core/wrapperInterfaces/chunk/ChunkLightStorage;",
+          "note": "made on the first question",
+          "sha256": "a312733802dd73ef4421fb2d369cda5095365d213a9bbb9929fd0462174112f4"
+        },
+        {
+          "class": "com/seibel/distanthorizons/common/wrappers/chunk/ChunkWrapper_neoforge",
+          "method": "setBlockLightStorage",
+          "desc": "(Lcom/seibel/distanthorizons/core/wrapperInterfaces/chunk/ChunkLightStorage;)V",
+          "note": "a field",
+          "sha256": "9afe3807d978cd74db4011765df3e78b243ea47780e439310ba73e0cc1f16aec"
+        },
+        {
+          "class": "com/seibel/distanthorizons/common/wrappers/block/BlockStateWrapper_neoforge",
+          "method": "fromBlockState",
+          "desc": "(Lnet/minecraft/world/level/block/state/BlockState;Lcom/seibel/distanthorizons/core/wrapperInterfaces/world/ILevelWrapper;)Lcom/seibel/distanthorizons/common/wrappers/block/BlockStateWrapper_neoforge;",
+          "note": "one wrapper per block state; all air is one",
+          "sha256": "cd8cb4e07f72b653eeb3b69937a7d3d034b80d0f0862c63525f706a14ec75c79"
+        },
+        {
+          "class": "com/seibel/distanthorizons/common/wrappers/block/BlockStateWrapper_neoforge",
+          "method": "getOpacity",
+          "desc": "()I",
+          "note": "a field",
+          "sha256": "07bb5e884bf928e20802343e666eba04c1e9715654413437eb26f725aa46518a"
+        },
+        {
+          "class": "com/seibel/distanthorizons/common/wrappers/block/BlockStateWrapper_neoforge",
+          "method": "getLightEmission",
+          "desc": "()I",
+          "note": "the state's own light, 0 for air",
+          "sha256": "6c264e7a83ea37fb104c4d3fa86c5c891ed19495d8e95a59a9558abdf261271a"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/wrapperInterfaces/chunk/ChunkLightStorage",
+          "method": "get",
+          "desc": "(III)I",
+          "note": "outside the range fixed values, inside the section's light or 0",
+          "sha256": "74366cb2d7af3f3faf2e5c98cdb29a19fe58f88a51458e8052a1983ff603e978"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/wrapperInterfaces/chunk/ChunkLightStorage",
+          "method": "set",
+          "desc": "(IIII)V",
+          "note": "into the section, made on the first write",
+          "sha256": "31a8b26edcf3151816da0a6f70d808661f04366d1352e0af88cab441d2149dd5"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/wrapperInterfaces/chunk/ChunkLightStorage",
+          "method": "clear",
+          "desc": "()V",
+          "note": "every section to 0",
+          "sha256": "42beed6209fa3b784ede4f16fde23dc0b39e058a36e0479d45c0ac7f07923af9"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/wrapperInterfaces/chunk/ChunkLightStorage$LightSection",
+          "method": "get",
+          "desc": "(III)I",
+          "note": "one value for all, or 4 bits per block",
+          "sha256": "d1501588d4e49ef738f0a9ddb4629324cb0c08a50a467e23a4903b31e4c70cb1"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/wrapperInterfaces/chunk/ChunkLightStorage$LightSection",
+          "method": "set",
+          "desc": "(IIII)V",
+          "note": "4 bits per block, with a count per value",
+          "sha256": "4eba673d87ab02a2081c161744d1e1255aed22cb747f688b9625aef6be533375"
+        },
+        {
+          "class": "net/neoforged/neoforge/common/extensions/IBlockExtension",
+          "method": "getLightEmission",
+          "desc": "(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)I",
+          "note": "the state's own light, whatever the place is",
+          "sha256": "da7d7b3219722ac79f4ab9b081c173adacfc908b55dbe4e32194ef47df460402"
+        },
+        {
+          "class": "net/neoforged/neoforge/common/extensions/IBlockExtension",
+          "method": "hasDynamicLightEmission",
+          "desc": "(Lnet/minecraft/world/level/block/state/BlockState;)Z",
+          "note": "no, unless a block says otherwise",
+          "sha256": "a9057d062fb197564c8e845386d2280bde1a1cc2fd7f4098adc42ac45ea65ea5"
+        },
+        {
+          "class": "net/neoforged/neoforge/common/extensions/IBlockStateExtension",
+          "method": "getLightEmission",
+          "desc": "(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)I",
+          "note": "asks the state's block",
+          "sha256": "fcd704e977f316cebe7ba881344679b822ea1659f87be1bb0a58a5b59b14576c"
+        },
+        {
+          "class": "net/neoforged/neoforge/common/extensions/IBlockStateExtension",
+          "method": "hasDynamicLightEmission",
+          "desc": "()Z",
+          "note": "asks the state's block",
+          "sha256": "02c2cd0bb36a7a588faef089a2d1a94b4578ecc430f1228aea7f2bbbdb959881"
+        },
+        {
+          "class": "net/minecraft/world/level/chunk/ChunkAccess",
+          "method": "findBlockLightSources",
+          "desc": "(Ljava/util/function/BiConsumer;)V",
+          "note": "findBlocks with the two questions below",
+          "sha256": "1bf4bf152c98d80770a5042d426b545d6ed6598b014806bfa34562188e7a764b"
+        },
+        {
+          "class": "net/minecraft/world/level/chunk/ChunkAccess",
+          "method": "findBlocks",
+          "desc": "(Ljava/util/function/Predicate;Ljava/util/function/BiPredicate;Ljava/util/function/BiConsumer;)V",
+          "note": "section by section from the bottom; one with no matching state in its palette is left out; then y, z, x, each block asked at its place",
+          "sha256": "2d38ee1dfcf196e23aad76cbfe90472962d4a46f18d141e5a88680827af484db"
+        },
+        {
+          "class": "net/minecraft/world/level/chunk/ChunkAccess",
+          "method": "lambda$findBlockLightSources$2",
+          "desc": "(Lnet/minecraft/world/level/block/state/BlockState;)Z",
+          "note": "the question for a palette: a light that changes, or light in an empty world at the origin",
+          "sha256": "d9b092758f51c0515f7a00020c89f39d3ce07f93f19d9e23ce28212f9e0cd817"
+        },
+        {
+          "class": "net/minecraft/world/level/chunk/ChunkAccess",
+          "method": "lambda$findBlockLightSources$3",
+          "desc": "(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;)Z",
+          "note": "the question for a block: light at its place in this chunk",
+          "sha256": "3af06b9c5ffe6c3bdbb5d742509070cb2f25cd40881a86c278b5ac480dbe6a84"
+        }
+      ],
+      "cancel": [],
+      "conversion": "@WrapOperation (MixinExtras) of the bakeChunkBlockLighting call in ChunkUpdateQueueManager.processChunkUpdate: helper BlockLightReach spreads the light of the 3 x 3 chunks in plain arrays, leaves out light that is too weak to reach the middle chunk, and hands the middle chunk a finished light store. The first 16 chunks of a run and one in 512 after that are compared with Distant Horizons' own light",
+      "license": "Distant Horizons (LGPL-3.0): no Distant Horizons code is carried; our own logic only"
+    },
+    "distanthorizons_chunk_update_snapshot": {
+      "mod": "distanthorizons",
+      "scripts": [],
+      "since": "1.1.4",
+      "mixins": [
+        "bons.furious.mixin.distanthorizons_chunk_lod.ChunkCopyColumnsMixin",
+        "bons.furious.mixin.distanthorizons_chunk_lod.ChunkCopyQueueMixin"
+      ],
+      "guard": [
+        {
+          "class": "com/seibel/distanthorizons/core/api/internal/chunkUpdating/ChunkUpdateQueueManager",
+          "method": "processQueuedChunkPreUpdate",
+          "desc": "()V",
+          "note": "height maps, then the number against the saved one; the chunk goes on when it differs",
+          "sha256": "50fe70e5b5430006d5e6330317a5ab98176a8ca2ce52172cb8152fb53ba664ae"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/api/internal/chunkUpdating/ChunkUpdateQueueManager",
+          "method": "processChunkUpdate",
+          "desc": "(Lcom/seibel/distanthorizons/core/api/internal/chunkUpdating/ChunkUpdateData;)V",
+          "note": "the light, the beacon beams, the number, the columns, one after the other on one thread",
+          "sha256": "d93d391c4ee018e0819c1a2d4a36d286d4d05529f2fddba6c6bf568cae645e29"
+        },
+        {
+          "class": "com/seibel/distanthorizons/common/wrappers/chunk/ChunkWrapper_neoforge",
+          "method": "createDhHeightMaps",
+          "desc": "()V",
+          "note": "per column the highest solid block and the highest one that stops light, from the highest section with blocks down",
+          "sha256": "1370ce7be6db7de1a3944625d012658208c25153ad8ed4d7d9c490a2d1fa4657"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/wrapperInterfaces/chunk/IChunkWrapper",
+          "method": "getBlockBiomeHashCode",
+          "desc": "()I",
+          "note": "every second block of every second column, then both heights of each column, then the light sources",
+          "sha256": "4735e8018e6b57e47e0366323fb2f32fcadce01d23ab9c6f7874afdcaf73aa71"
+        },
+        {
+          "class": "com/seibel/distanthorizons/common/wrappers/chunk/ChunkWrapper_neoforge",
+          "method": "getMinNonEmptyHeight",
+          "desc": "()I",
+          "note": "remembered: the bottom of the lowest section with blocks",
+          "sha256": "3295b3c9d7a783ad1d748cb366a103374835ef7c701521b75adcd4b118e8911c"
+        },
+        {
+          "class": "com/seibel/distanthorizons/common/wrappers/chunk/ChunkWrapper_neoforge",
+          "method": "getMaxNonEmptyHeight",
+          "desc": "()I",
+          "note": "remembered: the top of the highest section with blocks",
+          "sha256": "4c11e07447cbbaf1e61bf36a1b459eef03454a395b269b0e583ee0d9f7dfab70"
+        },
+        {
+          "class": "com/seibel/distanthorizons/common/wrappers/chunk/ChunkWrapper_neoforge",
+          "method": "getBlockState",
+          "desc": "(III)Lcom/seibel/distanthorizons/core/wrapperInterfaces/block/IBlockStateWrapper;",
+          "note": "the game's block at the place as a wrapper",
+          "sha256": "72f2c392c6d0250a788d8229eafee923706438d404747590ac0b68e77f70a962"
+        },
+        {
+          "class": "com/seibel/distanthorizons/common/wrappers/chunk/ChunkWrapper_neoforge",
+          "method": "getBlockState",
+          "desc": "(IIILcom/seibel/distanthorizons/core/wrapperInterfaces/misc/IMutableBlockPosWrapper;Lcom/seibel/distanthorizons/core/wrapperInterfaces/block/IBlockStateWrapper;)Lcom/seibel/distanthorizons/core/wrapperInterfaces/block/IBlockStateWrapper;",
+          "note": "the same, with a guess",
+          "sha256": "ef99a552c9738bb04a4ccc54e0f2970d257586a2490fb821cd7362007c4d043f"
+        },
+        {
+          "class": "com/seibel/distanthorizons/common/wrappers/chunk/ChunkWrapper_neoforge",
+          "method": "getBiome",
+          "desc": "(III)Lcom/seibel/distanthorizons/core/wrapperInterfaces/world/IBiomeWrapper;",
+          "note": "the game's biome at the place as a wrapper",
+          "sha256": "0d9fc0dbd3f9d33c8aa1d8c1d0aa11f408540a7309592236e9e8294da9e662e4"
+        },
+        {
+          "class": "com/seibel/distanthorizons/common/wrappers/chunk/ChunkWrapper_neoforge",
+          "method": "getSolidHeightMapValue",
+          "desc": "(II)I",
+          "note": "from the map, or the game's own",
+          "sha256": "82ee737db4dc6f5d256c44fcae3a1342bbaa765ff3ca81f9efa33ce7f651dbe3"
+        },
+        {
+          "class": "com/seibel/distanthorizons/common/wrappers/chunk/ChunkWrapper_neoforge",
+          "method": "getLightBlockingHeightMapValue",
+          "desc": "(II)I",
+          "note": "from the map, or the game's own",
+          "sha256": "d27a3273f0ccfed9d69b25b4a893ad64382b61d1aa0ef33dfb3c8bc22d2ca08a"
+        },
+        {
+          "class": "com/seibel/distanthorizons/common/wrappers/chunk/ChunkWrapper_neoforge",
+          "method": "getDhBlockLight",
+          "desc": "(III)I",
+          "note": "from the block light store",
+          "sha256": "b449208a59f10a54a76714d92782d2093a2fd884723d4f63851ffd5b0d7ede56"
+        },
+        {
+          "class": "com/seibel/distanthorizons/common/wrappers/chunk/ChunkWrapper_neoforge",
+          "method": "getDhSkyLight",
+          "desc": "(III)I",
+          "note": "from the sky light store",
+          "sha256": "e27363ae2a72cf38a39e730769ec37bb80226e72db7825c1bc037da8e14a07a4"
+        },
+        {
+          "class": "com/seibel/distanthorizons/common/wrappers/chunk/ChunkWrapper_neoforge",
+          "method": "getWorldBlockLightPosList",
+          "desc": "()Ljava/util/ArrayList;",
+          "note": "remembered places of the light sources",
+          "sha256": "cc8c7a1c1c9887105f21c0db2cb70d02214eb254761094db1df2e93f89c8d70a"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/dataObjects/transformers/LodDataBuilder",
+          "method": "createFromChunk",
+          "desc": "(Lcom/seibel/distanthorizons/core/wrapperInterfaces/world/ILevelWrapper;Lcom/seibel/distanthorizons/core/wrapperInterfaces/chunk/IChunkWrapper;)Lcom/seibel/distanthorizons/core/dataObjects/fullData/sources/FullDataSourceV2;",
+          "note": "per column from the top block down, a new point where the block or biome changes, or after a block that is neither solid nor liquid; light from the block above",
+          "sha256": "c05d24a43b58b54316e79b8a7acd52db18dbdc9dfd790b86c34215d241592eb8"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/dataObjects/transformers/LodDataBuilder",
+          "method": "getXOrZSectionPosFromChunkPos",
+          "desc": "(I)I",
+          "note": "chunk / 4, rounded down",
+          "sha256": "c8ecc7df3eb34b528d1172d3f06ea72d3acf125635067c1e17f6dd8ece83daf8"
+        },
+        {
+          "class": "com/seibel/distanthorizons/common/wrappers/block/BiomeWrapper_neoforge",
+          "method": "getBiomeWrapper",
+          "desc": "(Lnet/minecraft/core/Holder;Lcom/seibel/distanthorizons/core/wrapperInterfaces/world/ILevelWrapper;)Lcom/seibel/distanthorizons/common/wrappers/block/BiomeWrapper_neoforge;",
+          "note": "one wrapper per biome holder",
+          "sha256": "b98658da7890af96b92c08df8ba24c07d0933c77834ad71d19eb1b48113eb44c"
+        },
+        {
+          "class": "com/seibel/distanthorizons/common/wrappers/block/BlockStateWrapper_neoforge",
+          "method": "fromBlockState",
+          "desc": "(Lnet/minecraft/world/level/block/state/BlockState;Lcom/seibel/distanthorizons/core/wrapperInterfaces/world/ILevelWrapper;)Lcom/seibel/distanthorizons/common/wrappers/block/BlockStateWrapper_neoforge;",
+          "note": "one wrapper per block state; all air is one",
+          "sha256": "cd8cb4e07f72b653eeb3b69937a7d3d034b80d0f0862c63525f706a14ec75c79"
+        },
+        {
+          "class": "com/seibel/distanthorizons/common/wrappers/block/BlockStateWrapper_neoforge",
+          "method": "fromBlockState",
+          "desc": "(Lnet/minecraft/world/level/block/state/BlockState;Lcom/seibel/distanthorizons/core/wrapperInterfaces/world/ILevelWrapper;Lcom/seibel/distanthorizons/core/wrapperInterfaces/block/IBlockStateWrapper;)Lcom/seibel/distanthorizons/common/wrappers/block/BlockStateWrapper_neoforge;",
+          "note": "the guess when it is the same state",
+          "sha256": "6130b7cf723f58557798ddbd26d047480c48e70bb70221eaa4c770e3b2bdc6f8"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/dataObjects/fullData/sources/FullDataSourceV2",
+          "method": "setSingleColumn",
+          "desc": "(Lit/unimi/dsi/fastutil/longs/LongArrayList;IILcom/seibel/distanthorizons/api/enums/worldGeneration/EDhApiWorldGenerationStep;Lcom/seibel/distanthorizons/api/enums/config/EDhApiWorldCompressionMode;)V",
+          "note": "the points, the step and the mode of one column",
+          "sha256": "a7ef221842e649ae49de385f0b59a3325af62dee2b7931b6356ce8f0da4be8b7"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/wrapperInterfaces/chunk/ChunkLightStorage",
+          "method": "get",
+          "desc": "(III)I",
+          "note": "outside the range fixed values, inside the section's light or 0",
+          "sha256": "74366cb2d7af3f3faf2e5c98cdb29a19fe58f88a51458e8052a1983ff603e978"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/wrapperInterfaces/chunk/ChunkLightStorage$LightSection",
+          "method": "get",
+          "desc": "(III)I",
+          "note": "one value for all, or 4 bits per block",
+          "sha256": "d1501588d4e49ef738f0a9ddb4629324cb0c08a50a467e23a4903b31e4c70cb1"
+        },
+        {
+          "class": "net/minecraft/world/level/chunk/ChunkAccess",
+          "method": "getNoiseBiome",
+          "desc": "(III)Lnet/minecraft/core/Holder;",
+          "note": "the section's biome cell, the height kept inside the build range",
+          "sha256": "eb76707e5fdceee3185fd18d7d403b885275d0590483f0fd930c7ec8b8f71de3"
+        },
+        {
+          "class": "net/minecraft/world/level/chunk/LevelChunk",
+          "method": "getBlockState",
+          "desc": "(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;",
+          "note": "air outside the build range and in empty sections, else the section's block",
+          "sha256": "4e64da0e5a1c25f05dde0b588e80ce58043c21860b356d75b55136d7f6fe9ba7"
+        },
+        {
+          "class": "net/minecraft/world/level/chunk/ProtoChunk",
+          "method": "getBlockState",
+          "desc": "(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;",
+          "note": "the same",
+          "sha256": "ebf1f1bb97772d7e34e75b70a78bb957485c12edbad21337bb9649365796b89f",
+          "sha256_variants": [
+            "854186ef0cceaacd9d289b41df4577e845a5af17075ed4439d884d25b6144d79"
+          ],
+          "variant_reason": "NeoForge 21.1.252 production variant: instruction/control-flow equivalence verified; only compiler layout, local slots and named synthetic capture fields differ."
+        }
+      ],
+      "cancel": [],
+      "conversion": "@WrapOperation (MixinExtras) of the createDhHeightMaps and getBlockBiomeHashCode calls in ChunkUpdateQueueManager and a cancellable HEAD @Inject in LodDataBuilder.createFromChunk: helper ChunkCopy reads the chunk's sections once per step of the queue and answers all three from the copy; two @Inject drop the copy when a step begins and ends. With a listener for DhApiChunkProcessingEvent the original runs. The first 16 answers of a run and one in 512 after that are compared with Distant Horizons' own",
+      "license": "Distant Horizons (LGPL-3.0): no Distant Horizons code is carried; our own logic only"
+    },
+    "distanthorizons_section_update_changed_columns": {
+      "mod": "distanthorizons",
+      "scripts": [],
+      "since": "1.1.4",
+      "mixins": [
+        "bons.furious.mixin.distanthorizons_chunk_lod.SectionUpdateMixin",
+        "bons.furious.mixin.distanthorizons_chunk_lod.SkyLightResetMixin"
+      ],
+      "guard": [
+        {
+          "class": "com/seibel/distanthorizons/core/dataObjects/fullData/sources/FullDataSourceV2",
+          "method": "updateFromDataSource",
+          "desc": "(Lcom/seibel/distanthorizons/core/dataObjects/fullData/sources/FullDataSourceV2;)Z",
+          "note": "the merge, the new numbers, then, when something changed, the search for hidden blocks in every column and the check number",
+          "sha256": "f09fe6f2d53758db2fb21d2d7a611f259dd65a0df5ac2933b282ebb958dcf5e5"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/dataObjects/fullData/sources/FullDataSourceV2",
+          "method": "updateFromSameDetailLevel",
+          "desc": "(Lcom/seibel/distanthorizons/core/dataObjects/fullData/sources/FullDataSourceV2;[I)Z",
+          "note": "writes a column, then calls remapDataColumn for it",
+          "sha256": "d5ea02ef8b928ff29b10e3880c1a1edee865592470797e85f0beca4a88f34335"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/dataObjects/fullData/sources/FullDataSourceV2",
+          "method": "updateFromOneBelowDetailLevel",
+          "desc": "(Lcom/seibel/distanthorizons/core/dataObjects/fullData/sources/FullDataSourceV2;[I)Z",
+          "note": "writes a column, then calls remapDataColumn for it",
+          "sha256": "ea5082b073b45bb4446d4b43b843a81ea480491cbe8747fe416cc45614f6ea4e"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/dataObjects/fullData/sources/FullDataSourceV2",
+          "method": "downsampleFromOneAboveDetailLevel",
+          "desc": "(Lcom/seibel/distanthorizons/core/dataObjects/fullData/sources/FullDataSourceV2;[I)Z",
+          "note": "writes a column, then calls remapDataColumn for it",
+          "sha256": "460d5f42be0b54519870d3bce8de76550c256cc89695418245801facda525895"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/dataObjects/fullData/sources/FullDataSourceV2",
+          "method": "remapDataColumn",
+          "desc": "(I[I)V",
+          "note": "the merged list's numbers for one column",
+          "sha256": "f53f1789166928e2ba001c9e330427e2435b2bdc3040c2000da5527fbcdfa61d"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/dataObjects/fullData/sources/FullDataSourceV2",
+          "method": "removeUnusedIdsAndRemap",
+          "desc": "()V",
+          "note": "numbers in the order of the points; the list is made anew from the pairs in use",
+          "sha256": "d63f4bcd0fde6ac334506443c5e27a777bbc9e234b6c2c549b1cd6f5abed155b"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/dataObjects/fullData/sources/FullDataSourceV2",
+          "method": "setSingleColumn",
+          "desc": "(Lit/unimi/dsi/fastutil/longs/LongArrayList;IILcom/seibel/distanthorizons/api/enums/worldGeneration/EDhApiWorldGenerationStep;Lcom/seibel/distanthorizons/api/enums/config/EDhApiWorldCompressionMode;)V",
+          "note": "one column",
+          "sha256": "a7ef221842e649ae49de385f0b59a3325af62dee2b7931b6356ce8f0da4be8b7"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/dataObjects/fullData/sources/FullDataSourceV2",
+          "method": "clearAllNonAdjData",
+          "desc": "(Lcom/seibel/distanthorizons/core/enums/EDhDirection;)V",
+          "note": "all columns outside a border strip",
+          "sha256": "f73985065293702a09ff804d390dc9c1795bfbfa8b4b62d336207ef1b7c79f8a"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/dataObjects/fullData/sources/FullDataSourceV2",
+          "method": "generateHashCode",
+          "desc": "()V",
+          "note": "the check number, over all points",
+          "sha256": "dd46848bd73b786482d9092f09ee47a02aca9a5d5bc96fe2fb2b53206126edbb"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/dataObjects/transformers/FullDataOcclusionCuller",
+          "method": "cullHiddenDatapointsInColumn",
+          "desc": "(Lcom/seibel/distanthorizons/core/dataObjects/fullData/sources/FullDataSourceV2;II)V",
+          "note": "reads the column and its four neighbours, writes the column only, and only when a point is left out",
+          "sha256": "1ca7bfee77a6841697b4acd678fae7b4c06bb636cbb8bc1472ff146cb535738a"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/dataObjects/transformers/FullDataOcclusionCuller",
+          "method": "checkOcclusion",
+          "desc": "(Lcom/seibel/distanthorizons/core/dataObjects/fullData/sources/FullDataSourceV2;JLit/unimi/dsi/fastutil/longs/LongArrayList;I)I",
+          "note": "bottoms, heights and opacity of a neighbour; a single 0 is no data",
+          "sha256": "2646f73b89b16c2a6fefbd4b8dcf34fd55b14db4b02d0b25229526f318f92b78"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/dataObjects/transformers/FullDataOcclusionCuller",
+          "method": "isTranslucent",
+          "desc": "(Lcom/seibel/distanthorizons/core/dataObjects/fullData/sources/FullDataSourceV2;J)Z",
+          "note": "the opacity of the point's block",
+          "sha256": "4e190d4805707fbf06e5e72af5500f06690a1df52d639bbb7d0d5f4d3f5c14c0"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/dataObjects/fullData/FullDataPointIdMap",
+          "method": "addIfNotPresentAndGetId",
+          "desc": "(Lcom/seibel/distanthorizons/core/wrapperInterfaces/world/IBiomeWrapper;Lcom/seibel/distanthorizons/core/wrapperInterfaces/block/IBlockStateWrapper;)I",
+          "note": "the pair's number, or the next one",
+          "sha256": "02a39ffed0c1e49dbf419c478dd44180648914ab432f11d0d244e6fad0b46dfe"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/dataObjects/fullData/FullDataPointIdMap",
+          "method": "addIfNotPresentAndGetId",
+          "desc": "(Lcom/seibel/distanthorizons/core/dataObjects/BlockBiomeWrapperPair;)I",
+          "note": "the pair's number, or the next one",
+          "sha256": "90e9e1580dcd199a2e4cf1bd7d3cfafdb1f48324812bd218c9725992868be6cf"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/dataObjects/fullData/FullDataPointIdMap",
+          "method": "addAll",
+          "desc": "(Lcom/seibel/distanthorizons/core/dataObjects/fullData/FullDataPointIdMap;)V",
+          "note": "the pairs in their order",
+          "sha256": "a08ffecdaba96c936b2a01416450beab52641a649524a312fbb7335b2a4b1de0"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/dataObjects/fullData/FullDataPointIdMap",
+          "method": "clear",
+          "desc": "(J)V",
+          "note": "empty",
+          "sha256": "1ca02367d48e249f4956d08202039190ffa161edd06044badbcf6a8dddb03210"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/generation/DhLightingEngine",
+          "method": "bakeDataSourceSkyLight",
+          "desc": "(Lcom/seibel/distanthorizons/core/dataObjects/fullData/sources/FullDataSourceV2;I)V",
+          "note": "writes sky light into all columns",
+          "sha256": "b067d362499347bd969661ba2d77147f9f4f27c37f84f40e9ef5acb07a7473e1"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/util/FullDataPointUtil",
+          "method": "getId",
+          "desc": "(J)I",
+          "note": "the low 31 bits",
+          "sha256": "9aa42af98928422c90cf8c1e7c1fdcc47c65bd1d5901fe88cc1712a8084a003e"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/util/FullDataPointUtil",
+          "method": "setId",
+          "desc": "(JI)J",
+          "note": "the low 31 bits",
+          "sha256": "190a531bdec90016b66baae417316197b274e17d3f739a80612866ffe6b58ce1"
+        }
+      ],
+      "cancel": [],
+      "conversion": "@WrapOperation (MixinExtras) of the cullHiddenDatapointsInColumn call in FullDataSourceV2.updateFromDataSource: columns whose own points and whose neighbours' points have not changed since the last search are left out (helper SectionNotes; a field on FullDataSourceV2; @ModifyVariable in remapDataColumn and @Inject in setSingleColumn, clearAllNonAdjData and DhLightingEngine.bakeDataSourceSkyLight note what is written). A cancellable HEAD @Inject in removeUnusedIdsAndRemap looks each pair up once",
+      "license": "Distant Horizons (LGPL-3.0): no Distant Horizons code is carried; our own logic only"
+    },
+    "distanthorizons_saved_lod_direct_read": {
+      "mod": "distanthorizons",
+      "scripts": [],
+      "since": "1.1.4",
+      "mixins": [
+        "bons.furious.mixin.distanthorizons_chunk_lod.KnownEntriesResetMixin",
+        "bons.furious.mixin.distanthorizons_chunk_lod.SavedSectionMixin"
+      ],
+      "guard": [
+        {
+          "class": "com/seibel/distanthorizons/core/sql/dto/FullDataSourceV2DTO",
+          "method": "populateDataSource",
+          "desc": "(Lcom/seibel/distanthorizons/core/dataObjects/fullData/sources/FullDataSourceV2;Lcom/seibel/distanthorizons/core/wrapperInterfaces/world/ILevelWrapper;Lcom/seibel/distanthorizons/core/enums/EDhDirection;Z)Lcom/seibel/distanthorizons/core/dataObjects/fullData/sources/FullDataSourceV2;",
+          "note": "steps and modes, the points of the middle and of the four border strips, then the list",
+          "sha256": "710e1fd158fd7933ee1602c8de6bb111f028b153cba3156c346464b3d1b1c581"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/sql/dto/FullDataSourceV2DTO",
+          "method": "readBlobToDataSourceDataArrayV2",
+          "desc": "(Lit/unimi/dsi/fastutil/bytes/ByteArrayList;[Lit/unimi/dsi/fastutil/longs/LongArrayList;Lcom/seibel/distanthorizons/core/enums/EDhDirection;Lcom/seibel/distanthorizons/api/enums/config/EDhApiDataCompressionMode;)V",
+          "note": "five passes: sizes, numbers with two flags, heights, bottoms as differences, light",
+          "sha256": "dd2669715a00e2e25e7700e1f43d036916cdd3ae1afc05f329c76fea45e48065"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/sql/dto/FullDataSourceV2DTO",
+          "method": "readBlobToDataMapping",
+          "desc": "(Lcom/seibel/distanthorizons/core/dataObjects/fullData/FullDataPointIdMap;Lit/unimi/dsi/fastutil/bytes/ByteArrayList;JLcom/seibel/distanthorizons/core/wrapperInterfaces/world/ILevelWrapper;Lcom/seibel/distanthorizons/api/enums/config/EDhApiDataCompressionMode;)V",
+          "note": "FullDataPointIdMap.deserialize on the unpacked bytes",
+          "sha256": "639bc267221e2e1f08b288397085b32b683f980355bf160e1c75b7d94d6ebc54"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/dataObjects/fullData/FullDataPointIdMap",
+          "method": "deserialize",
+          "desc": "(Lcom/seibel/distanthorizons/core/dataObjects/fullData/FullDataPointIdMap;Lcom/seibel/distanthorizons/core/util/objects/dataStreams/DhDataInputStream;JLcom/seibel/distanthorizons/core/wrapperInterfaces/world/ILevelWrapper;)V",
+          "note": "a count, then per entry a length and its text, which is split and looked up",
+          "sha256": "d614bb1d87f9f7805fdd698bcb8469f9a70821f66283528af14c88448390cb34"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/dataObjects/fullData/FullDataPointIdMap",
+          "method": "splitCharArray",
+          "desc": "(Lit/unimi/dsi/fastutil/chars/CharArrayList;Lit/unimi/dsi/fastutil/chars/CharArrayList;Lit/unimi/dsi/fastutil/chars/CharArrayList;)V",
+          "note": "at the separator",
+          "sha256": "04954342249a9d9453748f3fd99a505a878945f002b426e49bee14d493d4f99e"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/dataObjects/fullData/FullDataPointIdMap",
+          "method": "clear",
+          "desc": "(J)V",
+          "note": "empty",
+          "sha256": "1ca02367d48e249f4956d08202039190ffa161edd06044badbcf6a8dddb03210"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/util/objects/dataStreams/DhDataInputStream",
+          "method": "create",
+          "desc": "(Lit/unimi/dsi/fastutil/bytes/ByteArrayList;Lcom/seibel/distanthorizons/api/enums/config/EDhApiDataCompressionMode;Lcom/seibel/distanthorizons/core/util/objects/pooling/PhantomArrayList/PhantomArrayListCheckout;)Lcom/seibel/distanthorizons/core/util/objects/dataStreams/DhDataInputStream;",
+          "note": "unpacks the bytes",
+          "sha256": "8bf948605a99e14f3c611207b6c93cc8cfdc685c7c8dbf4379ccc13676934d07"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/util/objects/dataStreams/DhDataInputStream",
+          "method": "create",
+          "desc": "([BLcom/seibel/distanthorizons/api/enums/config/EDhApiDataCompressionMode;Lcom/seibel/distanthorizons/core/util/objects/pooling/PhantomArrayList/PhantomArrayListCheckout;)Lcom/seibel/distanthorizons/core/util/objects/dataStreams/DhDataInputStream;",
+          "note": "unpacks the bytes",
+          "sha256": "ec302e6c165a9f3f3066daa2ae86f9d06ea34cec4cd2bfb3586be2b3a3c8596c"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/util/objects/dataStreams/PooledZstdDecompressor",
+          "method": "decompressFrame",
+          "desc": "([BLcom/seibel/distanthorizons/core/util/objects/pooling/PhantomArrayList/PhantomArrayListCheckout;)Lit/unimi/dsi/fastutil/bytes/ByteArrayList;",
+          "note": "the unpacked bytes in a borrowed list",
+          "sha256": "c627ec8824749d6eda061deef2e03c404551b51d9d6d20d9e97a7afefe0654d8"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/sql/dto/util/VarintUtil",
+          "method": "readVarint",
+          "desc": "(Lcom/seibel/distanthorizons/core/util/objects/dataStreams/DhDataInputStream;)I",
+          "note": "7 bits per byte, low ones first, at most 5 bytes",
+          "sha256": "920e5ea90a7df370d33e00cbc032e1e47774cc1a653e51e7ff8c47e821b4ce2e"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/sql/dto/util/VarintUtil",
+          "method": "zigzagDecode",
+          "desc": "(I)I",
+          "note": "the sign is in the lowest bit",
+          "sha256": "fe60a7eda4d76fa6d5665ed9d9d45211ae7df5492ddb80139014993be1731815"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/util/FullDataPointUtil",
+          "method": "encode",
+          "desc": "(IIIBB)J",
+          "note": "number 31 bits, height 12 at 32, bottom 12 at 44, sky light 4 at 56, block light 4 at 60",
+          "sha256": "eac378c9cbb4075dd83a9c206a4119c77dcf38f0d34f6b2406852c653b72be81"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/util/FullDataPointUtil",
+          "method": "setHeight",
+          "desc": "(JI)J",
+          "note": "12 bits at 32",
+          "sha256": "41131b302b90ce123242f28e0bb2c9250a3e984cc012af210826e4fc6d8105c9"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/util/FullDataPointUtil",
+          "method": "setBottomY",
+          "desc": "(JI)J",
+          "note": "12 bits at 44",
+          "sha256": "08b6cff2b748872ba2cadba3a41cf9a1da8f07a3a556b30403ba5e6481a6dfb7"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/util/FullDataPointUtil",
+          "method": "setBlockLight",
+          "desc": "(JB)J",
+          "note": "4 bits at 60",
+          "sha256": "f715f85601825084ff9c3676ca262954e3393a9f2e363ec95e7d392260040012"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/util/FullDataPointUtil",
+          "method": "setSkyLight",
+          "desc": "(JI)J",
+          "note": "4 bits at 56",
+          "sha256": "f900d5f2920d789deb9adc6d87e990f5ec37cc2cf7cfb44f7eacd16caf88132b"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/sql/dto/util/FullDataMinMaxPosUtil",
+          "method": "getEncodedMinMaxPos",
+          "desc": "(Lcom/seibel/distanthorizons/core/enums/EDhDirection;)J",
+          "note": "the border strip of a direction",
+          "sha256": "5328c81a6f21e5b3360c31c3d49b9aad42a47f02b15f6c72f372d0a7802d7ec6"
+        },
+        {
+          "class": "com/seibel/distanthorizons/common/wrappers/block/BiomeWrapper_neoforge",
+          "method": "deserialize",
+          "desc": "(Ljava/lang/String;Lcom/seibel/distanthorizons/core/wrapperInterfaces/world/ILevelWrapper;)Lcom/seibel/distanthorizons/core/wrapperInterfaces/world/IBiomeWrapper;",
+          "note": "remembered per text",
+          "sha256": "05844b0bec0346d18ea71472443f120211a95501123b2e9900f7dfd1edf1df98"
+        },
+        {
+          "class": "com/seibel/distanthorizons/common/wrappers/block/BlockStateWrapper_neoforge",
+          "method": "deserialize",
+          "desc": "(Ljava/lang/String;Lcom/seibel/distanthorizons/core/wrapperInterfaces/world/ILevelWrapper;)Lcom/seibel/distanthorizons/common/wrappers/block/BlockStateWrapper_neoforge;",
+          "note": "remembered per text",
+          "sha256": "994e7a09ddc01d00b412f74d0564cbd74434351d9a120809f959f5e56d65def8"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/dataObjects/BlockBiomeWrapperPair",
+          "method": "get",
+          "desc": "(Lcom/seibel/distanthorizons/core/wrapperInterfaces/block/IBlockStateWrapper;Lcom/seibel/distanthorizons/core/wrapperInterfaces/world/IBiomeWrapper;)Lcom/seibel/distanthorizons/core/dataObjects/BlockBiomeWrapperPair;",
+          "note": "one object per block and biome",
+          "sha256": "775b286ff97fbc4ba006468f612953ad80fa17eb6bf74ab79e81245bc62d96aa"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/api/internal/SharedApi",
+          "method": "setDhWorld",
+          "desc": "(Lcom/seibel/distanthorizons/core/world/AbstractDhWorld;)V",
+          "note": "the texture lists are cleared when a world is left; the thread pools start before the next one",
+          "sha256": "f60f1a7dcaf9c8e56685d9b2d4472047764fc6d57dfc8b1af36941b00da6c73e"
+        }
+      ],
+      "cancel": [],
+      "conversion": "@WrapMethod (MixinExtras) of FullDataSourceV2DTO.readBlobToDataSourceDataArrayV2 and readBlobToDataMapping: helper SavedSections reads the unpacked bytes directly and knows block and biome entries it has seen by their bytes; new entries are read by Distant Horizons. Two @Inject in SharedApi.setDhWorld forget them. Anything unusual goes to the original from the start",
+      "license": "Distant Horizons (LGPL-3.0): no Distant Horizons code is carried; our own logic only"
+    }
+  }
+}

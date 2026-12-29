@@ -1,0 +1,75 @@
+{
+  "group": "geckolib_shared_frames",
+  "keys": {
+    "geckolib_shared_keyframes": {
+      "mod": "geckolib",
+      "scripts": [],
+      "since": "1.1.6",
+      "mixins": [
+        "bons.furious.mixin.geckolib_shared_frames.AnimationsAdapterMixin",
+        "bons.furious.mixin.geckolib_shared_frames.AnimationLoadMixin"
+      ],
+      "guard": [
+        {
+          "class": "software/bernie/geckolib/loading/json/typeadapter/BakedAnimationsAdapter",
+          "method": "buildKeyframeStack",
+          "desc": "(Ljava/util/List;Z)Lsoftware/bernie/geckolib/animation/keyframe/KeyframeStack;",
+          "note": "returns fresh lists of Keyframe records that nothing else holds yet",
+          "sha256": "ef706d49e9ea6744f21ff228393ec44cceb143991657dec0813bf2a339d8f84a"
+        },
+        {
+          "class": "software/bernie/geckolib/loading/json/typeadapter/BakedAnimationsAdapter",
+          "method": "addSplineArgs",
+          "desc": "(Ljava/util/List;)Ljava/util/List;",
+          "note": "replaces frames before the stack is returned",
+          "sha256": "61402aaf40a5cb0ecd27dffcd7de03ffc27fe38b986a92f2cb05a6c3971ca98d"
+        },
+        {
+          "class": "software/bernie/geckolib/cache/GeckoLibCache",
+          "method": "lambda$loadAnimations$3",
+          "desc": "(Ljava/util/concurrent/Executor;Lnet/minecraft/server/packs/resources/ResourceManager;Ljava/util/function/BiConsumer;)V",
+          "note": "one loadResources call for the folder animations; its future is dropped",
+          "sha256": "04abad6538e8b6941d12059e7930a6c5e97b157aa39938de1356791673066181"
+        },
+        {
+          "class": "software/bernie/geckolib/cache/GeckoLibCache",
+          "method": "loadResources",
+          "desc": "(Ljava/util/concurrent/Executor;Lnet/minecraft/server/packs/resources/ResourceManager;Ljava/lang/String;Ljava/util/function/Function;Ljava/util/function/BiConsumer;)Ljava/util/concurrent/CompletableFuture;",
+          "note": "its future is done when every file has been read",
+          "sha256": "16efdc7b98b1fbae688329c602ec3b95e86aae2158fac2bfb6d7a1a8f217abc2"
+        },
+        {
+          "class": "software/bernie/geckolib/cache/GeckoLibCache",
+          "method": "lambda$loadResources$10",
+          "desc": "(Ljava/util/function/BiConsumer;Ljava/util/Map;)V",
+          "note": "waits for each file",
+          "sha256": "d83b03d3649ae53aea0dfeb7f18a89826c4e4fa38d871794c8bdd7bd6d37b484"
+        },
+        {
+          "class": "software/bernie/geckolib/animation/keyframe/Keyframe",
+          "method": "*",
+          "desc": "",
+          "note": "a record: length, start and end number, easing and its arguments; final fields",
+          "sha256": "ad9f8321fafbaef8f63a5a479d35911706c3d10257f06d8d322c6b57ef34838e"
+        },
+        {
+          "class": "software/bernie/geckolib/loading/math/value/Constant",
+          "method": "*",
+          "desc": "",
+          "note": "a record with one final double",
+          "sha256": "088a7848d03a93d42d6193c334f15030cb66215420798e8e9366549fbfe2b6d3"
+        },
+        {
+          "class": "software/bernie/geckolib/animation/AnimationController",
+          "method": "getAnimationPointAtTick",
+          "desc": "(Ljava/util/List;DZLnet/minecraft/core/Direction$Axis;)Lsoftware/bernie/geckolib/animation/keyframe/AnimationPoint;",
+          "note": "reads the numbers of a frame and asks instanceof Constant; no frame or number is changed",
+          "sha256": "9c52df1769b4125627407eeb29fbd6c6c8864c0a881892d9da95b35b9958b6cb"
+        }
+      ],
+      "cancel": [],
+      "conversion": "MixinExtras @ModifyReturnValue on BakedAnimationsAdapter.buildKeyframeStack (equal frames and numbers are replaced by the first ones, lists trimmed) and @WrapOperation on the loadResources call in GeckoLibCache.lambda$loadAnimations$3 (life of the table). Runtime flag geckolibSharedKeyframes. Helper bons.furious.patch.geckolib_shared_frames.FrameShare.",
+      "license": "GeckoLib (MIT): no GeckoLib code is carried"
+    }
+  }
+}

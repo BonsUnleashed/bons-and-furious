@@ -423,13 +423,22 @@ public final class Guards {
         for (String mixin : foreign) {
             boolean hit;
             try {
-                hit = namesLate(MixinService.getService().getBytecodeProvider().getClassNode(mixin.replace('.', '/'), false), m[1], m.length > 3 ? m[3] : null);
+                hit = namesLate(mixinNode(mixin), m[1], m.length > 3 ? m[3] : null);
             } catch (Throwable t) {
                 hit = true;   // not readable: counted as a change, the switch stands down
             }
             if (hit) names.add(mixinName(mixin));
         }
         return names.isEmpty() ? "" : "is changed by another mod's MixinExtras injector (" + String.join(", ", names) + ")";
+    }
+
+    /**
+     * Another mod's mixin class, read the way Mixin reads it. Since 1.1.3: 1.1.2 asked for the untransformed class
+     * (getClassNode(name, false)), which Forge's mod loader always refuses with an exception, so every mixin counted as not
+     * readable and embeddium_draw_batch_cache stood down beside any mod with a mixin in the same class (Oculus).
+     */
+    public static ClassNode mixinNode(String mixin) throws ClassNotFoundException, java.io.IOException {
+        return MixinService.getService().getBytecodeProvider().getClassNode(mixin.replace('/', '.'));
     }
 
     /** True when a MixinExtras injector of the mixin class can aim at the method (by either name). */
@@ -472,14 +481,15 @@ public final class Guards {
      * Since 1.0.30: an injector of ours that stands down when another mod has replaced
      * the method it works on (mixin -> method, desc, handler name; Mojang names on 1.21.1). Such an injector has
      * require = 0 and a priority above the default, so Mixin lets it into the other mod's @Overwrite, where it finds
-     * nothing to change; postApply then logs that the method is left to that mod.
+     * nothing to change; postApply then logs that the method is left to that mod. A fourth name (since 1.1.6) is the call that a
+     * MixinExtras @WrapOperation wraps: MixinExtras puts its wraps in after postApply, so while that call is there the wrap is still to come.
      */
     private static final Map<String, String[]> STAND_DOWN = Map.of(
             "bons.furious.mixin.models.BoneLookupMixin", new String[] {"getAnyDescendantWithName", "(Ljava/lang/String;)Ljava/util/Optional;", "bons$partsWithBone"},
             // vanilla_entity_unload_snapshot (1.0.49): C2ME's chunk-system module replaces processUnloads (priority 1100) with
             // a loop that takes one chunk at a time off the set; our wrap of its removeIf (priority 1500, require = 0) then
             // finds nothing there and the method is left to it
-            "bons.furious.mixin.vanilla_unload_safety.EntityUnloadDeferralMixin", new String[] {"processUnloads", "()V", "bons$deferredWalk"});
+            "bons.furious.mixin.vanilla_unload_safety.EntityUnloadDeferralMixin", new String[] {"processUnloads", "()V", "bons$deferredWalk", "removeIf"});
 
     /**
      * Since 1.0.48.1: STAND_DOWN for a redirect with more than one target method (mixin -> handler name, the redirected call's
@@ -540,7 +550,7 @@ public final class Guards {
         for (MethodNode m : target.methods) {
             if (!m.name.equals(s[0]) || !m.desc.equals(s[1])) continue;
             for (AbstractInsnNode n : m.instructions)
-                if (n instanceof MethodInsnNode mi && mi.name.endsWith("$" + s[2])) return;   // our handler is called: applied
+                if (n instanceof MethodInsnNode mi && (mi.name.endsWith("$" + s[2]) || s.length > 3 && mi.name.equals(s[3]))) return;   // our handler is called, or will be
             String by = "another mod";
             if (m.visibleAnnotations != null)
                 for (AnnotationNode a : m.visibleAnnotations)

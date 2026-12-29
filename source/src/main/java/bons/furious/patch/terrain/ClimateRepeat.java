@@ -86,6 +86,10 @@ public final class ClimateRepeat {
     private static final ThreadLocal<SampleSlot> SAMPLE = ThreadLocal.withInitial(SampleSlot::new);
     private static final ThreadLocal<SearchSlot> SEARCH = ThreadLocal.withInitial(SearchSlot::new);
 
+    static {
+        bons.pure.terrain.ClimateLinks.forgetSearch = ClimateRepeat::forgetSearch;
+    }
+
     private ClimateRepeat() {
     }
 
@@ -152,6 +156,16 @@ public final class ClimateRepeat {
         s.pendingTree = s.pendingMetric = null;
         s.pendingTarget = null;
         return value;
+    }
+
+    /**
+     * Since 1.1.4 (vanilla_climate_search_trace): a tree's last leaf was set without a search of this thread, so the remembered
+     * search no longer describes the leaf that tree holds; the next search runs.
+     */
+    public static void forgetSearch() {
+        SearchSlot s = SEARCH.get();
+        s.tree = null;
+        s.pendingTree = null;
     }
 
     /** True once the sampler's six density functions are known to be pure types (audited on first use, then cached). */

@@ -1,0 +1,281 @@
+{
+  "group": "datapack_commands",
+  "keys": {
+    "vanilla_selector_empty_levels": {
+      "mod": "minecraft",
+      "scripts": [],
+      "since": "1.1.4",
+      "mixins": [
+        "bons.furious.mixin.datapack_commands.EntityLookupEmptyMixin",
+        "bons.furious.mixin.datapack_commands.EntitySelectorEmptyLevelsMixin",
+        "bons.furious.mixin.datapack_commands.LevelEntityGetterEmptyMixin",
+        "bons.furious.mixin.datapack_commands.ServerLevelLoadedMixin"
+      ],
+      "cancel": [],
+      "conversion": "MixinExtras @WrapWithCondition on EntitySelector.findEntities' two addEntities calls: a call without a box is left out when the level's EntityLookup.byId is empty; the level remembers that map (added field and method on ServerLevel, added methods on LevelEntityGetterAdapter and EntityLookup). require = 0, degrades to the original calls",
+      "license": "Minecraft (Mojang): no-copy; the mixins carry only our own logic (helpers bons.furious.patch.datapack_commands.EmptyLevels, Neighbours)",
+      "guard": [
+        {
+          "class": "net/minecraft/commands/arguments/selector/EntitySelector",
+          "method": "findEntities",
+          "desc": "(Lnet/minecraft/commands/CommandSourceStack;)Ljava/util/List;",
+          "note": "addEntities' only caller; one call walks one level or all of them",
+          "sha256": "e0b219af3843d0a82ee70b25f204733f37f537cc5bf69b5faca9c64830175f32"
+        },
+        {
+          "class": "net/minecraft/commands/arguments/selector/EntitySelector",
+          "method": "addEntities",
+          "desc": "(Ljava/util/List;Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/phys/AABB;Ljava/util/function/Predicate;)V",
+          "sha256": "ab7211b30b04923b5b37099da330e71b7e10415abb0270a104e3202ac676ee41"
+        },
+        {
+          "class": "net/minecraft/server/level/ServerLevel",
+          "method": "getEntities",
+          "desc": "(Lnet/minecraft/world/level/entity/EntityTypeTest;Ljava/util/function/Predicate;Ljava/util/List;I)V",
+          "sha256": "c0d0c3599e0b8677f1edd61e8d8c21d7b522939e511bc8293f0b4f195cbaf4dd"
+        },
+        {
+          "class": "net/minecraft/world/level/entity/LevelEntityGetterAdapter",
+          "method": "get",
+          "desc": "(Lnet/minecraft/world/level/entity/EntityTypeTest;Lnet/minecraft/util/AbortableIterationConsumer;)V",
+          "sha256": "52207457ed288c6f4b4c94072cbaee8c57c9ff0de54506b4d1aa956410e91de7"
+        },
+        {
+          "class": "net/minecraft/world/level/entity/EntityLookup",
+          "method": "getEntities",
+          "desc": "(Lnet/minecraft/world/level/entity/EntityTypeTest;Lnet/minecraft/util/AbortableIterationConsumer;)V",
+          "sha256": "9b823e4e585a51284a12670ce0b1541e41f757c8329bae3301964d8024e231c6"
+        },
+        {
+          "class": "net/minecraft/commands/arguments/selector/EntitySelector",
+          "method": "getAbsoluteAabb",
+          "desc": "(Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/phys/AABB;",
+          "note": "no box in the selector: no box in the call",
+          "sha256": "8f1f0137ddf81a1203beff5eab84320c5d3fe30dfa39761832d4633ac2e8ccf8"
+        },
+        {
+          "class": "net/minecraft/world/level/entity/LevelEntityGetterAdapter",
+          "method": "<init>",
+          "desc": "(Lnet/minecraft/world/level/entity/EntityLookup;Lnet/minecraft/world/level/entity/EntitySectionStorage;)V",
+          "sha256": "adf8762772524d0c3cbd9a1a1ee96098739d3d3cf133db55c2b4aeff0cb46412"
+        },
+        {
+          "class": "net/minecraft/world/level/entity/EntityLookup",
+          "method": "<init>",
+          "desc": "()V",
+          "sha256": "96901b9793c1397e32371fa6128aad7d96547903310dd9e962afa01225e11ae5"
+        },
+        {
+          "class": "net/minecraft/server/level/ServerLevel",
+          "method": "getEntities",
+          "desc": "()Lnet/minecraft/world/level/entity/LevelEntityGetter;",
+          "sha256": "a309214c1b250595d4d3ae3d760ac9dd6426f15555035ef70bbaeca8b1b70341"
+        },
+        {
+          "class": "net/minecraft/world/level/entity/PersistentEntitySectionManager",
+          "method": "getEntityGetter",
+          "desc": "()Lnet/minecraft/world/level/entity/LevelEntityGetter;",
+          "sha256": "db2e36196725b03ce849501f37f132d7507b26edf32e6feae9c39cf364c65de8"
+        }
+      ]
+    },
+    "vanilla_execute_conditions_first": {
+      "mod": "minecraft",
+      "scripts": [],
+      "since": "1.1.4",
+      "mixins": [
+        "bons.furious.mixin.datapack_commands.BuildContextsConditionsMixin",
+        "bons.furious.mixin.datapack_commands.CommandSourceUnnamedMixin",
+        "bons.furious.mixin.datapack_commands.ExecuteAsConditionsMixin"
+      ],
+      "cancel": [],
+      "conversion": "@Inject at HEAD of BuildContexts.execute (the second run of a function line looks for its plans), MixinExtras @WrapOperation on its first List.iterator (number of sources) and on ContextChain.runModifier (an \"as\" with a plan runs with the plan at hand), @ModifyExpressionValue on EntityArgument.getOptionalEntities in \"execute as\" (ExecuteCommand lambda$register$6: entities that the conditions behind it turn away are left out), an added method and an @Invoker on CommandSourceStack (a source for asking, without a name). require = 0, degrades to the original order",
+      "license": "Minecraft (Mojang): no-copy; the mixins carry only our own logic (helpers bons.furious.patch.datapack_commands.ConditionsFirst, Neighbours)",
+      "guard": [
+        {
+          "class": "net/minecraft/commands/execution/tasks/BuildContexts",
+          "method": "execute",
+          "desc": "(Lnet/minecraft/commands/ExecutionCommandSource;Ljava/util/List;Lnet/minecraft/commands/execution/ExecutionContext;Lnet/minecraft/commands/execution/Frame;Lnet/minecraft/commands/execution/ChainModifiers;)V",
+          "note": "all sources of a part, then the next part; an error behind a fork means no source and is reported to nobody; the cost counts parts, the fork limit sources",
+          "sha256": "15ea3878fc02753645a9402f75c815ac6ba60d20977a2d0b564de8cbfff6e080",
+          "sha256_variants": [
+            "20ce0e8a013fa3fd1e084aea57355d7c1d0875997ffaf2c67fa8286b35d07132"
+          ],
+          "variant_reason": "NeoForge 21.1.252 production variant: instruction/control-flow equivalence verified; only compiler layout, local slots and named synthetic capture fields differ."
+        },
+        {
+          "class": "net/minecraft/commands/execution/tasks/BuildContexts",
+          "method": "lambda$execute$2",
+          "desc": "(Lcom/mojang/brigadier/context/CommandContext;ZI)V",
+          "note": "the empty listener of runModifier",
+          "sha256": "e7a8b6dd24a039e9df717802271ddf7053d3aac12b0bad8f9902c1c5dc5d046d"
+        },
+        {
+          "class": "net/minecraft/commands/execution/tasks/BuildContexts$Unbound",
+          "method": "execute",
+          "desc": "(Lnet/minecraft/commands/ExecutionCommandSource;Lnet/minecraft/commands/execution/ExecutionContext;Lnet/minecraft/commands/execution/Frame;)V",
+          "note": "a function line",
+          "sha256": "fc6407ff8a648be92ae5f4845e678e37b5ef5ec86f4fc0115aa97d7556662ead"
+        },
+        {
+          "class": "net/minecraft/server/commands/ExecuteCommand",
+          "method": "lambda$register$6",
+          "desc": "(Lcom/mojang/brigadier/context/CommandContext;)Ljava/util/Collection;",
+          "note": "execute as",
+          "sha256": "75bb3b1ba973f2ba9f8ef46a24c55ad44d571201dd231e3018f873c64bab3ced"
+        },
+        {
+          "class": "net/minecraft/server/commands/ExecuteCommand",
+          "method": "lambda$register$7",
+          "desc": "(Lcom/mojang/brigadier/context/CommandContext;)Ljava/util/Collection;",
+          "note": "execute at",
+          "sha256": "ab870f90f25326ed68fd69c5735efdb7ec0ba9c1c085a3bc47fda0b878d5d1ce"
+        },
+        {
+          "class": "net/minecraft/server/commands/ExecuteCommand",
+          "method": "expect",
+          "desc": "(Lcom/mojang/brigadier/context/CommandContext;ZZ)Ljava/util/Collection;",
+          "sha256": "83225a855660679081a11dfa6ace176f137b44bc6a4819261d2a537043f82954",
+          "sha256_variants": [
+            "24f771092c410d46420adbb77d983336e81c9922ff3fd2a1130fc047b89e33a1"
+          ],
+          "variant_reason": "NeoForge 21.1.252 production variant: instruction/control-flow equivalence verified; only compiler layout, local slots and named synthetic capture fields differ."
+        },
+        {
+          "class": "net/minecraft/server/commands/ExecuteCommand",
+          "method": "lambda$addConditional$67",
+          "desc": "(ZLnet/minecraft/server/commands/ExecuteCommand$CommandPredicate;Lcom/mojang/brigadier/context/CommandContext;)Ljava/util/Collection;",
+          "sha256": "c1cd252fe7f1454a89965b8e55a466be6d21671c7b3a75050745062c4973343d"
+        },
+        {
+          "class": "net/minecraft/server/commands/ExecuteCommand",
+          "method": "checkScore",
+          "desc": "(Lcom/mojang/brigadier/context/CommandContext;Lnet/minecraft/advancements/critereon/MinMaxBounds$Ints;)Z",
+          "note": "if|unless score ... matches",
+          "sha256": "a7ddbb6360f5d4528e057e4cbc2f8bb43e6568e888e4079e64734fe5d754f841",
+          "sha256_variants": [
+            "0e4e892711b952ae4707c546a9dec0a8d0431857e9c3e479cc17659b6404b192"
+          ],
+          "variant_reason": "NeoForge 21.1.252 production variant: instruction/control-flow equivalence verified; only compiler layout, local slots and named synthetic capture fields differ."
+        },
+        {
+          "class": "net/minecraft/server/commands/ExecuteCommand",
+          "method": "checkScore",
+          "desc": "(Lcom/mojang/brigadier/context/CommandContext;Lnet/minecraft/server/commands/ExecuteCommand$IntBiPredicate;)Z",
+          "sha256": "b98f588b07bd0e1a76488a7439b09004cfa948c083ac19f92c72c32d07f3882a",
+          "sha256_variants": [
+            "288077c5532bce429a3761cbcd8f1ccb4bbb394c581107cba506d6ea38ef551d"
+          ],
+          "variant_reason": "NeoForge 21.1.252 production variant: instruction/control-flow equivalence verified; only compiler layout, local slots and named synthetic capture fields differ."
+        },
+        {
+          "class": "net/minecraft/server/commands/ExecuteCommand",
+          "method": "addConditionals",
+          "desc": "(Lcom/mojang/brigadier/tree/CommandNode;Lcom/mojang/brigadier/builder/LiteralArgumentBuilder;ZLnet/minecraft/commands/CommandBuildContext;)Lcom/mojang/brigadier/builder/ArgumentBuilder;",
+          "note": "the names of the parts that are recognised",
+          "sha256": "e449119d1869d96d73bd77edeef89864c9740450340ac2d788b2b74dd2076228"
+        },
+        {
+          "class": "net/minecraft/commands/CommandSourceStack",
+          "method": "<init>",
+          "desc": "(Lnet/minecraft/commands/CommandSource;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/Vec2;Lnet/minecraft/server/level/ServerLevel;ILjava/lang/String;Lnet/minecraft/network/chat/Component;Lnet/minecraft/server/MinecraftServer;Lnet/minecraft/world/entity/Entity;ZLnet/minecraft/commands/CommandResultCallback;Lnet/minecraft/commands/arguments/EntityAnchorArgument$Anchor;Lnet/minecraft/commands/CommandSigningContext;Lnet/minecraft/util/TaskChainer;)V",
+          "sha256": "557916e3a0948e48b48d410a66d12dca731615933c25cc5536aa400d5e5e5eae"
+        },
+        {
+          "class": "net/minecraft/commands/CommandSourceStack",
+          "method": "withEntity",
+          "desc": "(Lnet/minecraft/world/entity/Entity;)Lnet/minecraft/commands/CommandSourceStack;",
+          "sha256": "8e49b7b4846c09be9bd0d181667a9b79b4894173731ccdf95988a881b795cd55"
+        },
+        {
+          "class": "net/minecraft/commands/CommandSourceStack",
+          "method": "withLevel",
+          "desc": "(Lnet/minecraft/server/level/ServerLevel;)Lnet/minecraft/commands/CommandSourceStack;",
+          "sha256": "2133a1c1438c36029b986f7af2a7250ac41395772374e4d853eea953f9771135"
+        },
+        {
+          "class": "net/minecraft/commands/CommandSourceStack",
+          "method": "withPosition",
+          "desc": "(Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/commands/CommandSourceStack;",
+          "sha256": "8d18f4b9d17a0090089e0ae11a3fb50fac5cfe685ab99375141cbe20c62891cc"
+        },
+        {
+          "class": "net/minecraft/commands/CommandSourceStack",
+          "method": "withRotation",
+          "desc": "(Lnet/minecraft/world/phys/Vec2;)Lnet/minecraft/commands/CommandSourceStack;",
+          "sha256": "eba7bb8b98daa77a95c46e281601785b7f7d7d5e4e054cf4c941749c39402974"
+        },
+        {
+          "class": "net/minecraft/commands/CommandSourceStack",
+          "method": "hasPermission",
+          "desc": "(I)Z",
+          "sha256": "385424080963dfb91fd605ed4f0d72ce3697b24c35627557f1cee4597b6a4a26"
+        },
+        {
+          "class": "net/minecraft/world/scores/Scoreboard",
+          "method": "getObjective",
+          "desc": "(Ljava/lang/String;)Lnet/minecraft/world/scores/Objective;",
+          "sha256": "f1149dc590eca4a6280c13f560c63e7eda7ce3ee026e19f9e34f384a7b9970cc"
+        },
+        {
+          "class": "net/minecraft/world/scores/Scoreboard",
+          "method": "getPlayerScoreInfo",
+          "desc": "(Lnet/minecraft/world/scores/ScoreHolder;Lnet/minecraft/world/scores/Objective;)Lnet/minecraft/world/scores/ReadOnlyScoreInfo;",
+          "sha256": "1769a48c8a34170d06a0ea69ee457a0a078881846f1f3098f8a8db2be2d4c254",
+          "sha256_variants": [
+            "69e82452de59ae81d11025a0714f0389b8bae272b45944a1ee0ed5c2c7d522b3"
+          ],
+          "variant_reason": "NeoForge 21.1.252 production variant: instruction/control-flow equivalence verified; only compiler layout, local slots and named synthetic capture fields differ."
+        },
+        {
+          "class": "net/minecraft/world/scores/Score",
+          "method": "value",
+          "desc": "()I",
+          "sha256": "585dccd209892d299a809ed3d1c34bc9bc5f05228fee46724c6b57e678912940"
+        },
+        {
+          "class": "net/minecraft/commands/arguments/EntityArgument",
+          "method": "getOptionalEntities",
+          "desc": "(Lcom/mojang/brigadier/context/CommandContext;Ljava/lang/String;)Ljava/util/Collection;",
+          "sha256": "2c03f58170e0e7de5ec8ad1698232396199014b2e3e56ca0a4b2f409453b2f8f"
+        },
+        {
+          "class": "net/minecraft/commands/arguments/ScoreHolderArgument",
+          "method": "getName",
+          "desc": "(Lcom/mojang/brigadier/context/CommandContext;Ljava/lang/String;)Lnet/minecraft/world/scores/ScoreHolder;",
+          "sha256": "e836ecef714f285d20c6cd0fdb3faf1a6edefc358622625aaf7b09ca1b872f46"
+        },
+        {
+          "class": "net/minecraft/advancements/critereon/MinMaxBounds$Ints",
+          "method": "matches",
+          "desc": "(I)Z",
+          "sha256": "72d4baed609f0fe661373672f33eddec082d7192c70359c72abe691e6c63f142",
+          "sha256_variants": [
+            "24fac56365850e23f9383d1553bde0bf3faffcb988db733da51463be4be94043"
+          ],
+          "variant_reason": "NeoForge 21.1.252 production variant: instruction/control-flow equivalence verified; only compiler layout, local slots and named synthetic capture fields differ."
+        },
+        {
+          "class": "net/minecraft/commands/arguments/selector/EntitySelector",
+          "method": "findEntities",
+          "desc": "(Lnet/minecraft/commands/CommandSourceStack;)Ljava/util/List;",
+          "note": "addEntities' only caller; one call walks one level or all of them",
+          "sha256": "e0b219af3843d0a82ee70b25f204733f37f537cc5bf69b5faca9c64830175f32"
+        },
+        {
+          "class": "net/minecraft/commands/arguments/selector/EntitySelector",
+          "method": "addEntities",
+          "desc": "(Ljava/util/List;Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/phys/AABB;Ljava/util/function/Predicate;)V",
+          "sha256": "ab7211b30b04923b5b37099da330e71b7e10415abb0270a104e3202ac676ee41"
+        },
+        {
+          "class": "net/minecraft/commands/arguments/selector/EntitySelector",
+          "method": "getPredicate",
+          "desc": "(Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/AABB;Lnet/minecraft/world/flag/FeatureFlagSet;)Ljava/util/function/Predicate;",
+          "note": "what it adds for the running command comes behind the predicates of the options",
+          "sha256": "720cf60668622117a6fa6e8b14c1b4f532167ca16fad84ef2c454ddd8f7c9bc1"
+        }
+      ]
+    }
+  }
+}

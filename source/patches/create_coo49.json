@@ -56,7 +56,15 @@
       ],
       "cancel": [],
       "conversion": "MixinExtras @WrapOperation on the forEachBehaviour(BlockEntityBehaviour::tick) call in SmartBlockEntity.tick: getAllBehaviours().forEach with a consumer that calls tick() only on behaviours whose runtime class overrides tick or lazyTick below BlockEntityBehaviour (a byte cached on each behaviour, BehaviourIdleStateMixin + ClassValue), unless the block entity's class declares its own forEachBehaviour / getAllBehaviours (a byte cached on SmartBlockEntity); exact variant: an idle behaviour's private lazy-tick countdown no longer moves (its lazyTick is empty). Runtime flag createIdleBehaviourTickSkip. Helpers bons.furious.patch.create_coo49.IdleBehaviours, IdleBehaviourState.",
-      "license": "Create (MIT): no Create code is carried; the walk is our own consumer over Create's collection"
+      "license": "Create (MIT): no Create code is carried; the walk is our own consumer over Create's collection",
+      "redundant_since": [
+        {
+          "mod": "stellarcreateoptimization",
+          "version": "1.0.3",
+          "note": "StellarCreateOptimization 1.0.3+ wraps the same forEachBehaviour call in SmartBlockEntity.tick (behavior.SmartBlockEntityBehaviourMixin, MixinExtras @WrapOperation, require 0) with its own, broader behaviour-tick skip. Neither wrapper calls the original on its main path, so whichever applies last silently disables the other; standing down lets Stellar's version run every time. Create's fingerprints still match.",
+          "even_if_matching": true
+        }
+      ]
     }
   }
 }

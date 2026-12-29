@@ -1,6 +1,8 @@
 # Bons and Furious for Minecraft 1.21.1 / NeoForge
 
-This is Bons and Furious 1.1.2.1 for Minecraft 1.21.1 and NeoForge. The mod ID is `bons_and_furious`, the version is `1.1.2.1+mc1.21.1`, and it requires Java 21 and NeoForge 21.1.252 or newer. Minecraft is restricted to exactly 1.21.1. The tested loader is 21.1.252; later loaders are not automatically qualified.
+This is Bons and Furious 1.1.6 for Minecraft 1.21.1 and NeoForge. The mod ID is `bons_and_furious`, the version is `1.1.6+mc1.21.1`, and it requires Java 21 and NeoForge 21.1.252 or newer. Minecraft is restricted to exactly 1.21.1. The tested loader is 21.1.252; later loaders are not automatically qualified.
+
+1.1.6+mc1.21.1 builds on the published 1.1.2.1+mc1.21.1: the same controls, and 43 of the 70 controls that the Forge releases 1.1.2 to 1.1.6 added. Every one was written again against its Minecraft 1.21.1 target and has fingerprints taken from the 1.21.1 classes. 10 have nothing to do here, because NeoForge or the 1.21.1 build of the mod already does the work, and 17 belong to mods without an author-published Minecraft 1.21.1 NeoForge build. `ambientsounds_biome_match_cache` takes over its repair from Forge 1.1.3: an answer is kept only as long as the biome's tags are the same set. `create_idle_behaviour_tick_skip` steps aside next to StellarCreateOptimization 1.0.3 or newer, which makes a broader form of the same change. No default changed and no switch was removed. All new switches ship on. No newer builds of the target mods were checked for this version.
 
 1.1.2.1+mc1.21.1 is a hotfix of 1.1.2+mc1.21.1. `simplyswords_incapacitated_lockfree` answers the question Simply Swords asks at every swing, block action and entity interaction: does this player have an effect that stops them? Minecraft asks it on the network thread first, and the old version stopped with a ConcurrentModificationException when the server changed the player's effects at that moment, which disconnected the player. The check now starts again when the effects change under it. After four such tries it lets the packet through to the server thread, where Simply Swords asks again and nothing can change in between. The switch `punchy_lazy_resource_scans` is no longer part of the mod. No new switch, no changed default.
 
@@ -33,7 +35,7 @@ release.
 
 ## Install
 
-Put `bons_and_furious-neoforge-1.1.2.1+mc1.21.1.jar` in the `mods` folder of a Minecraft 1.21.1 NeoForge instance.
+Put `bons_and_furious-neoforge-1.1.6+mc1.21.1.jar` in the `mods` folder of a Minecraft 1.21.1 NeoForge instance.
 Optional target mods are not required; their patches only apply when the relevant targets and method fingerprints
 match. MixinSquared is bundled; NeoForge supplies MixinExtras.
 
@@ -43,7 +45,7 @@ dedicated servers, where client-only target mods should not be installed.
 
 ## Coverage and compatibility
 
-The port ships **566 controls**: 562 guarded switches, three legacy mixin controls and the Scorched function fix. Forge 1.1.2 has 909 controls; 165 were retired during porting because the target changed or already does the work, 175 have no matching target build, 2 new in Forge 1.1.2 are not in this port, and `punchy_lazy_resource_scans` was removed from the mod in 1.1.2.1. [PORT-COVERAGE.md](PORT-COVERAGE.md) accounts for all of them. No other NeoForge control was removed.
+The port ships **609 controls**: 605 guarded switches, three legacy mixin controls and the Scorched function fix. Bons and Furious 1.1.6 for Forge has 975 controls; 174 were retired during porting because the target changed or already does the work, and 192 have no matching target build. [PORT-COVERAGE.md](PORT-COVERAGE.md) accounts for all of them. No NeoForge control was removed in this version.
 
 Of the 121 switches that 1.0.28 to 1.0.30 added, 83 are ported, 28 are retired (most because the 1.21.1 build of the
 target already does it: Create 6.0.10, NeoForge's background SavedData writes, Minecraft 1.21.1's own network flush

@@ -84,6 +84,8 @@ public final class ClientProbe {
             result.put("shadow",shadow);
             result.put("counters50",Counters50.read(true));                   // 1.0.50 port: the new helpers' counters
             result.put("counters110",Counters110.read(true));                 // 1.1.0 port: the new helpers' counters and the F44 probe
+            result.put("counters116",Counters116.read(true));                 // 1.1.6 port
+            result.put("class_init",InitAll.run());                           // 1.1.6 port: every helper class of the mod can be started
             result.put("counters112",Counters112.read(true));                 // 1.1.2 port: the new helpers' counters
             boolean passed=Boolean.TRUE.equals(((Map<?,?>)result.get("target_checks")).get("passed")) && ShadowHarvest.clean(shadow)
                     && (!result.containsKey("sections50") || Boolean.TRUE.equals(((Map<?,?>)result.get("sections50")).get("passed")));

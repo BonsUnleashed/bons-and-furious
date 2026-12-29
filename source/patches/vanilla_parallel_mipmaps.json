@@ -1,0 +1,106 @@
+{
+  "group": "vanilla_parallel_mipmaps",
+  "keys": {
+    "vanilla_parallel_mipmaps": {
+      "mod": "minecraft",
+      "scripts": [],
+      "since": "1.1.3",
+      "mixins": [
+        "bons.furious.mixin.vanilla_parallel_mipmaps.SpriteLoaderMipmapsMixin"
+      ],
+      "guard": [
+        {
+          "class": "net/minecraft/client/renderer/texture/SpriteLoader",
+          "method": "stitch",
+          "desc": "(Ljava/util/List;ILjava/util/concurrent/Executor;)Lnet/minecraft/client/renderer/texture/SpriteLoader$Preparations;",
+          "note": "one CompletableFuture.runAsync(loop, executor) when the mip level is above 0; the loop captures the atlas's sprite map and the mip level (seventh int local)",
+          "sha256": "289596b65120d894ca39e33b7d39e2e1ef5d217452ae7f0d070de7a6e2349f4b"
+        },
+        {
+          "class": "net/minecraft/client/renderer/texture/SpriteLoader",
+          "method": "lambda$stitch$2",
+          "desc": "(Ljava/util/Map;I)V",
+          "note": "the loop: map.values().forEach(lambda$stitch$1 with the level); runs unchanged for unusual atlases",
+          "sha256": "556cc44446dee8159b1d9de007e0b636c80875054685e48e04353cd19aa7c495"
+        },
+        {
+          "class": "net/minecraft/client/renderer/texture/SpriteLoader",
+          "method": "lambda$stitch$1",
+          "desc": "(ILnet/minecraft/client/renderer/texture/TextureAtlasSprite;)V",
+          "note": "the loop's body for one sprite: contents().increaseMipLevel(level); the switch calls it from several workers, once per sprite",
+          "sha256": "2f83c8e0831186353f21606571de2a697fa1640ee50a84ca4c9b92fbe36c3602"
+        },
+        {
+          "class": "net/minecraft/client/renderer/texture/SpriteContents",
+          "method": "increaseMipLevel",
+          "desc": "(I)V",
+          "note": "replaces this sprite's own picture array with MipmapGenerator's result; an error becomes a crash report naming the sprite",
+          "sha256": "5d474fe0edfa7dedf7a2e76ac186881700fbdf1797cd1d30c860187e80380c4e"
+        },
+        {
+          "class": "net/minecraft/client/renderer/texture/MipmapGenerator",
+          "method": "generateMipLevels",
+          "desc": "([Lcom/mojang/blaze3d/platform/NativeImage;I)[Lcom/mojang/blaze3d/platform/NativeImage;",
+          "note": "reads level 0, writes new pictures; no shared state",
+          "sha256": "cb227a3c08c2da82fd90c850a527bf41b4fecedd3c49b10a72fb24c3f3030467"
+        },
+        {
+          "class": "net/minecraft/client/renderer/texture/MipmapGenerator",
+          "method": "hasTransparentPixel",
+          "desc": "(Lcom/mojang/blaze3d/platform/NativeImage;)Z",
+          "note": "reads the picture",
+          "sha256": "09c5c2e310944a5d937a67576ce7551da87556827a376c6ad60dc53fa69ffb00"
+        },
+        {
+          "class": "net/minecraft/client/renderer/texture/MipmapGenerator",
+          "method": "alphaBlend",
+          "desc": "(IIIIZ)I",
+          "note": "four pixels to one, from its arguments and a table that is only read",
+          "sha256": "c4c96010a820c2425e6d133262b9d33f6442ea0e477c0b401bbaf6c54fceaa07"
+        },
+        {
+          "class": "net/neoforged/neoforge/client/ClientHooks",
+          "method": "getMaxMipmapLevel",
+          "desc": "(II)I",
+          "note": "a function of the two numbers",
+          "sha256": "c0220622be111ef29422d73793e26346fc4ff1aed24de2cf8fc9c869315075b1"
+        },
+        {
+          "class": "org/embeddedt/embeddium/impl/mixin/features/textures/mipmaps/MipmapHelperMixin",
+          "method": "alphaBlend",
+          "desc": "(IIIIZ)I",
+          "note": "audited (Embeddium 1.0.15): its replacement works on its arguments and tables that are only read",
+          "audit": true,
+          "sha256": "9f97b96e6e242b29826dbb9222366149ceaab67cef38ae68d582d2f6ec0eb435"
+        },
+        {
+          "class": "net/caffeinemc/mods/sodium/mixin/features/textures/mipmaps/MipmapGeneratorMixin",
+          "method": "alphaBlend",
+          "desc": "(IIIIZ)I",
+          "note": "audited (Sodium 0.6.13): its replacement works on its arguments and tables that are only read",
+          "audit": true,
+          "sha256": "5d61eee0b8b3b741eae9582a3ac5918a6d9ff34cf54bbe895631c8b95000c882"
+        },
+        {
+          "class": "net/irisshaders/iris/mixin/bettermipmaps/MixinMipmapGenerator",
+          "method": "alphaBlend",
+          "desc": "(IIIIZ)I",
+          "note": "audited (Iris 1.8.12): its replacement works on its arguments and tables that are only read",
+          "audit": true,
+          "sha256": "a2c46df4c8f2593d2e38dfdfdb8800894dea75162b700b786c5127656e74c55d"
+        },
+        {
+          "class": "net/irisshaders/iris/mixin/texture/MixinSpriteContents",
+          "method": "iris$redirectMipmapGeneration",
+          "desc": "([Lcom/mojang/blaze3d/platform/NativeImage;I)[Lcom/mojang/blaze3d/platform/NativeImage;",
+          "note": "audited (Iris 1.8.12): asks the sprite itself for its own generator, else Minecraft's",
+          "audit": true,
+          "sha256": "adb4cc8c09cbae0befb126fb48f30196fc0d3ec140492035f52be0eba310c131"
+        }
+      ],
+      "cancel": [],
+      "conversion": "Client only (config list \"client\"). MixinExtras @WrapOperation on the one CompletableFuture.runAsync call of SpriteLoader.stitch, with @Local for the sprite map and the mip level the task captures. The same single task goes to the same executor; inside it the sprites are cut into runs by picture size, and copies of the worker loop are offered to the executor. No thread waits for another; whoever finishes the last run completes the future. Each sprite is handled by Minecraft's own lambda body (lambda$stitch$1), so other mods' changes to increaseMipLevel and to the pixel average stay in effect. An atlas with two sprites on one SpriteContents, a pool of one thread and a small atlas run Minecraft's loop in the one task. The first failing sprite in Minecraft's order is reported.",
+      "license": "Minecraft (Mojang): no code carried; helper bons.furious.patch.vanilla_parallel_mipmaps.ParallelMipmaps"
+    }
+  }
+}

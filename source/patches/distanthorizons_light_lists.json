@@ -1,0 +1,32 @@
+{
+  "group": "distanthorizons_light_lists",
+  "keys": {
+    "distanthorizons_light_list_growth": {
+      "mod": "distanthorizons",
+      "scripts": [],
+      "since": "1.1.6",
+      "mixins": [
+        "bons.furious.mixin.distanthorizons_light_lists.LightListMixin"
+      ],
+      "guard": [
+        {
+          "class": "com/seibel/distanthorizons/core/generation/DhLightingEngine$StableLightPosStack",
+          "method": "<init>",
+          "desc": "()V",
+          "note": "16 IntArrayLists with room for 120000 numbers",
+          "sha256": "44e5cea96d29c4bdb339e7cf450c314275539ad5b46115cb25c1fc558db5539e"
+        },
+        {
+          "class": "com/seibel/distanthorizons/core/generation/DhLightingEngine$StableLightPosStack",
+          "method": "push",
+          "desc": "(IIII)V",
+          "note": "adds past the end of a list, so the first size is not a limit",
+          "sha256": "445b98814b7d2a920370bd0c1096e0dd69a9889d013bce5704f171224600eb15"
+        }
+      ],
+      "cancel": [],
+      "conversion": "@ModifyConstant on the 120000 of StableLightPosStack.<init>. Runtime flag distanthorizonsLightListGrowth. Helper bons.furious.patch.distanthorizons_light_lists.LightLists.",
+      "license": "Distant Horizons (LGPL-3.0): no code is carried"
+    }
+  }
+}

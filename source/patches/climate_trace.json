@@ -1,0 +1,531 @@
+{
+  "group": "climate_trace",
+  "keys": {
+    "vanilla_climate_search_trace": {
+      "mod": "minecraft",
+      "scripts": [],
+      "since": "1.1.4",
+      "mixins": [
+        "bons.furious.mixin.climate_trace.BiomeSourceTraceMixin",
+        "bons.furious.mixin.climate_trace.ClimateSamplerTraceMixin",
+        "bons.furious.mixin.climate_trace.ClimateTreeTraceMixin"
+      ],
+      "guard": [
+        {
+          "class": "net/minecraft/world/level/biome/Climate$RTree",
+          "method": "search",
+          "desc": "(Lnet/minecraft/world/level/biome/Climate$TargetPoint;Lnet/minecraft/world/level/biome/Climate$DistanceMetric;)Ljava/lang/Object;",
+          "note": "search: the root's search from this thread's last leaf; that leaf is stored, its value returned; nothing else",
+          "sha256": "2be3eed9844c1770613db2cc85e9d0ace6fc087b882133d2321da873dd76f60d"
+        },
+        {
+          "class": "net/minecraft/world/level/biome/Climate$RTree$SubTree",
+          "method": "search",
+          "desc": "([JLnet/minecraft/world/level/biome/Climate$RTree$Leaf;Lnet/minecraft/world/level/biome/Climate$DistanceMetric;)Lnet/minecraft/world/level/biome/Climate$RTree$Leaf;",
+          "note": "starts from the last leaf's distance, visits the children in order, replaces the best leaf only by a strictly nearer one",
+          "sha256": "4f811b9c474e7056a98215e3c44b1b075b1b693a679ca4a2044f7b6dcc570ca8"
+        },
+        {
+          "class": "net/minecraft/world/level/biome/Climate$RTree$Leaf",
+          "method": "search",
+          "desc": "([JLnet/minecraft/world/level/biome/Climate$RTree$Leaf;Lnet/minecraft/world/level/biome/Climate$DistanceMetric;)Lnet/minecraft/world/level/biome/Climate$RTree$Leaf;",
+          "note": "returns itself",
+          "sha256": "d6ee11652b8fc4b605d91bac434ba2b5574e707e7f1d329704c05f8c39a592e8"
+        },
+        {
+          "class": "net/minecraft/world/level/biome/Climate$RTree$Node",
+          "method": "distance",
+          "desc": "([J)J",
+          "note": "the distance: the sum over the 7 parameters of the squared distance to the parameter's range",
+          "sha256": "d507c182100b0aa6e138deacec24bd20c3a6dbcb5c23742bef5ed47512315061"
+        },
+        {
+          "class": "net/minecraft/world/level/biome/Climate$RTree$Node",
+          "method": "<init>",
+          "desc": "(Ljava/util/List;)V",
+          "note": "the 7 ranges are copied into an array once",
+          "sha256": "f5036376c36fe34cc3f9884d2f09fce1152f392d180305c99d65f7009fc067e0"
+        },
+        {
+          "class": "net/minecraft/world/level/biome/Climate$RTree$SubTree",
+          "method": "<init>",
+          "desc": "(Ljava/util/List;Ljava/util/List;)V",
+          "note": "the children are copied into an array once",
+          "sha256": "1496ccd55c21b49b5c0375973460861e90e061dea321e1d8527e389ca67904fb"
+        },
+        {
+          "class": "net/minecraft/world/level/biome/Climate$RTree",
+          "method": "buildParameterSpace",
+          "desc": "(Ljava/util/List;)Ljava/util/List;",
+          "note": "a subtree's ranges span those of its children, so it is never farther than a leaf in it",
+          "sha256": "2b9baca8f521756fc345f095390f01f4c5c75cf9f14b66f98ddb3e22bf9fcef4"
+        },
+        {
+          "class": "net/minecraft/world/level/biome/Climate$Parameter",
+          "method": "distance",
+          "desc": "(J)J",
+          "note": "0 inside the range, else the distance to its nearer end",
+          "sha256": "2c6e80f586c16f478f6cc89ca9ceb28f688f161b61e99ac81b4813d1fa1cab85",
+          "sha256_variants": [
+            "cdd88c15ef9e7fe8e6b2679c04f61f331af05454aca0727389ace1d489813a55"
+          ],
+          "variant_reason": "Reviewed Mojang production bytecode: equivalent return/temporary-local layout differs from NeoForm recompilation. See evidence/*-bytecode-diff.txt."
+        },
+        {
+          "class": "net/minecraft/world/level/biome/Climate$Sampler",
+          "method": "sample",
+          "desc": "(III)Lnet/minecraft/world/level/biome/Climate$TargetPoint;",
+          "note": "six density functions at the quart's corner block, as floats, into one target",
+          "sha256": "69f37f936fb8871280298ac474bcec5199023f8faf67edd8e1d60081b6f3b34a"
+        },
+        {
+          "class": "net/minecraft/world/level/biome/Climate",
+          "method": "target",
+          "desc": "(FFFFFF)Lnet/minecraft/world/level/biome/Climate$TargetPoint;",
+          "note": "each value quantized on its own",
+          "sha256": "fbf8a139db7eda9a92e8493aafa8500bbc02702d0d4c954cac8f0d439b271617"
+        },
+        {
+          "class": "net/minecraft/world/level/biome/Climate",
+          "method": "quantizeCoord",
+          "desc": "(F)J",
+          "note": "(long) (value * 10000)",
+          "sha256": "519d783967d47264299c04c5eebb1000f4f25a9b8408a8f55fd964547ea60fba"
+        },
+        {
+          "class": "net/minecraft/world/level/biome/Climate",
+          "method": "unquantizeCoord",
+          "desc": "(J)F",
+          "note": "the way back",
+          "sha256": "9c50362a0d3094d321776a46ebbabcaf4c9911ca411604e7d0040936b0ab6933"
+        },
+        {
+          "class": "net/minecraft/world/level/biome/Climate$TargetPoint",
+          "method": "toParameterArray",
+          "desc": "()[J",
+          "note": "temperature, humidity, continentalness, erosion, depth, weirdness, 0",
+          "sha256": "1f677b7204c62c5fd403bb30a341c2da45f1273a21bbd9fdaf6f52690cddc2ac"
+        },
+        {
+          "class": "net/minecraft/world/level/biome/Climate$ParameterList",
+          "method": "findValue",
+          "desc": "(Lnet/minecraft/world/level/biome/Climate$TargetPoint;)Ljava/lang/Object;",
+          "note": "findValue: findValueIndex",
+          "sha256": "f04b82942190cbd1fdd72e96681c0ded589fbd7c3d935fc8fb89d6a700ea0679"
+        },
+        {
+          "class": "net/minecraft/world/level/biome/Climate$ParameterList",
+          "method": "findValueIndex",
+          "desc": "(Lnet/minecraft/world/level/biome/Climate$TargetPoint;)Ljava/lang/Object;",
+          "note": "findValueIndex: a search with the node distance",
+          "sha256": "074e1e2651850d4299a2dfcbb9bc713231ba3d7ae9f3c6fe28fda58bc9dcd13e"
+        },
+        {
+          "class": "net/minecraft/world/level/biome/Climate$ParameterList",
+          "method": "findValueIndex",
+          "desc": "(Lnet/minecraft/world/level/biome/Climate$TargetPoint;Lnet/minecraft/world/level/biome/Climate$DistanceMetric;)Ljava/lang/Object;",
+          "note": "a search of the list's tree",
+          "sha256": "456f4e0db716c2c9100e8bb41756858413e476426b07068ba2e62a94fbb2f6c9"
+        },
+        {
+          "class": "net/minecraft/world/level/biome/MultiNoiseBiomeSource",
+          "method": "getNoiseBiome",
+          "desc": "(IIILnet/minecraft/world/level/biome/Climate$Sampler;)Lnet/minecraft/core/Holder;",
+          "note": "the biome of the climate at the quart; reads the height only through the sampler",
+          "sha256": "d0dfe65ce67be379b0535f671b07fabc31939cc49f89feb54cb38663d73d5a97"
+        },
+        {
+          "class": "net/minecraft/world/level/biome/MultiNoiseBiomeSource",
+          "method": "getNoiseBiome",
+          "desc": "(Lnet/minecraft/world/level/biome/Climate$TargetPoint;)Lnet/minecraft/core/Holder;",
+          "note": "the list's entry nearest to the climate",
+          "sha256": "f058a5b4dc61b583e5e61d731c041e1443d2b077612a895ea53c551b5b0dae39"
+        },
+        {
+          "class": "net/minecraft/world/level/biome/MultiNoiseBiomeSource",
+          "method": "parameters",
+          "desc": "()Lnet/minecraft/world/level/biome/Climate$ParameterList;",
+          "note": "the list",
+          "sha256": "a8bc37a364f31563c0dccd5b0f19b7908b32cde71d3b50f188744a53e50dc372"
+        },
+        {
+          "class": "terrablender/mixin/MixinMultiNoiseBiomeSource",
+          "method": "getNoiseBiome",
+          "desc": "(IIILnet/minecraft/world/level/biome/Climate$Sampler;Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable;)V",
+          "note": "audited: TerraBlender's positional search of the list with the climate at the quart",
+          "audit": true,
+          "sha256": "c046c5d0f1ca074659c19795892f8e68a4bb649eb7144189bf82170106a95ac4"
+        },
+        {
+          "class": "terrablender/mixin/MixinParameterList",
+          "method": "findValuePositional",
+          "desc": "(Lnet/minecraft/world/level/biome/Climate$TargetPoint;III)Ljava/lang/Object;",
+          "note": "audited: the region's tree; when its answer is the placeholder, tree 0",
+          "audit": true,
+          "sha256": "d35d108547502ce4c10e4bac0e26ed7931ef3ddd85d237b90c48efda61d52f6a"
+        },
+        {
+          "class": "terrablender/mixin/MixinParameterList",
+          "method": "getUniqueness",
+          "desc": "(III)I",
+          "note": "audited: x and z only",
+          "audit": true,
+          "sha256": "e2431324479ae41ef6abbf76e5a317f100c39e7231ef12285373a1b1d0620536"
+        },
+        {
+          "class": "terrablender/mixin/MixinParameterList",
+          "method": "getTree",
+          "desc": "(I)Lnet/minecraft/world/level/biome/Climate$RTree;",
+          "note": "audited: the region's tree; fails for a region without biomes, which is taken as \"cannot be said\"",
+          "audit": true,
+          "sha256": "1701d47be4f491249c9415ab30a6fc0bab2b9a1ff12f7d6cf7a2ed5b5fa104e8"
+        },
+        {
+          "class": "terrablender/mixin/MixinParameterList",
+          "method": "getTreeCount",
+          "desc": "()I",
+          "note": "audited: how many regions there are",
+          "audit": true,
+          "sha256": "31afc467e42351203d12a96f67accbea0137d1870b3c8ed90a51f59bdf06dc84"
+        },
+        {
+          "class": "terrablender/mixin/MixinParameterList",
+          "method": "isInitialized",
+          "desc": "()Z",
+          "note": "audited: set once",
+          "audit": true,
+          "sha256": "ee842349a3eaee5da77c29ccac9dc45e7f521be116475f272bc3b366b41d5619"
+        },
+        {
+          "class": "org/embeddedt/modernfix/common/mixin/perf/worldgen_allocation/ClimateParameterListMixin",
+          "method": "deferCreation",
+          "desc": "(Ljava/util/List;)Lnet/minecraft/world/level/biome/Climate$RTree;",
+          "note": "audited (ModernFix 5.27.24): no tree when the list is made",
+          "audit": true,
+          "sha256": "fe201cf62cc60a7ae4200d6072b7e9c88752c4164348397e3cff4d4058effd8a"
+        },
+        {
+          "class": "org/embeddedt/modernfix/common/mixin/perf/worldgen_allocation/ClimateParameterListMixin",
+          "method": "getTreeLazy",
+          "desc": "(Lnet/minecraft/world/level/biome/Climate$ParameterList;)Lnet/minecraft/world/level/biome/Climate$RTree;",
+          "note": "audited: the list's tree is built at its first search, from the list's own values, and kept",
+          "audit": true,
+          "sha256": "e5ede7559716015591d9fb568f99ef716dc5cbbb0d8d6ca0fe24ca4ebcee8b2c"
+        },
+        {
+          "class": "dev/worldgen/lithostitched/mixin/common/mnbs/MNBSMixin",
+          "method": "*",
+          "desc": "",
+          "note": "audited (Lithostitched 1.8.1): methods for its own reading and writing of the climate entries and a wrapped codec; no biome look-up is changed",
+          "audit": true,
+          "sha256": "0f4c6a290b413d6c4afbb8d0109c515a99ff72eaf62708a6d4f6bdabafee0541"
+        },
+        {
+          "class": "dev/worldgen/lithostitched/mixin/common/mnbs/ParameterListAccessor",
+          "method": "*",
+          "desc": "",
+          "note": "audited: setters for the list and its tree, used while the data of a world is read",
+          "audit": true,
+          "sha256": "8cc9f7b2534c8acf9c29ad1e7102ba913e50e1bede805fdef4d97e3881d394ba"
+        }
+      ],
+      "cancel": [],
+      "conversion": "a cancellable HEAD @Inject (coerced metric, priority 500) in Climate$RTree.search: a search inside a followed look-up is answered by our own walk of the tree (helper bons.furious.patch.climate_trace.Trace) and leaves the tree as it is; a search of a thread that left look-ups out settles them first; every other search runs as always. Fields added to Climate$RTree, BiomeSource and Climate.Sampler remember what was found out about each. No other method is changed",
+      "license": "Minecraft (Mojang): no game code is carried; our own logic only"
+    },
+    "vanilla_biome_fill_columns": {
+      "mod": "minecraft",
+      "scripts": [],
+      "since": "1.1.4",
+      "mixins": [
+        "bons.furious.mixin.climate_trace.BiomeFillColumnsMixin"
+      ],
+      "guard": [
+        {
+          "class": "net/minecraft/world/level/levelgen/NoiseBasedChunkGenerator",
+          "method": "doCreateBiomes",
+          "desc": "(Lnet/minecraft/world/level/levelgen/blending/Blender;Lnet/minecraft/world/level/levelgen/RandomState;Lnet/minecraft/world/level/StructureManager;Lnet/minecraft/world/level/chunk/ChunkAccess;)V",
+          "note": "doCreateBiomes: the resolver (the biome source, blended, retrogen) and the chunk's own climate sampler go to ChunkAccess.fillBiomesFromNoise",
+          "sha256": "45b5f06996cf7d102ace093d1071002c130e8060e580a5dd9bd429cab789bdeb"
+        },
+        {
+          "class": "net/minecraft/world/level/levelgen/BelowZeroRetrogen",
+          "method": "getBiomeResolver",
+          "desc": "(Lnet/minecraft/world/level/biome/BiomeResolver;Lnet/minecraft/world/level/chunk/ChunkAccess;)Lnet/minecraft/world/level/biome/BiomeResolver;",
+          "note": "the same resolver unless the chunk is an upgraded one",
+          "sha256": "79653f7054d06e516d3e0fa2e3d0cc258e44aeb039a58af99c80eaec635ef869"
+        },
+        {
+          "class": "net/minecraft/world/level/levelgen/blending/Blender",
+          "method": "getBiomeResolver",
+          "desc": "(Lnet/minecraft/world/level/biome/BiomeResolver;)Lnet/minecraft/world/level/biome/BiomeResolver;",
+          "note": "a resolver that asks the old terrain first; the empty blender returns the source itself",
+          "sha256": "786e0085c8f6ab147a03850f0a9cf2051c5d88043be5d4914b17d74d7287aa48"
+        },
+        {
+          "class": "net/minecraft/world/level/biome/Climate$RTree",
+          "method": "search",
+          "desc": "(Lnet/minecraft/world/level/biome/Climate$TargetPoint;Lnet/minecraft/world/level/biome/Climate$DistanceMetric;)Ljava/lang/Object;",
+          "note": "the search vanilla_climate_search_trace follows",
+          "sha256": "2be3eed9844c1770613db2cc85e9d0ace6fc087b882133d2321da873dd76f60d"
+        }
+      ],
+      "cancel": [],
+      "conversion": "@ModifyExpressionValue (MixinExtras) of the resolver NoiseBasedChunkGenerator.doCreateBiomes fills a chunk's biomes with: when it is the generator's own source, helper bons.furious.patch.climate_trace.BiomeColumns answers from a few look-ups per column (ColumnPlan) and sets the climate trees' last leaves as the left-out searches would (Leaves)",
+      "license": "Minecraft (Mojang): no game code is carried; our own logic only"
+    },
+    "yungscavebiomes_frosted_fluid_places": {
+      "mod": "yungscavebiomes",
+      "scripts": [],
+      "since": "1.1.4",
+      "mixins": [
+        "bons.furious.mixin.climate_trace.FrostedFluidMixin",
+        "bons.furious.mixin.climate_trace.NoiseChunkMadeMixin"
+      ],
+      "guard": [
+        {
+          "class": "com/yungnickyoung/minecraft/yungscavebiomes/mixin/frosted_caves/AquiferMixin",
+          "method": "yungscavebiomes_noLavaAquifersInFrostedCaves",
+          "desc": "(IIILorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable;)V",
+          "note": "one biome look-up at the place; in Frosted Caves the same level with water; nothing else",
+          "sha256": "333fa60988f03d4d7bcaab441e82901830729916e3a6eded609b19fffc733332"
+        },
+        {
+          "class": "com/yungnickyoung/minecraft/yungscavebiomes/mixin/NoiseBasedChunkGeneratorMixin",
+          "method": "yungscavebiomes_captureBiomeRegistry",
+          "desc": "(Lnet/minecraft/world/level/levelgen/blending/Blender;Lnet/minecraft/world/level/levelgen/RandomState;Lnet/minecraft/world/level/StructureManager;Lnet/minecraft/world/level/chunk/ChunkAccess;Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V",
+          "note": "the generator's biome source and a climate sampler of the same random state go into the chunk's noise",
+          "sha256": "47c1985031320b09c1de3737908b8d8b8a76115fa63650348b99b5aeabea4a29"
+        },
+        {
+          "class": "com/yungnickyoung/minecraft/yungscavebiomes/mixin/NoiseChunkMixin",
+          "method": "getBiomeSource",
+          "desc": "()Lnet/minecraft/world/level/biome/BiomeSource;",
+          "note": "a field",
+          "sha256": "bcf4f197758fd218b251c48d01ac0dd21c045f8f5d13c7c5e8939cc3625ca21c"
+        },
+        {
+          "class": "com/yungnickyoung/minecraft/yungscavebiomes/mixin/NoiseChunkMixin",
+          "method": "getBiomeRegistry",
+          "desc": "()Lnet/minecraft/core/Registry;",
+          "note": "a field; null in height queries",
+          "sha256": "88b43a9f606db58c0f1a6019365dfe3a1663523ac7e2d9b5ea83c6b76ac486a9"
+        },
+        {
+          "class": "com/yungnickyoung/minecraft/yungscavebiomes/mixin/NoiseChunkMixin",
+          "method": "getClimateSampler",
+          "desc": "()Lnet/minecraft/world/level/biome/Climate$Sampler;",
+          "note": "a field",
+          "sha256": "ef646884a7981946f520aeb60b41dfcb2650cc26df9a7105ace1f55dc893070b"
+        },
+        {
+          "class": "net/minecraft/world/level/levelgen/Aquifer$FluidStatus",
+          "method": "at",
+          "desc": "(I)Lnet/minecraft/world/level/block/state/BlockState;",
+          "note": "the fluid below the level, air above it",
+          "sha256": "900cd39a2e00afe22f78b369806b8702b333a44b761b336dd8eaa95b44a0fd78"
+        },
+        {
+          "class": "net/minecraft/world/level/levelgen/NoiseChunk",
+          "method": "cachedClimateSampler",
+          "desc": "(Lnet/minecraft/world/level/levelgen/NoiseRouter;Ljava/util/List;)Lnet/minecraft/world/level/biome/Climate$Sampler;",
+          "note": "cachedClimateSampler: the router's six climate functions through the chunk's caches",
+          "sha256": "1ccd071099bbffe9438440917816b0c7e64fd0db4110e39d78d65655a72591a0"
+        },
+        {
+          "class": "net/minecraft/world/level/biome/Climate$RTree",
+          "method": "search",
+          "desc": "(Lnet/minecraft/world/level/biome/Climate$TargetPoint;Lnet/minecraft/world/level/biome/Climate$DistanceMetric;)Ljava/lang/Object;",
+          "note": "the search vanilla_climate_search_trace follows",
+          "sha256": "2be3eed9844c1770613db2cc85e9d0ace6fc087b882133d2321da873dd76f60d"
+        }
+      ],
+      "cancel": [],
+      "conversion": "MixinSquared @TargetHandler on YUNG's Cave Biomes' handler at the end of Aquifer.NoiseBasedAquifer.computeFluid: a cancellable HEAD @Inject that ends the handler where the fluid is water already, and a @WrapOperation (MixinExtras) of its biome look-up for comparisons; an @Inject at the end of NoiseChunk's constructor remembers its random state (helpers bons.furious.patch.climate_trace.FrostedPlaces, Routes, Places)",
+      "license": "YUNG's Cave Biomes (LGPL-3.0): no code of the mod is carried; our own decision logic only"
+    },
+    "lithostitched_jigsaw_biome_first": {
+      "mod": "lithostitched",
+      "scripts": [],
+      "since": "1.1.4",
+      "mixins": [
+        "bons.furious.mixin.climate_trace.JigsawGroundMixin",
+        "bons.furious.mixin.climate_trace.StructurePlaceMixin"
+      ],
+      "guard": [
+        {
+          "class": "net/minecraft/world/level/levelgen/structure/Structure",
+          "method": "findValidGenerationPoint",
+          "desc": "(Lnet/minecraft/world/level/levelgen/structure/Structure$GenerationContext;)Ljava/util/Optional;",
+          "note": "findValidGenerationPoint: findGenerationPoint, filtered by isValidBiome",
+          "sha256": "3f77aeaf686da4bec33a1f137c8a45ca9053feb1a0fb92029cf97c4ece059078"
+        },
+        {
+          "class": "net/minecraft/world/level/levelgen/structure/Structure",
+          "method": "isValidBiome",
+          "desc": "(Lnet/minecraft/world/level/levelgen/structure/Structure$GenerationStub;Lnet/minecraft/world/level/levelgen/structure/Structure$GenerationContext;)Z",
+          "note": "isValidBiome: the biome at the stub's place, asked with the RandomState's sampler, tested by the context's predicate",
+          "sha256": "c597bb4eb06d5321dc66608cbe1163c6b642caa3cf5f9dd31c1f9724b306e613"
+        },
+        {
+          "class": "net/minecraft/world/level/levelgen/structure/structures/JigsawStructure",
+          "method": "findGenerationPoint",
+          "desc": "(Lnet/minecraft/world/level/levelgen/structure/Structure$GenerationContext;)Ljava/util/Optional;",
+          "note": "the start height, then the jigsaw generator with that start; its place is returned as it is",
+          "sha256": "2adde57a4773dcab52b05d49e664460b3b750a0577208e91f5f5cff5f2492c3a"
+        },
+        {
+          "class": "net/minecraft/world/level/chunk/ChunkGenerator",
+          "method": "getFirstFreeHeight",
+          "desc": "(IILnet/minecraft/world/level/levelgen/Heightmap$Types;Lnet/minecraft/world/level/LevelHeightAccessor;Lnet/minecraft/world/level/levelgen/RandomState;)I",
+          "note": "getFirstFreeHeight: getBaseHeight",
+          "sha256": "da2ab4edd839b69dba6a9bfc8205ee773cea132ceef5d47fdde1b56ec216af85"
+        },
+        {
+          "class": "net/minecraft/world/level/chunk/ChunkGenerator",
+          "method": "getBiomeSource",
+          "desc": "()Lnet/minecraft/world/level/biome/BiomeSource;",
+          "note": "getBiomeSource",
+          "sha256": "69eeaff8ad699249b21e5dc0266644b08307b75cfc3addf056d85dbf8a887de5"
+        },
+        {
+          "class": "net/minecraft/world/level/levelgen/NoiseBasedChunkGenerator",
+          "method": "getBaseHeight",
+          "desc": "(IILnet/minecraft/world/level/levelgen/Heightmap$Types;Lnet/minecraft/world/level/LevelHeightAccessor;Lnet/minecraft/world/level/levelgen/RandomState;)I",
+          "note": "getBaseHeight: the noise column's highest block of the asked kind, or the world's lowest height",
+          "sha256": "29e7dc5a9bc9df638730d828545fdae0335f846307ed63456d5804ce116a63de"
+        },
+        {
+          "class": "net/minecraft/world/level/levelgen/NoiseBasedChunkGenerator",
+          "method": "iterateNoiseColumn",
+          "desc": "(Lnet/minecraft/world/level/LevelHeightAccessor;Lnet/minecraft/world/level/levelgen/RandomState;IILorg/apache/commons/lang3/mutable/MutableObject;Ljava/util/function/Predicate;)Ljava/util/OptionalInt;",
+          "note": "the noise column behind getBaseHeight: reads the terrain functions, asks no biome",
+          "sha256": "a69a28279d47b93006b67b02bf69d6c1c89dffd32b7815f22ac63a6372a41814"
+        },
+        {
+          "class": "dev/worldgen/lithostitched/worldgen/structure/AlternateJigsawGenerator",
+          "method": "generate",
+          "desc": "(Lnet/minecraft/world/level/levelgen/structure/Structure$GenerationContext;Ldev/worldgen/lithostitched/worldgen/structure/AlternateJigsawConfig;ZILnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/levelgen/structure/pools/alias/PoolAliasLookup;)Ljava/util/Optional;",
+          "note": "the first piece is rolled and placed, startProjection() is asked, the ground measured under its middle, the piece moved, the padding tested, the place returned; no random draw after startProjection()",
+          "sha256": "24e01b96cd2fca18f45a659fec7bce89d05db9ad670520cbf96568b6d95ef525"
+        },
+        {
+          "class": "dev/worldgen/lithostitched/worldgen/structure/AlternateJigsawGenerator",
+          "method": "lambda$generate$4",
+          "desc": "(ILnet/minecraft/core/BlockPos;ILnet/minecraft/world/level/levelgen/structure/Structure$GenerationContext;Lnet/minecraft/world/level/LevelHeightAccessor;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/chunk/ChunkGenerator;Lcom/mojang/datafixers/util/Either;)Ljava/util/Optional;",
+          "note": "the projection: a height map (lambda$generate$3) or a snap to a surface",
+          "sha256": "dd9f13bfc34926a1e497a66614e88039837d14b41f1fdc0ce1e5f356876e4817"
+        },
+        {
+          "class": "dev/worldgen/lithostitched/worldgen/structure/AlternateJigsawGenerator",
+          "method": "lambda$generate$3",
+          "desc": "(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/chunk/ChunkGenerator;IILnet/minecraft/world/level/LevelHeightAccessor;Lnet/minecraft/world/level/levelgen/structure/Structure$GenerationContext;Lnet/minecraft/world/level/levelgen/Heightmap$Types;)Ljava/util/Optional;",
+          "note": "start height plus getFirstFreeHeight",
+          "sha256": "b20f0fab0bd6a9355440d8379cba90b551aafbf4f9df762414d7e48ec9cf6716"
+        },
+        {
+          "class": "dev/worldgen/lithostitched/worldgen/structure/AlternateJigsawGenerator",
+          "method": "pieceWithinPaddingBounds",
+          "desc": "(Lnet/minecraft/world/level/LevelHeightAccessor;Lnet/minecraft/world/level/levelgen/structure/pools/DimensionPadding;Lnet/minecraft/world/level/levelgen/structure/BoundingBox;)Z",
+          "note": "the piece keeps the structure's distance from the bottom and the top of the world",
+          "sha256": "1ddd42d6067c36ed3db2f4d1605a9bb52b9f774b6a17c1f40c164e5a54aea476"
+        },
+        {
+          "class": "dev/worldgen/lithostitched/worldgen/structure/AlternateJigsawStructure",
+          "method": "findGenerationPoint",
+          "desc": "(Lnet/minecraft/world/level/levelgen/structure/Structure$GenerationContext;)Ljava/util/Optional;",
+          "note": "the start height, then generate; its place is returned as it is",
+          "sha256": "7b5b2bc64c83ad0f70dcb45b855a96141a072feadca645abb487c85ae1bfd95e"
+        },
+        {
+          "class": "dev/worldgen/lithostitched/worldgen/structure/AlternateJigsawStructure",
+          "method": "generate",
+          "desc": "(Lnet/minecraft/world/level/levelgen/structure/Structure$GenerationContext;Ldev/worldgen/lithostitched/worldgen/structure/AlternateJigsawConfig;ZILnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/levelgen/structure/pools/alias/PoolAliasLookup;)Ljava/util/Optional;",
+          "note": "hands on to AlternateJigsawGenerator.generate",
+          "sha256": "a2ec5e2cf483d6d0113e9ffb99095f558d2550b67343141e9f18d01f610f8270"
+        },
+        {
+          "class": "dev/worldgen/lithostitched/mixin/common/JigsawStructureMixin",
+          "method": "init",
+          "desc": "(Lnet/minecraft/world/level/levelgen/structure/Structure$GenerationContext;Lnet/minecraft/core/Holder;Ljava/util/Optional;ILnet/minecraft/core/BlockPos;ZLjava/util/Optional;ILnet/minecraft/world/level/levelgen/structure/pools/alias/PoolAliasLookup;Lnet/minecraft/world/level/levelgen/structure/pools/DimensionPadding;Lnet/minecraft/world/level/levelgen/structure/templatesystem/LiquidSettings;)Ljava/util/Optional;",
+          "note": "sends JigsawStructure's call to generate and returns its place",
+          "sha256": "2afd568a5ea35240c53ffd13ea87c7901782d10b867293e78ec4ebd801f7f564"
+        },
+        {
+          "class": "net/minecraft/world/level/biome/Climate$RTree",
+          "method": "search",
+          "desc": "(Lnet/minecraft/world/level/biome/Climate$TargetPoint;Lnet/minecraft/world/level/biome/Climate$DistanceMetric;)Ljava/lang/Object;",
+          "note": "the search vanilla_climate_search_trace follows",
+          "sha256": "2be3eed9844c1770613db2cc85e9d0ace6fc087b882133d2321da873dd76f60d"
+        },
+        {
+          "class": "com/faboslav/structurify/common/mixin/structure/jigsaw/JigsawStructureMixin",
+          "method": "structurify$findGenerationPointGetMaxDepth",
+          "desc": "(I)I",
+          "note": "audited (Structurify 2.0.42): the depth the generator is called with",
+          "audit": true,
+          "sha256": "0c6abfc7b4b454c676e5563d3c2d8fd780fc2936b70d8234ab6993d76b5bf3be"
+        },
+        {
+          "class": "com/faboslav/structurify/common/mixin/structure/jigsaw/JigsawStructureMixin",
+          "method": "structurify$findGenerationPointGetStartHeight",
+          "desc": "(Lnet/minecraft/world/level/levelgen/heightproviders/HeightProvider;)Lnet/minecraft/world/level/levelgen/heightproviders/HeightProvider;",
+          "note": "audited: the start height the generator is called with",
+          "audit": true,
+          "sha256": "117ae3d86a25a798233ced7a0da71f377ffe6729d01eeccc5d03334a30f4fe24"
+        },
+        {
+          "class": "com/faboslav/structurify/common/mixin/structure/jigsaw/JigsawStructureMixin",
+          "method": "structurify$findGenerationPointGetProjectStartToHeightmap",
+          "desc": "(Ljava/util/Optional;)Ljava/util/Optional;",
+          "note": "audited: the height map the generator is called with",
+          "audit": true,
+          "sha256": "b30d28d1b519fdf384714735b4b8ae2421f8947b05c634640324d9fe4f5313c3"
+        },
+        {
+          "class": "com/faboslav/structurify/common/mixin/structure/jigsaw/JigsawStructureMixin",
+          "method": "structurify$findGenerationPointGetMaxDistanceFromCenter",
+          "desc": "(I)I",
+          "note": "audited: the distance the generator is called with",
+          "audit": true,
+          "sha256": "004225a28182a2a656c8504002ea0b9f93235d0f2507aafdf14b945be800a31a"
+        },
+        {
+          "class": "com/faboslav/structurify/common/mixin/compat/lithostitched/LithostitchedAlternateJigsawStructureMixin",
+          "method": "structurify$findGenerationPointGetConfig",
+          "desc": "(Ldev/worldgen/lithostitched/worldgen/structure/AlternateJigsawConfig;)Ldev/worldgen/lithostitched/worldgen/structure/AlternateJigsawConfig;",
+          "note": "audited: the settings Lithostitched's own structure calls the generator with",
+          "audit": true,
+          "sha256": "ee284fe4be0ad6113b280bdb11f2a1124ee1bb7082fcae024f7c97106487288e"
+        },
+        {
+          "class": "dev/worldgen/lithostitched/mixin/common/ChunkGeneratorAccessor",
+          "method": "*",
+          "desc": "",
+          "note": "audited (Lithostitched 1.8.1): getBiomeSource returns the generator's own field, as Minecraft's method does; setters used while a world is read",
+          "audit": true,
+          "sha256": "20a63a70933369f3284c1b790a798834df3e770651c2ee7ad98454c3e736e5dd"
+        },
+        {
+          "class": "com/faboslav/structurify/common/mixin/ChunkGeneratorMixin",
+          "method": "structurify$getFirstFreeHeight",
+          "desc": "(IILnet/minecraft/world/level/levelgen/Heightmap$Types;Lnet/minecraft/world/level/LevelHeightAccessor;Lnet/minecraft/world/level/levelgen/RandomState;Lcom/llamalad7/mixinextras/injector/wrapoperation/Operation;)I",
+          "note": "audited: remembers the height of a place",
+          "audit": true,
+          "sha256": "096c11af5fbbb95da9c4b7322dcc038fe55677b5dbd95a056c9e48ad733e5832"
+        },
+        {
+          "class": "com/ishland/c2me/opts/worldgen/general/mixin/random_instances/MixinRedirectAtomicSimpleRandom",
+          "method": "redirectAtomicSimpleRandom",
+          "desc": "(J)Lnet/minecraft/world/level/levelgen/LegacyRandomSource;",
+          "note": "audited: the random source the generator's own code makes, without its locks; a height makes none",
+          "audit": true,
+          "sha256": "10dab926e0b66585a468cfba5188c72644fa5ff966b0cc92d24ec0ec7ccef42f"
+        }
+      ],
+      "cancel": [],
+      "conversion": "@WrapOperation (MixinExtras) of the findGenerationPoint call in Structure.findValidGenerationPoint (the two jigsaw types only: the biome test follows) and a cancellable @Inject (with a @Local) at the startProjection call, before the ground is measured, in Lithostitched's AlternateJigsawGenerator.generate: the try ends there when the structure allows no biome of that column at any height (helper bons.furious.patch.climate_trace.JigsawColumn)",
+      "license": "Lithostitched (Apollo): no Lithostitched code is carried; our own logic only. Minecraft (Mojang): no game code is carried; our own logic only"
+    }
+  }
+}

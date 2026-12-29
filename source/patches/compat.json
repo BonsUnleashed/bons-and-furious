@@ -1,6 +1,6 @@
 {
   "group": "compat",
-  "note": "Patches other mods make to the same code, the same way, as one of our switches. Exactly one copy may run: while the other mod's patch is active (installed, its mixin listed for this side, its option on), our switch steps aside; otherwise our switch applies and the other mod's mixin is cancelled. See bons.furious.guard.ForeignPatches. Checked against Collections Of Optimizations 4.4 (CurseForge file 9026925, sha1 d1b067885b0827c12b7eb75bc02896d270adaed8) on 2026-10-02. The Collections Of Optimizations 4.6 entries are carried from the Forge 1.0.36 release for the keys this port ships; they only act when that mod is installed, which no NeoForge 1.21.1 test of this port has. Rechecked on 2026-11-11 (1.0.49.2+mc1.21.1) against Moonrise 0.1.0-beta.15, Afterburner 0.2.6 and SuperChunk 0.6.0 / 0.6.1 next to Distant Horizons: rows for patches that cannot run together with ours next to those mods. Rechecked on 2026-11-21 (1.1.0+mc1.21.1, bug sweep 5 of 2026-11-19): rows where a switch could skip another mod's code inside the method or call it skips, with the NeoForge 1.21.1 mixin names of the mods named in that sweep (Chunks Fade In and Chunk Animator next to the draw batch cache, the other pairs of the sweep and of its NeoForge triage), each read in that mod's NeoForge jar. Rechecked on 2026-12-11 (1.1.2+mc1.21.1): bug sweep 6 of 2026-11-22 (Vanilla Backport, tiefbau) and ModernFix 5.28.0+mc1.21.1, whose BETA features architectury_event_dispatch and background_system_info make the same change as two switches of ours (the rows of Forge 1.1.0.1; the third Forge row, forge_registry_wrapper_growth, is retired on 1.21.1).",
+  "note": "Patches other mods make to the same code, the same way, as one of our switches. Exactly one copy may run: while the other mod's patch is active (installed, its mixin listed for this side, its option on), our switch steps aside; otherwise our switch applies and the other mod's mixin is cancelled. See bons.furious.guard.ForeignPatches. Checked against Collections Of Optimizations 4.4 (CurseForge file 9026925, sha1 d1b067885b0827c12b7eb75bc02896d270adaed8) on 2026-10-02. The Collections Of Optimizations 4.6 entries are carried from the Forge 1.0.36 release for the keys this port ships; they only act when that mod is installed, which no NeoForge 1.21.1 test of this port has. Rechecked on 2026-11-11 (1.0.49.2+mc1.21.1) against Moonrise 0.1.0-beta.15, Afterburner 0.2.6 and SuperChunk 0.6.0 / 0.6.1 next to Distant Horizons: rows for patches that cannot run together with ours next to those mods. Rechecked on 2026-11-21 (1.1.0+mc1.21.1, bug sweep 5 of 2026-11-19): rows where a switch could skip another mod's code inside the method or call it skips, with the NeoForge 1.21.1 mixin names of the mods named in that sweep (Chunks Fade In and Chunk Animator next to the draw batch cache, the other pairs of the sweep and of its NeoForge triage), each read in that mod's NeoForge jar. Rechecked on 2026-12-11 (1.1.2+mc1.21.1): bug sweep 6 of 2026-11-22 (Vanilla Backport, tiefbau) and ModernFix 5.28.0+mc1.21.1, whose BETA features architectury_event_dispatch and background_system_info make the same change as two switches of ours (the rows of Forge 1.1.0.1; the third Forge row, forge_registry_wrapper_growth, is retired on 1.21.1). Rechecked on 2026-12-29 (1.1.6+mc1.21.1): the rows for Collections Of Optimizations 6.0.19 are carried from the Forge 1.1.6 release for the switches this port ships; they only act when that mod is installed, which no NeoForge 1.21.1 test of this port has.",
   "keys": {},
   "yields": [
     {
@@ -1109,6 +1109,127 @@
       "name": "ModernFix",
       "mixin": "org.embeddedt.modernfix.common.mixin.perf.background_system_info.SystemReportMixin",
       "why": "ModernFix 5.28.0+mc1.21.1 and later collect the hardware information of crash and system reports once, in the background, and hand every SystemReport the same OSHI SystemInfo (@Redirect of new SystemInfo in SystemReport, option mixin.perf.background_system_info, a BETA feature: applied only with stability_level=BETA in config/modernfix-mixins.properties). This switch keeps the first report's processor, graphics and memory lines for later reports. Both save the same queries; this switch steps aside while ModernFix's copy is applied, so one copy runs (the Forge row of Bons and Furious 1.1.0.1, read in ModernFix 5.28.0+mc1.21.1)."
+    },
+    {
+      "key": "embeddium_air_section_fill",
+      "mod": "collections_of_optimizations",
+      "name": "Collections Of Optimizations",
+      "mixin": "com.misanthropy.collections_of_optimizations.mixin.embeddium.MixinWorldSliceAirSections",
+      "config": "collections_of_optimizations-common.toml",
+      "master": "general.enabled",
+      "option": "embeddium.keepAirSections",
+      "default": true,
+      "why": "Collections Of Optimizations 6.0.19 embeddium.MixinWorldSliceAirSections (option embeddium.keepAirSections) makes the change this switch makes in Embeddium's WorldSlice.copySectionData (client): both keep a section's block array when it already holds only air and the next section is air too, instead of filling it with air again. While that option is on and COO's own mixin plugin applies its copy, this switch steps aside; otherwise this switch applies and COO's copy is left out, so only one copy runs."
+    },
+    {
+      "key": "vanilla_chunk_load_marks_once",
+      "mod": "collections_of_optimizations",
+      "name": "Collections Of Optimizations",
+      "mixin": "com.misanthropy.collections_of_optimizations.mixin.vanilla.MixinChunkLightDirtyOnce",
+      "config": "collections_of_optimizations-common.toml",
+      "master": "general.enabled",
+      "option": "vanilla.markLoadedChunkOnce",
+      "default": true,
+      "why": "Collections Of Optimizations 6.0.19 vanilla.MixinChunkLightDirtyOnce (option vanilla.markLoadedChunkOnce) makes the change this switch makes in ClientPacketListener's chunk loading (m_183388_ and its queued light step, m_171734_, m_194212_; client): both ask for each section around a loading chunk to be redrawn once instead of once per sky light, block light and block section. COO's copy redirects the calls this switch wraps. While that option is on and COO's own mixin plugin applies its copy, this switch steps aside; otherwise this switch applies and COO's copy is left out, so only one copy runs."
+    },
+    {
+      "key": "quark_item_attribute_map_lazy",
+      "mod": "collections_of_optimizations",
+      "name": "Collections Of Optimizations",
+      "mixin": "com.misanthropy.collections_of_optimizations.mixin.quark.MixinItemStackCapturedAttributes",
+      "config": "collections_of_optimizations-common.toml",
+      "master": "general.enabled",
+      "option": "quark.lazyCapturedAttributes",
+      "default": true,
+      "why": "Collections Of Optimizations 6.0.19 quark.MixinItemStackCapturedAttributes (option quark.lazyCapturedAttributes) makes the change this switch makes in the map Quark adds to every ItemStack (both sides): both leave the field empty when the stack is created and make the map when Quark first asks for it, at the same field write and the same two Quark methods. While that option is on and COO's own mixin plugin applies its copy, this switch steps aside; otherwise this switch applies and COO's copy is left out, so only one copy runs."
+    },
+    {
+      "key": "emf_plain_char_reader",
+      "mod": "collections_of_optimizations",
+      "name": "Collections Of Optimizations",
+      "mixin": "com.misanthropy.collections_of_optimizations.mixin.emf.MixinEmfParserCharIterator",
+      "config": "collections_of_optimizations-common.toml",
+      "master": "general.enabled",
+      "option": "emf.compiledPatterns",
+      "default": true,
+      "conflict": "MathExpressionParser.<init>, the Stream.iterator() call",
+      "why": "Both wrap the one Stream.iterator() call of the MathExpressionParser constructor and give EMF a plain character iterator over the same text. No crash is expected (two @WrapOperation nest), but the work is the same, and our bracket cut only starts when the iterator is ours."
+    },
+    {
+      "key": "emf_plain_char_reader",
+      "mod": "collections_of_optimizations",
+      "name": "Collections Of Optimizations",
+      "mixin": "com.misanthropy.collections_of_optimizations.mixin.emf.MixinEmfMethodCharIterator",
+      "config": "collections_of_optimizations-common.toml",
+      "master": "general.enabled",
+      "option": "emf.compiledPatterns",
+      "default": true,
+      "conflict": "MathMethod.getArgsList, the Stream.iterator() call",
+      "why": "Both wrap the one Stream.iterator() call of MathMethod.getArgsList with a plain character iterator over the same text; one of them is enough."
+    },
+    {
+      "key": "emf_variable_name_checks",
+      "mod": "collections_of_optimizations",
+      "name": "Collections Of Optimizations",
+      "mixin": "com.misanthropy.collections_of_optimizations.mixin.emf.MixinEmfVariableFactoryPatterns",
+      "config": "collections_of_optimizations-common.toml",
+      "master": "general.enabled",
+      "option": "emf.compiledPatterns",
+      "default": true,
+      "conflict": "createsThisVariable of the four variable factories, the String.matches call",
+      "why": "Both answer the String.matches call of the four EMF variable factories: COO redirects it to a Pattern compiled once, this switch wraps it with character checks. The answers are the same; one of them is enough."
+    },
+    {
+      "key": "emf_variable_name_checks",
+      "mod": "collections_of_optimizations",
+      "name": "Collections Of Optimizations",
+      "mixin": "com.misanthropy.collections_of_optimizations.mixin.emf.MixinMathExpressionParserTokens",
+      "config": "collections_of_optimizations-common.toml",
+      "master": "general.enabled",
+      "option": "emf.compiledPatterns",
+      "default": true,
+      "conflict": "MathExpressionParser.readVariableOrConstant, the String.matches call",
+      "why": "Both answer the String.matches call of MathExpressionParser.readVariableOrConstant (coo$compiledOnce, a @Redirect to a Pattern compiled once). The answers are the same; one of them is enough."
+    },
+    {
+      "key": "forge_delegating_resource_index",
+      "mod": "collections_of_optimizations",
+      "name": "Collections Of Optimizations",
+      "mixin": "com.misanthropy.collections_of_optimizations.mixin.vanilla.MixinDelegatingPackResourcesIndex",
+      "config": "collections_of_optimizations-common.toml",
+      "master": "general.enabled",
+      "option": "vanilla.indexDelegatingPacks",
+      "default": true,
+      "conflict": "DelegatingPackResources.getResource (m_214146_), the getCandidatePacks call",
+      "why": "Both wrap the same getCandidatePacks call and leave out the mod files that do not have the file. No crash is expected (two @WrapOperation nest), but two indexes of the same jars would be built for one gain."
+    },
+    {
+      "key": "vanilla_parallel_mipmaps",
+      "mod": "collections_of_optimizations",
+      "name": "Collections Of Optimizations",
+      "mixin": "com.misanthropy.collections_of_optimizations.mixin.vanilla.MixinSpriteLoaderParallelMips",
+      "config": "collections_of_optimizations-common.toml",
+      "master": "general.enabled",
+      "option": "vanilla.parallelMipmaps",
+      "default": true,
+      "conflict": "SpriteLoader.stitch (m_261295_), the CompletableFuture.runAsync call",
+      "why": "Both wrap the one runAsync call that makes the mip levels of an atlas and share the work between threads. Only one of them can do it; ours is off while its option is on."
+    },
+    {
+      "key": "vanilla_vertical_gradient_random",
+      "mod": "superchunk",
+      "name": "SuperChunk",
+      "mixin": "dev.superchunk.mixin.MixinSurfaceGradientRandom",
+      "conflict": "SurfaceRules$VerticalGradientConditionSource$1VerticalGradientCondition.compute",
+      "why": "SuperChunk 0.5.0, 0.6.0 and 0.6.1 @Overwrite VerticalGradientCondition.compute at the same priority as ours. Mixin refuses our two @WrapOperation into a method another mod replaced ('cannot inject into ... merged by ...') and the server stops in world generation (reproduced on NeoForge 1.21.1 2026-12-29). SuperChunk's own copy makes the random number without an object too, so stepping aside loses nothing."
+    },
+    {
+      "key": "vanilla_chunk_load_marks_once",
+      "mod": "byepregen",
+      "name": "Bye Pregen",
+      "mixin": "com.moepus.byepregen.mixin.yalight.ClientPacketListenerYALightMixin",
+      "conflict": "ClientPacketListener.readSectionList",
+      "why": "Bye Pregen 1.1.3.0 for 1.21.1 @Overwrites ClientPacketListener.readSectionList for its own light engine at the same priority; our @WrapOperation there has require = 1, so a client would stop when it joins a world (file check 2026-12-29)."
     }
   ]
 }

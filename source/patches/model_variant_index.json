@@ -1,0 +1,54 @@
+{
+  "group": "model_variant_index",
+  "keys": {
+    "vanilla_model_variant_state_index": {
+      "mod": "minecraft",
+      "scripts": [],
+      "since": "1.1.2",
+      "mixins": [
+        "bons.furious.mixin.model_variant_index.BlockStateModelLoaderVariantIndexMixin"
+      ],
+      "guard": [
+        {
+          "class": "net/minecraft/client/resources/model/BlockStateModelLoader",
+          "method": "lambda$loadBlockStateDefinitions$8",
+          "desc": "(Ljava/util/List;Lnet/minecraft/world/level/block/state/StateDefinition;Ljava/util/Map;Ljava/util/List;Lnet/minecraft/client/renderer/block/model/multipart/MultiPart;Lnet/minecraft/client/renderer/block/model/BlockModelDefinition;Lnet/minecraft/resources/ResourceLocation;Lnet/minecraft/client/resources/model/BlockStateModelLoader$LoadedJson;Ljava/lang/String;Lnet/minecraft/client/renderer/block/model/MultiVariant;)V",
+          "note": "the variants-entry lambda of loadBlockStateDefinitions: states.stream().filter(predicate(definition, variant)).forEach(put the variant for each state); any exception is logged as a warning for that entry",
+          "sha256": "30ad099484fbaeed0574f8a898656fd22859e721152094746ec09d8478e743c9"
+        },
+        {
+          "class": "net/minecraft/client/resources/model/BlockStateModelLoader",
+          "method": "predicate",
+          "desc": "(Lnet/minecraft/world/level/block/state/StateDefinition;Ljava/lang/String;)Ljava/util/function/Predicate;",
+          "note": "predicate: COMMA_SPLITTER parts, EQUAL_SPLITTER (limit 2) name/value; known property with a value -> map.put(property, property.getValue(text).orElse(null)), null value throws; no property or no value with a non-empty name throws; returns state -> state != null && state.is(owner) && every map entry Objects.equals(state.getValue(key), value)",
+          "sha256": "6fbe79aa3744dfeace5059e865628c77f5aa5ce6d5cd4bea2dafbab3facc459a",
+          "sha256_variants": [
+            "199f6c27a2ec83594a3e40f4d77dba1bd91e04ca3090a0d241dc89d8edd7164b"
+          ],
+          "variant_reason": "NeoForge 21.1.252 production variant: instruction/control-flow equivalence verified; only compiler layout, local slots and named synthetic capture fields differ."
+        },
+        {
+          "class": "net/minecraft/client/resources/model/BlockStateModelLoader",
+          "method": "lambda$predicate$12",
+          "desc": "(Lnet/minecraft/world/level/block/Block;Ljava/util/Map;Lnet/minecraft/world/level/block/state/BlockState;)Z",
+          "note": "the predicate's lambda body (the answers the replacement predicate reproduces)",
+          "sha256": "39bf52833695d55c3d10d90f11e48c0a89513ad55abd3b70461451ee0e61e17c",
+          "sha256_variants": [
+            "774594eca02045b6d34adb6b7b0d7f81802726e69c82b4416a49ce67e25db8c7"
+          ],
+          "variant_reason": "NeoForge 21.1.252 production variant: instruction/control-flow equivalence verified; only compiler layout, local slots and named synthetic capture fields differ."
+        },
+        {
+          "class": "net/minecraft/client/resources/model/BlockStateModelLoader",
+          "method": "<clinit>",
+          "desc": "()V",
+          "note": "COMMA_SPLITTER = Splitter.on(','), EQUAL_SPLITTER = Splitter.on('=').limit(2): the parsing the helper repeats",
+          "sha256": "4d0a48136964b2445f08ac9f11ef25727744c411eda06e181515f571149df55b"
+        }
+      ],
+      "cancel": [],
+      "conversion": "injectors: one MixinExtras @WrapOperation on the BlockStateModelLoader.predicate call inside the variants lambda lambda$loadBlockStateDefinitions$8 (an instance method); helper bons.furious.patch.model_variant_index.VariantIndex (per-thread one-block state index: state position + per property the states grouped by value object as bit sets; the original predicate is built first and answers for any state outside the index). No overwrite. Rig flag -Dbons_and_furious.variantIndex.verify=true.",
+      "license": "Minecraft (Mojang, All rights reserved): our own logic only, no Minecraft code carried"
+    }
+  }
+}

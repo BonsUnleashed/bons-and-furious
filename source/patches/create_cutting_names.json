@@ -1,0 +1,32 @@
+{
+  "group": "create_cutting_names",
+  "keys": {
+    "create_cutting_recipe_names": {
+      "mod": "create",
+      "scripts": [],
+      "since": "1.1.3",
+      "mixins": [
+        "bons.furious.mixin.create_cutting_names.RuntimeDataGeneratorMixin"
+      ],
+      "guard": [
+        {
+          "class": "com/simibubi/create/foundation/data/RuntimeDataGenerator",
+          "method": "cuttingRecipes",
+          "desc": "(Lnet/minecraft/resources/ResourceLocation;)V",
+          "note": "three find() calls on the item name; without a match it only asks the item registry twice and returns",
+          "sha256": "7206db40cc02a9dd1ce03e355cea0377c8325fc709228a7844b0fb3efe8c05a3"
+        },
+        {
+          "class": "com/simibubi/create/foundation/data/RuntimeDataGenerator",
+          "method": "<clinit>",
+          "desc": "()V",
+          "note": "the three expressions whose fixed parts the name check needs",
+          "sha256": "b4fffc6dedc3e0e3e8df45cc2536105ddc4844271f12ee8ef99109a6790fa50b"
+        }
+      ],
+      "cancel": [],
+      "conversion": "MixinExtras @WrapMethod on RuntimeDataGenerator.cuttingRecipes: returns first for a name none of the three expressions can match (fixed-text checks). Runtime flag createCuttingNames. Helper bons.furious.patch.create_cutting_names.CuttingNames.",
+      "license": "Create (MIT): no Create code is carried"
+    }
+  }
+}

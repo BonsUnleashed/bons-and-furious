@@ -186,6 +186,8 @@ public final class PortProbe {
     private void finish(Map<String,Object> result) {
         result.put("counters50", Counters50.read(false));     // 1.0.50 port: the new helpers' counters
         result.put("counters110", Counters110.read(false));   // 1.1.0 port: the new helpers' counters
+        result.put("counters116", Counters116.read(false));   // 1.1.6 port
+        result.put("class_init", InitAll.run());   // 1.1.6 port: every helper class of the mod can be started
         result.put("counters112", Counters112.read(false));   // 1.1.2 port: the new helpers' counters
         try { Files.writeString(Path.of("probe-result.json"),new GsonBuilder().setPrettyPrinting().create().toJson(result)+"\n"); }
         catch(Exception e){throw new RuntimeException(e);}

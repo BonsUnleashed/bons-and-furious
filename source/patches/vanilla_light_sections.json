@@ -1,0 +1,86 @@
+{
+  "group": "vanilla_light_sections",
+  "keys": {
+    "vanilla_light_section_copies": {
+      "mod": "minecraft",
+      "scripts": [],
+      "since": "1.1.5",
+      "mixins": [
+        "bons.furious.mixin.vanilla_light_sections.SectionMapMixin",
+        "bons.furious.mixin.vanilla_light_sections.TopSectionsMixin"
+      ],
+      "guard": [
+        {
+          "class": "net/minecraft/world/level/lighting/DataLayerStorageMap",
+          "method": "<init>",
+          "desc": "(Lit/unimi/dsi/fastutil/longs/Long2ObjectOpenHashMap;)V",
+          "note": "takes the map over; the table replaces it at the end",
+          "sha256": "f0fc2108d7f0cc8d7c201e0deae3c5b9e50d13e1057e04cb22819ebc7af27436"
+        },
+        {
+          "class": "net/minecraft/world/level/lighting/DataLayerStorageMap",
+          "method": "copyDataLayer",
+          "desc": "(J)Lnet/minecraft/world/level/chunk/DataLayer;",
+          "note": "get and put",
+          "sha256": "0da38960fae8e4171204a7347b6f5b7ffe9912ce01476a5b3b486aefc82595ad"
+        },
+        {
+          "class": "net/minecraft/world/level/lighting/DataLayerStorageMap",
+          "method": "getLayer",
+          "desc": "(J)Lnet/minecraft/world/level/chunk/DataLayer;",
+          "note": "get",
+          "sha256": "00af631026eefb855b423bd006c1ffe6064773dd6df4ff774557bb833e076544",
+          "sha256_variants": [
+            "fdd2300c6bdfde5a70329a731147ec4d355d2de14906bf748f001d3e608c7a24"
+          ],
+          "variant_reason": "NeoForge 21.1.252 production variant: instruction/control-flow equivalence verified; only compiler layout, local slots and named synthetic capture fields differ."
+        },
+        {
+          "class": "net/minecraft/world/level/lighting/DataLayerStorageMap",
+          "method": "removeLayer",
+          "desc": "(J)Lnet/minecraft/world/level/chunk/DataLayer;",
+          "note": "remove",
+          "sha256": "d9f751763ad86d36db2d0f4a19b9d86de65f57cea813e891bf7b6de5bc957af0"
+        },
+        {
+          "class": "net/minecraft/world/level/lighting/DataLayerStorageMap",
+          "method": "setLayer",
+          "desc": "(JLnet/minecraft/world/level/chunk/DataLayer;)V",
+          "note": "put",
+          "sha256": "0f299c80a0f9a2a11bb71cf5508dbc4811226a3d518fbd844c53968ec3e0f427"
+        },
+        {
+          "class": "net/minecraft/world/level/lighting/BlockLightSectionStorage$BlockDataLayerStorageMap",
+          "method": "copy",
+          "desc": "()Lnet/minecraft/world/level/lighting/BlockLightSectionStorage$BlockDataLayerStorageMap;",
+          "note": "clone() of the map",
+          "sha256": "1148e4332d826558bc9a641d55db413ecf312e9ab89f29cacd6ca01f92bc2482"
+        },
+        {
+          "class": "net/minecraft/world/level/lighting/SkyLightSectionStorage$SkyDataLayerStorageMap",
+          "method": "<init>",
+          "desc": "(Lit/unimi/dsi/fastutil/longs/Long2ObjectOpenHashMap;Lit/unimi/dsi/fastutil/longs/Long2IntOpenHashMap;I)V",
+          "note": "takes the list of highest sections over",
+          "sha256": "97a2f1336336cf3e58234d2189956168da377a92d995e49adeabbe7f5558bd69"
+        },
+        {
+          "class": "net/minecraft/world/level/lighting/SkyLightSectionStorage$SkyDataLayerStorageMap",
+          "method": "copy",
+          "desc": "()Lnet/minecraft/world/level/lighting/SkyLightSectionStorage$SkyDataLayerStorageMap;",
+          "note": "clone() of both",
+          "sha256": "d5438f010fd5a1586b7365626c6545715e528f5901bec03ab1137d54b3a62e25"
+        },
+        {
+          "class": "net/minecraft/world/level/lighting/LayerLightSectionStorage",
+          "method": "swapSectionMap",
+          "desc": "()V",
+          "note": "a copy for the readers after every batch that changed something",
+          "sha256": "46f33c12a574ad94522991e27fcf1417e3b085255df16fed3e9cd7633c9b30a5"
+        }
+      ],
+      "cancel": [],
+      "conversion": "two @Injects at the end of constructors: the map given is replaced by a subclass of its own class whose clone() shares what did not change",
+      "license": "Minecraft (Mojang): no-copy; our own classes (bons.furious.patch.vanilla_light_sections)"
+    }
+  }
+}

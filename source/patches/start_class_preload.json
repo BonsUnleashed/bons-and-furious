@@ -1,0 +1,77 @@
+{
+  "group": "start_class_preload",
+  "keys": {
+    "start_class_preload": {
+      "mod": "minecraft",
+      "kind": "variant",
+      "scripts": [],
+      "since": "1.1.6",
+      "mixins": [
+        "bons.furious.mixin.start_class_preload.SetupOrderMixin",
+        "bons.furious.mixin.start_class_preload.StartedClientMixin",
+        "bons.furious.mixin.start_class_preload.StartedServerMixin"
+      ],
+      "guard": [
+        {
+          "class": "net/neoforged/neoforge/internal/CommonModLoader",
+          "method": "begin",
+          "desc": "(Ljava/lang/Runnable;Z)V",
+          "note": "constructs all mods on ModWorkManager.parallelExecutor() (second argument of ModLoader.gatherAndInitializeMods), then registries and configs on the sync executor",
+          "sha256": "0120de359c5d221b64c2cf72baf3d3d506da774967195a44274b027d1b00c74a"
+        },
+        {
+          "class": "net/neoforged/neoforge/internal/CommonModLoader",
+          "method": "load",
+          "desc": "(Ljava/util/concurrent/Executor;Ljava/util/concurrent/Executor;)V",
+          "note": "common setup and sided setup of every mod on the second executor it is given",
+          "sha256": "7ac6bab8d4611a59aa98d2941740bef6061380f719bd34a3c15560b662bbad70"
+        },
+        {
+          "class": "net/neoforged/neoforge/internal/CommonModLoader",
+          "method": "finish",
+          "desc": "(Ljava/util/concurrent/Executor;Ljava/util/concurrent/Executor;)V",
+          "note": "the two message steps and load complete of every mod on the second executor it is given",
+          "sha256": "bf6083ee29612a05b98439bf6913c76efef548897a5fde0c88e6d4b1fb6c0987"
+        },
+        {
+          "class": "net/neoforged/neoforge/client/loading/ClientModLoader",
+          "method": "startModLoading",
+          "desc": "(Ljava/util/concurrent/Executor;Ljava/util/concurrent/Executor;)V",
+          "note": "hands both executors to CommonModLoader.load",
+          "sha256": "13046ca02005574fabde7a15691b1bb8a0b87cf15a46e88bf2ec2f1f726b3165"
+        },
+        {
+          "class": "net/neoforged/neoforge/client/loading/ClientModLoader",
+          "method": "finishModLoading",
+          "desc": "(Ljava/util/concurrent/Executor;Ljava/util/concurrent/Executor;)V",
+          "note": "hands both executors to CommonModLoader.finish",
+          "sha256": "50ef200fc21e28ac281e237a5140c5c4b0e3c8351bf730c5583a9490910d6fc0"
+        },
+        {
+          "class": "net/neoforged/neoforge/client/loading/ClientModLoader",
+          "method": "onResourceReload",
+          "desc": "(Lnet/minecraft/server/packs/resources/PreparableReloadListener$PreparationBarrier;Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;Lnet/minecraft/util/profiling/ProfilerFiller;Ljava/util/concurrent/Executor;Ljava/util/concurrent/Executor;)Ljava/util/concurrent/CompletableFuture;",
+          "note": "hands over the executor of the resource reload, whatever maxThreads says; the calling thread that waits belongs to ModWorkManager.parallelExecutor()",
+          "sha256": "eac99b946e29f0b476579b4522e61061efbd063fe34aa3956ae5a19ddf8b9200"
+        },
+        {
+          "class": "net/neoforged/neoforge/server/loading/ServerModLoader",
+          "method": "load",
+          "desc": "()V",
+          "note": "begin, load and finish one after another on a dedicated server, with ModWorkManager.parallelExecutor()",
+          "sha256": "4c496e2313e85e5b5ba040b24cfb71ca22a6987b729700e6b79924beffd24385"
+        },
+        {
+          "class": "net/neoforged/neoforge/server/ServerLifecycleHooks",
+          "method": "handleServerStarted",
+          "desc": "(Lnet/minecraft/server/MinecraftServer;)V",
+          "note": "the server is up",
+          "sha256": "fc758e47b8a2e218aab25734e7aa86a4e22afb5b3eeccaf31aaacc33fc82b999"
+        }
+      ],
+      "cancel": [],
+      "conversion": "@Inject HEAD of Minecraft.setOverlay (overlay null) and @Inject RETURN of ServerLifecycleHooks.handleServerStarted: both only end the preload. The work starts in PureMixinPlugin.onLoad (bons.furious.start.StartPreload.begin): a gate in front of Mixin 0.8.7's launch plugin (ModLauncher 11) answers for classes Mixin has nothing to do for without its global lock, the classes of a start are recorded, and the next start loads them ahead on up to four threads (Class.forName(name, false, gameLoader)). @ModifyArg on the executor CommonModLoader.begin hands to ModLoader and @ModifyVariable on the second executor of CommonModLoader.load and finish: while the switch works the steps of the mods run one after another (InOrder); without these the switch stands aside",
+      "license": "Mixin is MIT, ModLauncher LGPL-3.0: used through their classes at run time, no code of either is carried. Idea (load start classes ahead on spare cores): Argentum's public description only"
+    }
+  }
+}

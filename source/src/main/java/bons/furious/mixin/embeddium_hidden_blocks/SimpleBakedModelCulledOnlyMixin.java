@@ -6,6 +6,7 @@ import net.minecraft.client.resources.model.SimpleBakedModel;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 
 /**
  * embeddium_hidden_block_skip: a vanilla simple model answers "face quads only" when it is exactly SimpleBakedModel (a
@@ -20,5 +21,17 @@ public abstract class SimpleBakedModelCulledOnlyMixin implements HiddenBlocks.Cu
     @Override
     public boolean bons$culledOnly() {
         return (Object) this.getClass() == SimpleBakedModel.class && this.unculledFaces.isEmpty();
+    }
+
+    @Unique private byte bons$answer;
+
+    @Override
+    public byte bons$answer() {
+        return this.bons$answer;
+    }
+
+    @Override
+    public void bons$answer(byte answer) {
+        this.bons$answer = answer;
     }
 }

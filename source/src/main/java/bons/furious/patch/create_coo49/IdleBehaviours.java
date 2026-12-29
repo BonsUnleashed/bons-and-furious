@@ -2,7 +2,10 @@ package bons.furious.patch.create_coo49;
 
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import java.lang.reflect.Method;
+import java.util.Collection;
 import java.util.function.Consumer;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -31,19 +34,13 @@ public final class IdleBehaviours {
     public static volatile boolean enabled = !"false".equalsIgnoreCase(System.getProperty("bons_and_furious.createIdleBehaviourTickSkip", "true"));
     private static volatile boolean announced;
 
+    private static final MethodType STEP = MethodType.methodType(void.class), WALK = MethodType.methodType(void.class, Consumer.class), ALL = MethodType.methodType(Collection.class);
+
     /** True when the behaviour class (or a superclass below BlockEntityBehaviour) declares tick() or lazyTick(). */
     private static final ClassValue<Boolean> ACTIVE = new ClassValue<>() {
         @Override
         protected Boolean computeValue(Class<?> type) {
-            try {
-                for (Class<?> c = type; c != null && c != BlockEntityBehaviour.class; c = c.getSuperclass()) {
-                    for (Method m : c.getDeclaredMethods())
-                        if (m.getParameterCount() == 0 && (m.getName().equals("tick") || m.getName().equals("lazyTick"))) return true;
-                }
-                return false;
-            } catch (Throwable t) {          // a class whose methods cannot be listed here: always ticked, as before
-                return true;
-            }
+            return overrides(type, BlockEntityBehaviour.class, "tick", STEP) || overrides(type, BlockEntityBehaviour.class, "lazyTick", STEP);
         }
     };
 
@@ -51,19 +48,33 @@ public final class IdleBehaviours {
     private static final ClassValue<Boolean> OWN_WALK = new ClassValue<>() {
         @Override
         protected Boolean computeValue(Class<?> type) {
-            try {
-                for (Class<?> c = type; c != null && c != SmartBlockEntity.class; c = c.getSuperclass()) {
-                    for (Method m : c.getDeclaredMethods()) {
-                        if (m.getName().equals("forEachBehaviour") && m.getParameterCount() == 1) return true;
-                        if (m.getName().equals("getAllBehaviours") && m.getParameterCount() == 0) return true;
-                    }
-                }
-                return false;
-            } catch (Throwable t) {          // methods cannot be listed: the original walk runs
-                return true;
-            }
+            return overrides(type, SmartBlockEntity.class, "forEachBehaviour", WALK) || overrides(type, SmartBlockEntity.class, "getAllBehaviours", ALL);
         }
     };
+
+    /**
+     * Does an object of this type run its own version of a method of base? Asks for this one method by name (1.1.5): listing a class's
+     * methods, as up to 1.1.4, loads every type any of them names. Clockwork's propeller bearing names its client-only sound, so a
+     * dedicated server logged an error with a stack trace once per start.
+     */
+    private static boolean overrides(Class<?> type, Class<?> base, String name, MethodType signature) {
+        try {
+            MethodHandles.Lookup in = MethodHandles.privateLookupIn(type, MethodHandles.lookup());
+            return in.revealDirect(in.findVirtual(type, name, signature)).getDeclaringClass() != base;
+        } catch (Throwable t) {              // cannot be asked here: the class's list of methods decides
+            return lists(type, base, name, signature.parameterCount());
+        }
+    }
+
+    private static boolean lists(Class<?> type, Class<?> base, String name, int parameters) {
+        try {
+            for (Class<?> c = type; c != null && c != base; c = c.getSuperclass())
+                for (Method m : c.getDeclaredMethods()) if (m.getParameterCount() == parameters && m.getName().equals(name)) return true;
+            return false;
+        } catch (Throwable t) {              // a class whose methods cannot be listed: always ticked, the original walk runs
+            return true;
+        }
+    }
 
     /** The tick walk: active behaviours tick, idle ones are passed over. */
     public static final Consumer<BlockEntityBehaviour> GATED_TICK = b -> {
